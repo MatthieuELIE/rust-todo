@@ -3,6 +3,12 @@
 Notable changes to `todo`, most recent first.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- Each release carries a binary for macOS on Apple Silicon, which `brew install matthieuelie/tap/todo` installs.
+
 ## [0.9.3] - 2026-12-10
 
 ### Changed

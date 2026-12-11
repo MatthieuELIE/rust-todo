@@ -6,7 +6,13 @@ A small editor for a [todo.txt](https://github.com/todotxt/todo.txt) file: a com
 
 ## Install
 
-It needs Rust 1.89 or later.
+On a Mac with Apple Silicon, through [Homebrew](https://brew.sh):
+
+```sh
+brew install matthieuelie/tap/todo
+```
+
+Elsewhere, build it with Rust 1.89 or later:
 
 ```sh
 cargo install --locked --git https://github.com/MatthieuELIE/rust-todo --tag v0.9.3

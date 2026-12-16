@@ -234,3 +234,32 @@ fn remove_task_finds_a_done_line_that_carries_a_priority() {
     assert!(removed);
     assert_eq!(text, "x 2026-02-02 (C) 2026-01-01 kept\n");
 }
+
+#[test]
+fn stamp_of_a_missing_file_is_none() {
+    let dir = folder("stamp-missing");
+
+    assert_eq!(stamp_of(&dir.join("missing")).unwrap(), None);
+}
+
+#[test]
+fn stamp_of_a_file_carries_a_size_that_changes_after_a_write() {
+    let dir = folder("stamp-size");
+    let path = dir.join("stamp-size");
+    std::fs::write(&path, "Lorem\n").unwrap();
+    let before = stamp_of(&path).unwrap().unwrap();
+
+    std::fs::write(&path, "Lorem ipsum\n").unwrap();
+    let after = stamp_of(&path).unwrap().unwrap();
+
+    assert_eq!((before.1, after.1), (6, 12));
+}
+
+#[test]
+fn stamp_of_a_path_under_an_ordinary_file_is_an_error() {
+    let dir = folder("stamp-under");
+    let file = dir.join("stamp-under");
+    std::fs::write(&file, "Lorem\n").unwrap();
+
+    assert!(stamp_of(&file.join("child")).is_err());
+}

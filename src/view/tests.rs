@@ -206,7 +206,7 @@ fn the_history_shows_its_lines_and_the_panel_in_light_grey_not_struck_through_an
 
     let buffer = render_in(&app, 75, 32);
 
-    let line = "→   1  x 2026-09-28 2026-09-01 Ship it +work @desk";
+    let line = "→   1  x 2026-09-28 2026-09-01 Ship it +work @des…";
     assert_eq!(list_rows(&buffer)[1], line);
     let cells = (26..74).map(|x| &buffer[(x, 1)]);
     assert!(cells.clone().all(|cell| cell.fg == MOCHA.secondary));

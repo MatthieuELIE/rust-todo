@@ -102,7 +102,7 @@ Opened again, it starts from the top.
 
 ### Screen
 
-The rows are those of `todo list`: same numbers, order and colours; a late `due:` date is red and bold, one due today yellow only.
+The rows are those of `todo list`: same numbers, order and colours, except that a pending row drops its creation date in a list card narrower than 64 columns, then its priority badge under 53, so the text keeps its room; a late `due:` date is red and bold, one due today yellow only.
 An empty list says `nothing to do`, or `no matching task` under a filter or a search.
 The screen takes the colours of the [theme](config.md): by default the terminal's own, with its background and text colour.
 

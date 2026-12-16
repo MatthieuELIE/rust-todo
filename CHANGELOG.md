@@ -12,6 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - In a terminal of fewer than 70 columns the interactive list is alone, over the full width, and `Tab` shows the filter panel in place of the list, `Tab` or `Enter` bringing the list back; from 70 columns the panel and the list stay side by side. See [Interactive list](docs/interactive-list.md#screen).
+- In a list card narrower than 64 columns a pending row of the interactive list drops its creation date, then its priority badge under 53 columns, so the text keeps its room; `todo list` is unchanged. See [Interactive list](docs/interactive-list.md#screen).
 
 ## [0.9.3] - 2026-12-10
 

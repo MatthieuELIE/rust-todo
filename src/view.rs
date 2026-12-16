@@ -20,6 +20,12 @@ const DETAILS_MIN_SCREEN_ROWS: u16 = 30;
 /// Fewest terminal columns that show the filter panel beside the list; below, the list is alone.
 const TWO_COLUMNS_MIN_WIDTH: u16 = 70;
 
+/// Fewest columns of a list card, borders included, that keep the creation date on a pending row.
+const ROW_DATE_MIN_CARD_WIDTH: u16 = 64;
+
+/// Fewest columns of a list card, borders included, that keep the priority badge on a pending row.
+const ROW_BADGE_MIN_CARD_WIDTH: u16 = 53;
+
 /// Draws the filter panel and the task list above the status bar, due dates against `today`; `scroll` keeps the list's offset between frames.
 pub fn draw(frame: &mut Frame, app: &App, scroll: &mut ListState, today: Date) {
     let theme = &app.theme;

@@ -6,6 +6,7 @@ use ratatui::widgets::{List, ListState, Paragraph};
 use time::Date;
 
 use super::style::{arrow, badge, card, highlight, priority, words};
+use super::{ROW_BADGE_MIN_CARD_WIDTH, ROW_DATE_MIN_CARD_WIDTH};
 use crate::theme::Theme;
 use crate::todo::{DUE, Todo, parse_date};
 use crate::tui::{App, Focus, Group, Shown};
@@ -14,6 +15,10 @@ use crate::tui::{App, Focus, Group, Shown};
 pub(super) fn draw_list(frame: &mut Frame, app: &App, area: Rect, scroll: &mut ListState, today: Date) {
     let theme = &app.theme;
     let focused = matches!(app.focus, Focus::List | Focus::Search);
+    let columns = Columns {
+        date: area.width >= ROW_DATE_MIN_CARD_WIDTH,
+        badge: area.width >= ROW_BADGE_MIN_CARD_WIDTH,
+    };
     let block = card(theme, focused);
     let inner = block.inner(area);
     frame.render_widget(block, area);
@@ -45,7 +50,7 @@ pub(super) fn draw_list(frame: &mut Frame, app: &App, area: Rect, scroll: &mut L
             lines.push(match shown {
                 Shown::Header(group, count, folded) => header(theme, group, count, folded, area.width.saturating_sub(2) as usize),
                 Shown::Task(number, todo) if app.in_history => Line::from(self::number(number) + &todo.shown_line()).fg(theme.secondary),
-                Shown::Task(number, todo) => line(theme, number, todo, today),
+                Shown::Task(number, todo) => row(theme, number, todo, today, columns),
             });
         }
 
@@ -73,18 +78,33 @@ pub fn number(number: usize) -> String {
 
 /// A listed task: its number then its todo.txt line, the priority as a badge, a late due date in bold, due dates against `today`, struck through when done.
 pub fn line(theme: &Theme, number: usize, todo: &Todo, today: Date) -> Line<'static> {
+    row(theme, number, todo, today, Columns { date: true, badge: true })
+}
+
+/// Which optional columns of a pending row are shown.
+#[derive(Clone, Copy)]
+struct Columns {
+    date: bool,
+    badge: bool,
+}
+
+/// A listed task as `line` builds it, without the columns `columns` leaves out.
+fn row(theme: &Theme, number: usize, todo: &Todo, today: Date, columns: Columns) -> Line<'static> {
     let number = self::number(number);
     if todo.done {
         return Line::from_iter([number.into(), todo.shown_line().fg(theme.tertiary).crossed_out()]);
     }
 
     let mut spans = vec![Span::raw(number)];
-    spans.extend(todo.priority.map(|letter| badge(theme, letter)));
 
-    if todo.priority.is_some() {
-        spans.push(" ".into());
+    if columns.badge
+        && let Some(letter) = todo.priority
+    {
+        spans.extend([badge(theme, letter), " ".into()]);
     }
-    if let Some(created) = todo.created {
+    if columns.date
+        && let Some(created) = todo.created
+    {
         spans.extend([created.to_string().fg(theme.tertiary), " ".into()]);
     }
     spans.extend(words(theme, &todo.description, Some(today)).into_iter().map(|span| {

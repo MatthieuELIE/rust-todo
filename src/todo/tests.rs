@@ -250,6 +250,26 @@ fn a_pending_task_is_due_from_the_day_of_one_of_its_due_dates() {
 }
 
 #[test]
+fn a_sleeping_task_is_not_due_now_even_when_its_due_date_has_come() {
+    let due_now = |line: &str| Todo::from_line(line).is_due_now(date!(2026 - 10 - 08));
+
+    assert!(due_now("Pay rent due:2026-10-08"));
+    assert!(due_now("Pay rent due:2026-10-01 t:2026-10-08"));
+    assert!(!due_now("Pay rent due:2026-10-01 t:2026-10-09"));
+    assert!(!due_now("Pay rent due:2026-10-09"));
+    assert!(!due_now("Pay rent"));
+}
+
+#[test]
+fn a_done_task_is_neither_due_now_nor_sleeping() {
+    let today = date!(2026 - 10 - 08);
+    let done = Todo::from_line("x 2026-10-07 Pay rent due:2026-10-01 t:2026-10-09");
+
+    assert!(!done.is_due_now(today));
+    assert!(!done.is_sleeping(today));
+}
+
+#[test]
 fn a_new_task_is_stamped_with_todays_date_unless_it_carries_one() {
     let today = date!(2026 - 09 - 01);
 

@@ -24,13 +24,13 @@ fn the_popup_wraps_its_text_under_its_title_with_the_terminal_cursor_on_its_cell
 
     let (buffer, cursor) = render_with_cursor(&app, 50, 10);
     let rows = rows(&buffer);
-    let top = rows.iter().position(|row| row.contains("╭ ADD (+rent) ───")).expect("popup top");
+    let top = rows.iter().position(|row| row.contains("┏ ADD (+rent) ━━━")).expect("popup top");
 
-    assert!(rows[top + 1].contains("│Call the bank about the loan and ask  │"), "{}", rows[top + 1]);
-    assert!(rows[top + 2].contains("│for a quote                           │"), "{}", rows[top + 2]);
-    assert!(rows[top + 3].contains("╰───"), "{}", rows[top + 3]);
+    assert!(rows[top + 1].contains("┃Call the bank about the loan and ask  ┃"), "{}", rows[top + 1]);
+    assert!(rows[top + 2].contains("┃for a quote                           ┃"), "{}", rows[top + 2]);
+    assert!(rows[top + 3].contains("┗━━━"), "{}", rows[top + 3]);
     let top = top as u16;
-    let corner = rows[top as usize].split("╭ ADD").next().expect("row").chars().count() as u16;
+    let corner = rows[top as usize].split("┏ ADD").next().expect("row").chars().count() as u16;
     assert_eq!((buffer[(corner, top)].fg, buffer[(corner + 1, top + 1)].bg), (MOCHA.accent, MOCHA.raised));
     assert!(buffer[(corner + 2, top)].modifier.contains(Modifier::BOLD));
     assert_eq!(
@@ -116,7 +116,7 @@ fn the_popup_keeps_its_cursor_on_screen_wherever_the_line_wraps() {
     let cursor = cursor.expect("cursor");
     assert_eq!(
         (buffer[(cursor.x - 1, cursor.y)].symbol(), buffer[(cursor.x + 1, cursor.y)].symbol()),
-        ("a", "│")
+        ("a", "┃")
     );
     assert!(
         buffer
@@ -150,7 +150,7 @@ fn the_completions_drop_down_under_the_tag_with_their_counts_and_the_pick_highli
 
     assert_eq!(
         (y + 1..y + 5).map(|y| cells(&rows[y], 9, 12)).collect::<Vec<_>>(),
-        ["╭──────────╮", "│+bank    2│", "│+books   1│", "╰──────────╯"]
+        ["┏━━━━━━━━━━┓", "┃+bank    2┃", "┃+books   1┃", "┗━━━━━━━━━━┛"]
     );
     let y = y as u16;
     assert_eq!((buffer[(10, y + 2)].fg, buffer[(19, y + 2)].fg), (MOCHA.project, MOCHA.tertiary));
@@ -178,8 +178,8 @@ fn wait_completions_are_greyed_like_the_key_values_of_a_line_in_mocha() {
 
     let buffer = render_in(&app, 50, 12);
     let rows = rows(&buffer);
-    let y = rows.iter().position(|row| row.contains("│wait:figma")).expect("drop-down row");
-    let x = rows[y].split("│wait:figma").next().expect("row").chars().count() + 1;
+    let y = rows.iter().position(|row| row.contains("┃wait:figma")).expect("drop-down row");
+    let x = rows[y].split("┃wait:figma").next().expect("row").chars().count() + 1;
     let (x, y) = (x as u16, y as u16);
 
     assert_eq!(buffer[(x, y)].fg, MOCHA.tertiary);
@@ -200,7 +200,7 @@ fn the_completions_go_above_the_tag_when_there_is_no_room_below() {
 
     assert_eq!(
         (y - 3..y).map(|y| cells(&rows[y], x, 12)).collect::<Vec<_>>(),
-        ["╭──────────╮", "│@phone   1│", "╰──────────╯"]
+        ["┏━━━━━━━━━━┓", "┃@phone   1┃", "┗━━━━━━━━━━┛"]
     );
 }
 
@@ -215,21 +215,21 @@ fn the_date_picker_drops_down_under_due_colon_as_a_month_from_monday_with_the_pi
 
     let buffer = render_in(&app, 60, 20);
     let rows = rows(&buffer);
-    let y = rows.iter().position(|row| row.contains("│Mo Tu")).expect("weekdays row");
-    let x = rows[y].split("│Mo Tu").next().expect("row").chars().count();
+    let y = rows.iter().position(|row| row.contains("┃Mo Tu")).expect("weekdays row");
+    let x = rows[y].split("┃Mo Tu").next().expect("row").chars().count();
 
     assert_eq!(cells(&rows[y - 2], x + 1, 4), "due:");
     assert_eq!(
         (y - 1..y + 7).map(|y| cells(&rows[y], x, 22)).collect::<Vec<_>>(),
         [
-            "╭ SEPTEMBER 2026 ────╮",
-            "│Mo Tu We Th Fr Sa Su│",
-            "│    1  2  3  4  5  6│",
-            "│ 7  8  9 10 11 12 13│",
-            "│14 15 16 17 18 19 20│",
-            "│21 22 23 24 25 26 27│",
-            "│28 29 30            │",
-            "╰────────────────────╯",
+            "┏ SEPTEMBER 2026 ━━━━┓",
+            "┃Mo Tu We Th Fr Sa Su┃",
+            "┃    1  2  3  4  5  6┃",
+            "┃ 7  8  9 10 11 12 13┃",
+            "┃14 15 16 17 18 19 20┃",
+            "┃21 22 23 24 25 26 27┃",
+            "┃28 29 30            ┃",
+            "┗━━━━━━━━━━━━━━━━━━━━┛",
         ]
     );
     let (x, y) = (x as u16, y as u16);
@@ -261,8 +261,8 @@ fn the_date_picker_drops_down_under_t_colon_from_the_start_of_the_word() {
     }
 
     let rows = rows(&render_in(&app, 60, 20));
-    let y = rows.iter().position(|row| row.contains("│Mo Tu")).expect("weekdays row");
-    let x = rows[y].split("│Mo Tu").next().expect("row").chars().count();
+    let y = rows.iter().position(|row| row.contains("┃Mo Tu")).expect("weekdays row");
+    let x = rows[y].split("┃Mo Tu").next().expect("row").chars().count();
     assert_eq!(cells(&rows[y - 2], x + 1, 3), "t: ");
 }
 
@@ -287,13 +287,13 @@ fn the_completions_show_five_names_at_most_and_start_under_a_tag_with_an_accent(
 
     add_popup(&mut app, "Buy +b", 0);
     let rows = rows(&render_in(&app, 50, 16));
-    assert_eq!(rows.iter().filter(|row| row.contains("│+b")).count(), 5);
+    assert_eq!(rows.iter().filter(|row| row.contains("┃+b")).count(), 5);
 
     add_popup(&mut app, "Buy +é", 0);
     let rows = self::rows(&render_in(&app, 50, 14));
     let y = rows.iter().position(|row| row.contains("Buy +é")).expect("popup line");
     let column = |row: &str, word: &str| row.split(word).next().expect("row").chars().count();
-    assert_eq!(column(&rows[y + 1], "╭"), column(&rows[y], "+é") - 1);
+    assert_eq!(column(&rows[y + 1], "┏"), column(&rows[y], "+é") - 1);
 }
 
 #[test]
@@ -305,7 +305,7 @@ fn the_popup_of_an_add_under_due_names_the_entry() {
 
     let rows = rows(&render(&app));
 
-    assert!(rows.iter().any(|row| row.contains("╭ ADD (Due) ───")), "{rows:?}");
+    assert!(rows.iter().any(|row| row.contains("┏ ADD (Due) ━━━")), "{rows:?}");
 }
 
 #[test]
@@ -315,17 +315,17 @@ fn the_popup_is_titled_by_the_number_of_the_task_edited_and_leaves_waiting_and_s
 
     app.filter = Some(SLEEPING.to_string());
     add_popup(&mut app, "Call", 0);
-    assert!(titled(&app, "╭ ADD ─"));
+    assert!(titled(&app, "┏ ADD ━"));
 
     app.filter = Some(WAITING.to_string());
     add_popup(&mut app, "Call", 0);
-    assert!(titled(&app, "╭ ADD ─"));
+    assert!(titled(&app, "┏ ADD ━"));
 
     if let Focus::Popup(popup) = &mut app.focus {
         popup.target = Target::Edit(1);
     }
 
-    assert!(titled(&app, "╭ EDIT 1 ─"));
+    assert!(titled(&app, "┏ EDIT 1 ━"));
 }
 
 fn visual_app(theme: Theme, keys: &str) -> App {
@@ -398,4 +398,20 @@ fn a_backwards_selection_puts_the_cursor_on_its_start() {
 
 fn cells(row: &str, x: usize, width: usize) -> String {
     row.chars().skip(x).take(width).collect()
+}
+
+#[test]
+fn the_date_picker_is_thick_and_the_popup_under_it_rounded_in_the_none_theme() {
+    let mut app = app_of(&["Pay rent"]);
+    app.theme = Theme::NONE;
+    add_popup(&mut app, "Ship due:", 0);
+
+    if let Focus::Popup(popup) = &mut app.focus {
+        popup.picker = Some(TODAY);
+    }
+
+    let rows = rows(&render_in(&app, 60, 20));
+
+    assert!(rows.iter().any(|row| row.contains("┏ SEPTEMBER 2026")), "{rows:#?}");
+    assert!(rows.iter().any(|row| row.contains("╭ ADD")), "{rows:#?}");
 }

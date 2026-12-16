@@ -40,7 +40,7 @@ fn at_80_by_30_a_long_text_grows_the_details_only_into_the_row_the_list_leaves_e
     let rows = list_rows(&render_in(&app, 80, 30));
 
     assert_eq!(demo_tasks_on_screen(&rows), 11);
-    assert!(rows[19].starts_with('─'), "{}", rows[19]);
+    assert!(rows[19].starts_with('━'), "{}", rows[19]);
     assert!(rows[21].starts_with(" DETAILS"), "{}", rows[21]);
     assert!(rows[24].starts_with("           ") && rows[24].ends_with('…'), "{}", rows[24]);
     assert!(rows[25].starts_with(" Created"), "{}", rows[25]);
@@ -111,11 +111,11 @@ fn the_details_show_from_a_screen_of_30_rows_and_hide_below_it() {
     let app = app_of(&["Pay rent"]);
 
     let buffer = render_in(&app, 75, 30);
-    assert!(list_rows(&buffer)[20].starts_with('─'));
+    assert!(list_rows(&buffer)[20].starts_with('━'));
     assert_eq!(list_rows(&buffer)[22], format!(" DETAILS {}", "─".repeat(41)));
     let buffer = render_in(&app, 75, 29);
     assert!(rows(&buffer).iter().all(|row| !row.contains("DETAILS")));
-    assert!(list_rows(&buffer)[27].starts_with('─'));
+    assert!(list_rows(&buffer)[27].starts_with('━'));
 }
 
 #[test]
@@ -154,7 +154,7 @@ fn a_text_too_long_for_the_one_row_the_list_leaves_empty_takes_it_and_ends_its_l
 
     let buffer = render_in(&app_of(&lines), 70, 30);
 
-    assert!(list_rows(&buffer)[19].starts_with('─'));
+    assert!(list_rows(&buffer)[19].starts_with('━'));
     assert!(list_rows(&buffer)[21].starts_with(" DETAILS"));
     assert_eq!(list_rows(&buffer)[23], " Text      A rather long description that");
     assert!(list_rows(&buffer)[24].ends_with('…'));

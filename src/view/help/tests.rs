@@ -23,7 +23,7 @@ fn header(rows: &[String], column: usize, name: &str) -> Option<usize> {
 fn the_help_draws_two_columns_on_a_wide_area_each_section_whole_in_its_own() {
     let buffer = render_in(&help_app(Focus::List), 109, 40);
     let rows = rows(&buffer);
-    let top = rows.iter().position(|row| row.contains("╭ HELP ─")).expect("box");
+    let top = rows.iter().position(|row| row.contains("┏ HELP ━")).expect("box");
     let slots = |column: usize| rows[top..].iter().map(|row| slot(row, column)).collect::<Vec<_>>();
     let (left, right) = (slots(0), slots(1));
     let at = |column: &[String], text: &str| column.iter().position(|row| row.trim() == text);
@@ -50,7 +50,7 @@ fn the_help_draws_two_columns_on_a_wide_area_each_section_whole_in_its_own() {
     let mut scrolled = help_app(Focus::List);
     scrolled.focus = Focus::Help(u16::MAX);
     let bottom = rows_of(&scrolled, 109, 40);
-    let top = bottom.iter().position(|row| row.contains("╭ HELP ─")).expect("box");
+    let top = bottom.iter().position(|row| row.contains("┏ HELP ━")).expect("box");
     let right: Vec<String> = bottom[top..].iter().map(|row| slot(row, 1)).collect();
     order(&right, &["VISUAL", "y            copy the selection", "DATE", "Enter/Esc    pick, close"]);
 
@@ -66,13 +66,13 @@ fn the_help_draws_two_columns_on_a_wide_area_each_section_whole_in_its_own() {
 #[test]
 fn the_help_draws_one_column_in_the_order_of_help_on_a_narrow_area() {
     let rows = rows(&render_in(&help_app(Focus::List), 80, 36));
-    let top = rows.iter().position(|row| row.contains("╭ HELP ─")).expect("box");
+    let top = rows.iter().position(|row| row.contains("┏ HELP ━")).expect("box");
     let names = [" LIST ", " PANEL ", " SEARCH "];
 
     let at: Vec<usize> = names.iter().map(|name| rows.iter().position(|row| row.contains(name)).unwrap()).collect();
     assert!(top < at[0] && at[0] < at[1] && at[1] < at[2]);
     assert!(rows.iter().all(|row| !row.contains(" INSERT ")), "the first screen stops after SEARCH");
-    let box_width = rows[top].chars().filter(|c| *c == '─').count() + 2 + " HELP ".chars().count();
+    let box_width = rows[top].chars().filter(|c| *c == '━').count() + 2 + " HELP ".chars().count();
     assert!(box_width <= 80, "{}", rows[top]);
 
     let titled = |rows: &[String], name: &str| {
@@ -107,9 +107,9 @@ fn rows_of(app: &App, width: u16, height: u16) -> Vec<String> {
 }
 
 fn box_width(rows: &[String]) -> usize {
-    let top = rows.iter().find(|row| row.contains("╭ HELP ─")).expect("box");
-    let from = top.split("╭ HELP ─").next().expect("row").chars().count();
-    top.chars().skip(from).position(|c| c == '╮').expect("corner") + 1
+    let top = rows.iter().find(|row| row.contains("┏ HELP ━")).expect("box");
+    let from = top.split("┏ HELP ━").next().expect("row").chars().count();
+    top.chars().skip(from).position(|c| c == '┓').expect("corner") + 1
 }
 
 #[test]
@@ -132,8 +132,8 @@ fn the_help_draws_on_a_terminal_one_or_two_columns_wide() {
 #[test]
 fn the_help_box_stops_at_its_tallest_on_a_taller_screen_and_scrolls_the_rest() {
     let rows = rows_of(&help_app(Focus::List), 109, 40);
-    let top = rows.iter().position(|row| row.contains("╭ HELP ─")).expect("box");
-    let bottom = rows.iter().position(|row| row.contains("─ j/k scroll · esc close ╯")).expect("bottom");
+    let top = rows.iter().position(|row| row.contains("┏ HELP ━")).expect("box");
+    let bottom = rows.iter().position(|row| row.contains("━ j/k scroll · esc close ┛")).expect("bottom");
 
     assert_eq!(bottom - top + 1, 32 + 4);
 }
@@ -195,12 +195,12 @@ fn the_help_bottom_title_says_j_k_scroll_only_when_the_content_overflows() {
     let app = help_app(Focus::List);
 
     let tall = rows_of(&app, 109, 40);
-    assert!(tall.iter().any(|row| row.contains("─ j/k scroll · esc close ╯")), "two columns overflow");
+    assert!(tall.iter().any(|row| row.contains("━ j/k scroll · esc close ┛")), "two columns overflow");
     assert!(tall.iter().any(|row| row.contains('▐')));
     assert_eq!(app.help_max.get(), 44 - 32);
 
     let low = rows_of(&app, 109, 20);
-    assert!(low.iter().any(|row| row.contains("─ j/k scroll · esc close ╯")));
+    assert!(low.iter().any(|row| row.contains("━ j/k scroll · esc close ┛")));
     assert!(low.iter().any(|row| row.contains('▐')));
 }
 
@@ -222,9 +222,9 @@ fn the_help_scrolled_to_the_bottom_ends_on_the_date_keys_and_a_low_screen_shrink
     app.focus = Focus::Help(u16::MAX);
 
     let rows_low = rows_of(&app, 109, 20);
-    let top = rows_low.iter().position(|row| row.contains("╭ HELP ─")).expect("box");
+    let top = rows_low.iter().position(|row| row.contains("┏ HELP ━")).expect("box");
     assert_eq!(top, 0);
-    assert!(rows_low[18].contains("─ j/k scroll · esc close ╯"), "{}", rows_low[18]);
+    assert!(rows_low[18].contains("━ j/k scroll · esc close ┛"), "{}", rows_low[18]);
     assert!(rows_low[16].contains("Enter/Esc    pick, close"), "{}", rows_low[16]);
 }
 

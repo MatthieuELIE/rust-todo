@@ -79,12 +79,12 @@ fn the_list_card_sits_right_of_the_panel_card_with_the_cursor_row_marked_in_the_
     assert_eq!(
         rows(&buffer)[..6],
         [
-            "╭────────────────────╮ ╭─────────────────────────────────────────────╮",
-            "│→ All tasks       2 │ │    1  Pay +rent                             │",
-            "│                    │ │→   2  Call +bank @phone                     │",
-            "│ PROJECTS           │ │                                             │",
-            "│  +bank           1 │ │                                             │",
-            "│  +rent           1 │ │                                             │",
+            "╭────────────────────╮ ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓",
+            "│→ All tasks       2 │ ┃    1  Pay +rent                             ┃",
+            "│                    │ ┃→   2  Call +bank @phone                     ┃",
+            "│ PROJECTS           │ ┃                                             ┃",
+            "│  +bank           1 │ ┃                                             ┃",
+            "│  +rent           1 │ ┃                                             ┃",
         ]
     );
     assert_eq!(
@@ -314,8 +314,8 @@ fn narrow_app() -> App {
 fn below_70_columns_the_list_card_is_alone_on_the_whole_width() {
     let rows = rows(&render_in(&narrow_app(), 69, 10));
 
-    assert_eq!(rows[0], format!("╭{}╮", "─".repeat(67)));
-    assert!(rows[1].starts_with("│→   1  Pay +rent"));
+    assert_eq!(rows[0], format!("┏{}┓", "━".repeat(67)));
+    assert!(rows[1].starts_with("┃→   1  Pay +rent"));
     assert!(rows.iter().all(|row| !row.contains("All tasks")));
 }
 
@@ -323,7 +323,7 @@ fn below_70_columns_the_list_card_is_alone_on_the_whole_width() {
 fn at_70_columns_the_panel_and_the_list_stay_side_by_side() {
     let rows = rows(&render_in(&narrow_app(), 70, 10));
 
-    assert_eq!(rows[0], format!("╭{}╮ ╭{}╮", "─".repeat(20), "─".repeat(45)));
+    assert_eq!(rows[0], format!("╭{}╮ ┏{}┓", "─".repeat(20), "━".repeat(45)));
     assert!(rows[1].starts_with("│→ All tasks"));
 }
 
@@ -331,7 +331,7 @@ fn at_70_columns_the_panel_and_the_list_stay_side_by_side() {
 fn at_60_columns_the_list_card_is_alone_on_the_whole_width() {
     let rows = rows(&render_in(&narrow_app(), 60, 10));
 
-    assert_eq!(rows[0], format!("╭{}╮", "─".repeat(58)));
+    assert_eq!(rows[0], format!("┏{}┓", "━".repeat(58)));
     assert!(rows.iter().all(|row| !row.contains("All tasks")));
 }
 
@@ -352,7 +352,7 @@ fn at_60_by_30_the_details_card_sits_under_the_list_card_on_the_whole_width() {
 fn at_80_by_24_the_panel_and_the_list_stay_side_by_side() {
     let rows = rows(&render_in(&narrow_app(), 80, 24));
 
-    assert_eq!(rows[0], format!("╭{}╮ ╭{}╮", "─".repeat(20), "─".repeat(55)));
+    assert_eq!(rows[0], format!("╭{}╮ ┏{}┓", "─".repeat(20), "━".repeat(55)));
 }
 
 fn key_in(app: &mut App, code: ratatui::crossterm::event::KeyCode) {
@@ -368,7 +368,7 @@ fn in_list_alone_tab_shows_the_panel_in_place_of_the_list() {
     let rows = rows(&render_in(&app, 60, 10));
 
     assert!(matches!(app.focus, Focus::Panel));
-    assert!(rows[1].starts_with("│→ All tasks"));
+    assert!(rows[1].starts_with("┃→ All tasks"));
     assert!(rows.iter().all(|row| !row.contains("Pay +rent")));
 }
 
@@ -382,7 +382,7 @@ fn in_list_alone_tab_then_tab_brings_the_list_back() {
     let rows = rows(&render_in(&app, 60, 10));
 
     assert!(matches!(app.focus, Focus::List));
-    assert!(rows[1].starts_with("│→   1  Pay +rent"));
+    assert!(rows[1].starts_with("┃→   1  Pay +rent"));
     assert!(rows.iter().all(|row| !row.contains("All tasks")));
 }
 
@@ -396,7 +396,7 @@ fn in_list_alone_enter_in_the_panel_brings_the_list_back() {
     let rows = rows(&render_in(&app, 60, 10));
 
     assert!(matches!(app.focus, Focus::List));
-    assert!(rows[1].starts_with("│→   1  Pay +rent"));
+    assert!(rows[1].starts_with("┃→   1  Pay +rent"));
     assert!(rows.iter().all(|row| !row.contains("All tasks")));
 }
 
@@ -460,4 +460,44 @@ fn q_and_ctrl_c_quit_while_the_too_small_message_is_shown() {
 
     assert!(quit_by(KeyEvent::from(KeyCode::Char('q'))));
     assert!(quit_by(KeyEvent::new(KeyCode::Char('c'), KeyModifiers::CONTROL)));
+}
+
+fn thick_corners(app: &App) -> Vec<(u16, u16)> {
+    let buffer = render_in(app, 80, 12);
+    let mut thick = Vec::new();
+
+    for y in 0..buffer.area.height {
+        for x in 0..buffer.area.width {
+            if buffer[(x, y)].symbol() == "┏" {
+                thick.push((x, y));
+            }
+        }
+    }
+
+    thick
+}
+
+#[test]
+fn the_frame_that_gets_the_keys_is_thick_and_the_others_rounded_in_the_none_theme() {
+    use ratatui::crossterm::event::{KeyCode, KeyEvent};
+
+    let mut app = app_of(&["Ship it"]);
+    app.theme = Theme::NONE;
+
+    assert_eq!(thick_corners(&app), [(PANEL_WIDTH + 1, 0)]);
+
+    app.handle_key(KeyEvent::from(KeyCode::Tab), TODAY);
+    assert_eq!(thick_corners(&app), [(0, 0)]);
+
+    app.handle_key(KeyEvent::from(KeyCode::Tab), TODAY);
+    app.handle_key(KeyEvent::from(KeyCode::Char('o')), TODAY);
+    let popup = thick_corners(&app);
+    assert_eq!(popup.len(), 1);
+    assert!(![(0, 0), (PANEL_WIDTH + 1, 0)].contains(&popup[0]));
+
+    app.handle_key(KeyEvent::from(KeyCode::Esc), TODAY);
+    app.handle_key(KeyEvent::from(KeyCode::Char('?')), TODAY);
+    let help = thick_corners(&app);
+    assert_eq!(help.len(), 1);
+    assert_ne!(help, popup);
 }

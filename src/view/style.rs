@@ -48,17 +48,26 @@ pub(super) fn tag_style(theme: &Theme, word: &str) -> Style {
     }
 }
 
-/// A zone's card: a rounded border, in the accent when the zone gets the keys.
+/// A zone's card: a border rounded, or thick and in the accent when the zone gets the keys.
 pub(super) fn card(theme: &Theme, focused: bool) -> Block<'static> {
     Block::bordered()
-        .border_type(BorderType::Rounded)
+        .border_type(border_type(focused))
         .border_style(Style::new().fg(if focused { theme.accent } else { theme.structure }))
 }
 
-/// A floating window's frame: rounded on a raised background, its border in the accent when it gets the keys, its titles bold.
+/// Border of a frame: thick when it gets the keys, rounded otherwise.
+fn border_type(focused: bool) -> BorderType {
+    if focused {
+        return BorderType::Thick;
+    }
+
+    BorderType::Rounded
+}
+
+/// A floating window's frame: on a raised background, its border thick and in the accent when it gets the keys, rounded otherwise, its titles bold.
 pub(super) fn floating(theme: &Theme, focused: bool) -> Block<'static> {
     Block::bordered()
-        .border_type(BorderType::Rounded)
+        .border_type(border_type(focused))
         .border_style(Style::new().fg(if focused { theme.accent } else { theme.separator }))
         .title_style(Style::new().fg(theme.primary).bold())
         .style(Style::new().bg(theme.raised))

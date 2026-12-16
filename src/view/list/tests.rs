@@ -35,7 +35,7 @@ fn a_folded_group_is_its_header_alone_ended_by_a_marker_and_the_cursor_can_stand
     fold_all(&mut app);
     app.cursor = 1;
 
-    let buffer = render_in(&app, 70, 9);
+    let buffer = render_in(&app, 70, 10);
 
     assert_eq!(
         list_rows(&buffer)[1..7],
@@ -124,7 +124,7 @@ fn the_list_scrolls_one_row_ahead_of_the_cursor() {
     let mut app = App::new((1..=12).map(|n| Todo::from_line(&format!("task{n:02}"))).collect());
     app.cursor = 6;
 
-    let rows = list_rows(&render_in(&app, 70, 8));
+    let rows = list_rows(&render_in(&app, 70, 10));
 
     assert!(rows.iter().any(|row| row.contains("task08")), "{rows:?}");
     assert!(!rows.iter().any(|row| row.contains("task09")), "{rows:?}");
@@ -138,8 +138,8 @@ fn dated_priority_row(width: u16, height: u16) -> String {
 
 #[test]
 fn the_creation_date_leaves_a_pending_row_under_a_list_card_of_64_columns() {
-    let at_63 = dated_priority_row(86, 8);
-    let at_64 = dated_priority_row(87, 8);
+    let at_63 = dated_priority_row(86, 10);
+    let at_64 = dated_priority_row(87, 10);
 
     assert!(!at_63.contains("2026-09-20"), "{at_63}");
     assert!(at_63.contains(" A  a"), "{at_63}");
@@ -148,8 +148,8 @@ fn the_creation_date_leaves_a_pending_row_under_a_list_card_of_64_columns() {
 
 #[test]
 fn the_badge_leaves_a_pending_row_under_a_list_card_of_53_columns() {
-    let at_52 = dated_priority_row(75, 8);
-    let at_53 = dated_priority_row(76, 8);
+    let at_52 = dated_priority_row(75, 10);
+    let at_53 = dated_priority_row(76, 10);
 
     assert!(!at_52.contains(" A "), "{at_52}");
     assert!(at_52.contains("→   1  a"), "{at_52}");
@@ -172,13 +172,13 @@ fn a_list_of_80_by_24_drops_the_date_beside_the_panel() {
 
 #[test]
 fn a_list_alone_of_50_columns_shows_neither_the_date_nor_the_badge() {
-    let row = dated_priority_row(50, 8);
+    let row = dated_priority_row(50, 10);
 
     assert_eq!(row, format!("│→   1  a{}│", " ".repeat(40)));
 }
 
 fn row_of(line: &str, width: u16) -> String {
-    rows(&render_in(&app_of(&[line]), width, 8))[1].clone()
+    rows(&render_in(&app_of(&[line]), width, 10))[1].clone()
 }
 
 #[test]
@@ -216,7 +216,7 @@ fn a_cut_history_row_ends_with_an_ellipsis_and_one_that_fits_does_not() {
         app.in_history = true;
         app.set_history(Ok(format!("x 2026-09-20 {text}\n")));
 
-        rows(&render_in(&app, 50, 8))[1].clone()
+        rows(&render_in(&app, 50, 10))[1].clone()
     };
 
     assert_eq!(history_row(&"h".repeat(28)), format!("│→   1  x 2026-09-20 {}│", "h".repeat(28)));
@@ -226,17 +226,19 @@ fn a_cut_history_row_ends_with_an_ellipsis_and_one_that_fits_does_not() {
 #[test]
 fn a_scrolled_list_ends_each_visible_cut_row_with_an_ellipsis_and_nothing_else() {
     let long = "w".repeat(60);
-    let lines: Vec<String> = (1..=9).map(|i| if i == 7 { "seven".to_string() } else { format!("{long}{i}") }).collect();
+    let lines: Vec<String> = (1..=12)
+        .map(|i| if i == 8 { "seven".to_string() } else { format!("{long}{i}") })
+        .collect();
     let mut app = app_of(&lines.iter().map(String::as_str).collect::<Vec<_>>());
-    let at_top = rows(&render_in(&app, 50, 8));
+    let at_top = rows(&render_in(&app, 50, 10));
 
-    app.cursor = 8;
-    let scrolled = rows(&render_in(&app, 50, 8));
+    app.cursor = 11;
+    let scrolled = rows(&render_in(&app, 50, 10));
 
-    assert_eq!(at_top[1..6].iter().filter(|row| row.ends_with("…│")).count(), 5);
-    assert_eq!(at_top[6], format!("╰{}╯", "─".repeat(48)));
+    assert_eq!(at_top[1..8].iter().filter(|row| row.ends_with("…│")).count(), 7);
+    assert_eq!(at_top[8], format!("╰{}╯", "─".repeat(48)));
     assert_eq!(
-        scrolled[1..6].iter().map(|row| row.ends_with("…│")).collect::<Vec<_>>(),
-        [true, true, false, true, true]
+        scrolled[1..8].iter().map(|row| row.ends_with("…│")).collect::<Vec<_>>(),
+        [true, true, false, true, true, true, true]
     );
 }

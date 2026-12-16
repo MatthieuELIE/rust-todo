@@ -7,7 +7,7 @@ use ratatui::style::Modifier;
 const WIDTH: u16 = 109;
 
 fn status_of(app: &App) -> String {
-    rows(&render_in(app, WIDTH, 5))[4].clone()
+    rows(&render_in(app, WIDTH, 10))[9].clone()
 }
 
 fn popup_in(mode: Mode, picker: bool) -> App {
@@ -24,10 +24,10 @@ fn popup_in(mode: Mode, picker: bool) -> App {
 #[test]
 fn the_help_hint_shows_at_the_right_edge_in_list_history_panel_normal_and_date_in_mocha() {
     let mut app = app_of(&["Pay +rent"]);
-    let buffer = render_in(&app, WIDTH, 5);
-    assert!(rows(&buffer)[4].ends_with("? help"));
-    assert!(buffer[(WIDTH - 7, 4)].modifier.contains(Modifier::BOLD));
-    assert_eq!((buffer[(WIDTH - 7, 4)].fg, buffer[(WIDTH - 5, 4)].fg), (MOCHA.primary, MOCHA.tertiary));
+    let buffer = render_in(&app, WIDTH, 10);
+    assert!(rows(&buffer)[9].ends_with("? help"));
+    assert!(buffer[(WIDTH - 7, 9)].modifier.contains(Modifier::BOLD));
+    assert_eq!((buffer[(WIDTH - 7, 9)].fg, buffer[(WIDTH - 5, 9)].fg), (MOCHA.primary, MOCHA.tertiary));
     app.in_history = true;
     assert!(status_of(&app).ends_with("? help"));
     app.in_history = false;
@@ -47,16 +47,16 @@ fn nothing_shows_on_the_right_in_insert_and_search_and_the_help_shows_its_block_
     let mut app = app_of(&["Pay +rent"]);
     app.focus = Focus::Search;
     app.search = "ca".to_string();
-    let buffer = render_in(&app, WIDTH, 5);
-    assert_eq!(rows(&buffer)[4], " SEARCH  /ca▌");
-    assert_eq!(buffer[(1, 4)].bg, MOCHA.accent);
+    let buffer = render_in(&app, WIDTH, 10);
+    assert_eq!(rows(&buffer)[9], " SEARCH  /ca▌");
+    assert_eq!(buffer[(1, 9)].bg, MOCHA.accent);
 
     app.search = String::new();
     app.focus = Focus::Help(0);
-    let buffer = render_in(&app, WIDTH, 5);
-    let status = rows(&buffer)[4].clone();
+    let buffer = render_in(&app, WIDTH, 10);
+    let status = rows(&buffer)[9].clone();
     assert!(status.starts_with(" HELP") && !status.contains("? help"), "{status}");
-    assert_eq!(buffer[(1, 4)].bg, MOCHA.accent);
+    assert_eq!(buffer[(1, 9)].bg, MOCHA.accent);
 }
 
 #[test]
@@ -99,13 +99,13 @@ fn the_mode_and_filters_stay_on_the_left_with_no_mode_keys_in_mocha() {
     app.filter = Some("+rent".to_string());
     app.search = "pay".to_string();
 
-    let buffer = render_in(&app, WIDTH, 5);
-    let status = rows(&buffer)[4].clone();
+    let buffer = render_in(&app, WIDTH, 10);
+    let status = rows(&buffer)[9].clone();
     assert!(status.starts_with(" LIST  +rent  /pay "), "{status}");
     assert!(!status.contains("edit") && !status.contains("done"), "{status}");
-    assert_eq!((buffer[(1, 4)].bg, buffer[(1, 4)].fg), (MOCHA.accent, MOCHA.on_accent));
-    assert!(buffer[(1, 4)].modifier.contains(Modifier::BOLD));
-    assert_eq!((buffer[(7, 4)].fg, buffer[(14, 4)].fg), (MOCHA.project, MOCHA.primary));
+    assert_eq!((buffer[(1, 9)].bg, buffer[(1, 9)].fg), (MOCHA.accent, MOCHA.on_accent));
+    assert!(buffer[(1, 9)].modifier.contains(Modifier::BOLD));
+    assert_eq!((buffer[(7, 9)].fg, buffer[(14, 9)].fg), (MOCHA.project, MOCHA.primary));
 
     app.focus = Focus::Panel;
     assert!(!status_of(&app).contains("filter"));
@@ -117,10 +117,10 @@ fn the_keys_of_a_command_waiting_for_its_end_show_just_left_of_the_help_hint_in_
     let mut app = app_of(&["Pay +rent"]);
 
     key(&mut app, KeyCode::Char('d'));
-    let buffer = render_in(&app, WIDTH, 5);
-    let status = rows(&buffer)[4].clone();
+    let buffer = render_in(&app, WIDTH, 10);
+    let status = rows(&buffer)[9].clone();
     assert!(status.ends_with(" d ? help"), "{status}");
-    assert_eq!(buffer[(WIDTH - 9, 4)].fg, MOCHA.accent);
+    assert_eq!(buffer[(WIDTH - 9, 9)].fg, MOCHA.accent);
 
     key(&mut app, KeyCode::Char('j'));
     assert!(!status_of(&app).contains(" d "));

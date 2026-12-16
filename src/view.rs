@@ -26,9 +26,25 @@ const ROW_DATE_MIN_CARD_WIDTH: u16 = 64;
 /// Fewest columns of a list card, borders included, that keep the priority badge on a pending row.
 const ROW_BADGE_MIN_CARD_WIDTH: u16 = 53;
 
+/// Fewest terminal columns that show the list; below, a message replaces the screen.
+const FLOOR_WIDTH: u16 = 40;
+
+/// Fewest terminal rows that show the list; below, a message replaces the screen.
+const FLOOR_ROWS: u16 = 10;
+
+/// What the screen says below the floor size.
+const TOO_SMALL_MESSAGE: &str = "terminal too small, 40x10 needed";
+
 /// Draws the filter panel and the task list above the status bar, due dates against `today`; `scroll` keeps the list's offset between frames.
 pub fn draw(frame: &mut Frame, app: &App, scroll: &mut ListState, today: Date) {
     let theme = &app.theme;
+
+    if frame.area().width < FLOOR_WIDTH || frame.area().height < FLOOR_ROWS {
+        frame.render_widget(Paragraph::new(TOO_SMALL_MESSAGE).wrap(Wrap { trim: true }), frame.area());
+        fill_theme(frame, theme);
+        return;
+    }
+
     let [main_area, status_area] = Layout::vertical([Constraint::Fill(1), Constraint::Length(1)]).areas(frame.area());
 
     draw_main(frame, app, main_area, scroll, today);
@@ -45,6 +61,11 @@ pub fn draw(frame: &mut Frame, app: &App, scroll: &mut ListState, today: Date) {
         _ => {}
     }
 
+    fill_theme(frame, theme);
+}
+
+/// Gives the cells that still have the terminal's colours the theme's.
+fn fill_theme(frame: &mut Frame, theme: &Theme) {
     for cell in frame.buffer_mut().content.iter_mut() {
         if cell.bg == Color::Reset {
             cell.bg = theme.background;

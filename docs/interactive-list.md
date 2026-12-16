@@ -113,6 +113,7 @@ The panel, the list and the details sit each in its own rounded card, a column o
 The popups float over them on a lighter background.
 In a terminal of fewer than 70 columns the list is alone, over the full width, and `Tab` shows the filter panel in place of the list; see [Filter panel](#filter-panel).
 At 70 columns and more the panel and the list stand side by side.
+In a terminal of fewer than 40 columns or fewer than 10 rows, a message says `terminal too small, 40x10 needed` in place of the whole screen, the status bar included; the keys keep their effect, so `q` in the list and `Ctrl-C` quit, and from 40×10 the list is drawn.
 In a terminal of fewer than 30 rows, the details card is hidden and the list takes the whole height: at 80×24, eleven tasks in four priority groups fit on screen.
 
 The row under the cursor is marked `→`.

@@ -1,5 +1,6 @@
 use super::super::tests::{MOCHA, TODAY, app_of, render_in, rows};
 use super::*;
+use crate::Theme;
 use crate::toast::Notice;
 use ratatui::crossterm::event::{KeyCode, KeyEvent};
 use ratatui::style::Modifier;
@@ -124,4 +125,24 @@ fn the_keys_of_a_command_waiting_for_its_end_show_just_left_of_the_help_hint_in_
 
     key(&mut app, KeyCode::Char('j'));
     assert!(!status_of(&app).contains(" d "));
+}
+
+#[test]
+fn the_status_bar_says_history_when_the_history_has_the_keys_and_panel_when_the_panel_has_them_in_every_theme() {
+    for theme in [MOCHA, Theme::NONE] {
+        let mut app = app_of(&["Pay +rent"]);
+        app.theme = theme;
+        app.in_history = true;
+        let buffer = render_in(&app, WIDTH, 10);
+        assert!(rows(&buffer)[9].starts_with(" HISTORY "), "{}", rows(&buffer)[9]);
+        assert_eq!((buffer[(1, 9)].fg, buffer[(1, 9)].bg), (app.theme.on_accent, app.theme.accent));
+        assert!(buffer[(1, 9)].modifier.contains(Modifier::BOLD));
+
+        app.focus = Focus::Panel;
+        assert!(status_of(&app).starts_with(" PANEL "), "{}", status_of(&app));
+
+        app.in_history = false;
+        app.focus = Focus::List;
+        assert!(status_of(&app).starts_with(" LIST "), "{}", status_of(&app));
+    }
 }

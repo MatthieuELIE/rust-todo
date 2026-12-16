@@ -48,7 +48,7 @@ pub fn run(todos: Vec<Todo>, mut text: String, path: &Path, theme: Theme, icons:
                 let toast_shown = app.toast.is_some();
                 app.tick(Instant::now());
 
-                let now = idle::stamp_of(path);
+                let now = repository::stamp_of(path);
                 let reread = idle::must_read(&last, &now);
                 let read = reread.then(|| {
                     now.as_ref()

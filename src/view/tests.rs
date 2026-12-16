@@ -354,3 +354,48 @@ fn at_80_by_24_the_panel_and_the_list_stay_side_by_side() {
 
     assert_eq!(rows[0], format!("╭{}╮ ╭{}╮", "─".repeat(20), "─".repeat(55)));
 }
+
+fn key_in(app: &mut App, code: ratatui::crossterm::event::KeyCode) {
+    app.handle_key(ratatui::crossterm::event::KeyEvent::from(code), TODAY);
+}
+
+#[test]
+fn in_list_alone_tab_shows_the_panel_in_place_of_the_list() {
+    use ratatui::crossterm::event::KeyCode;
+
+    let mut app = narrow_app();
+    key_in(&mut app, KeyCode::Tab);
+    let rows = rows(&render_in(&app, 60, 7));
+
+    assert!(matches!(app.focus, Focus::Panel));
+    assert!(rows[1].starts_with("│→ All tasks"));
+    assert!(rows.iter().all(|row| !row.contains("Pay +rent")));
+}
+
+#[test]
+fn in_list_alone_tab_then_tab_brings_the_list_back() {
+    use ratatui::crossterm::event::KeyCode;
+
+    let mut app = narrow_app();
+    key_in(&mut app, KeyCode::Tab);
+    key_in(&mut app, KeyCode::Tab);
+    let rows = rows(&render_in(&app, 60, 7));
+
+    assert!(matches!(app.focus, Focus::List));
+    assert!(rows[1].starts_with("│→   1  Pay +rent"));
+    assert!(rows.iter().all(|row| !row.contains("All tasks")));
+}
+
+#[test]
+fn in_list_alone_enter_in_the_panel_brings_the_list_back() {
+    use ratatui::crossterm::event::KeyCode;
+
+    let mut app = narrow_app();
+    key_in(&mut app, KeyCode::Tab);
+    key_in(&mut app, KeyCode::Enter);
+    let rows = rows(&render_in(&app, 60, 7));
+
+    assert!(matches!(app.focus, Focus::List));
+    assert!(rows[1].starts_with("│→   1  Pay +rent"));
+    assert!(rows.iter().all(|row| !row.contains("All tasks")));
+}

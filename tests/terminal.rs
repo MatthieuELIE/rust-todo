@@ -271,8 +271,11 @@ fn a_task_written_to_the_file_while_the_list_runs_shows_on_screen() {
     let mut pty = Pty::open(&dir, &[], false);
 
     pty.wait_for("bank");
+    pty.press("/");
+    pty.wait_for("SEARCH");
     std::fs::write(dir.join("todo.txt"), "call the bank\nwater the plants\n").unwrap();
     pty.wait_for("plants");
+    pty.press("\r");
     pty.press("q");
     let (status, output) = pty.finish();
 

@@ -385,3 +385,26 @@ fn the_former_all_flag_is_refused_rather_than_read_as_a_term() {
         );
     }
 }
+
+#[test]
+fn the_former_all_flag_with_done_is_refused_without_reading_done_txt() {
+    let dir = common::folder("done-all");
+    let file = dir.join("todo.txt");
+    std::fs::write(&file, "Call the bank\n").unwrap();
+    std::fs::write(dir.join("done.txt"), b"\xff\n").unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_todo"))
+        .env("XDG_CONFIG_HOME", "/nonexistent")
+        .args(["list", "--done", "--all"])
+        .env("TODO_FILE", &file)
+        .output()
+        .unwrap();
+
+    std::fs::remove_dir_all(&dir).unwrap();
+
+    assert_eq!(output.status.code(), Some(2));
+    assert!(output.stdout.is_empty());
+    assert_eq!(
+        String::from_utf8_lossy(&output.stderr),
+        "--all is gone: list shows the pending tasks, list --done the done ones\n"
+    );
+}

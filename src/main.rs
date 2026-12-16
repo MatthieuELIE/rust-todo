@@ -21,7 +21,7 @@ use clap::Parser;
 use ratatui::crossterm::style::force_color_output;
 use time::{Date, OffsetDateTime};
 
-use cli::{Cli, Commands, Listing};
+use cli::Cli;
 use theme::Theme;
 
 /// Entry point for the todo CLI application.
@@ -51,26 +51,18 @@ fn main() -> ExitCode {
         force_color_output(true);
     }
 
-    let path = if matches!(&cli.command, Some(Commands::List { flags, .. }) if flags.listing() == Listing::Done) {
-        repository::done_path(&path)
-    } else {
-        path
-    };
-
-    let (text, todos) = match repository::load(&path) {
-        Ok(loaded) => loaded,
-        Err(e) => {
-            let message = format!("could not read {}: {e}", path.display());
-            eprintln!("{message}");
-
-            if cli.command.is_none() {
-                let _ = terminal::show_error(&message, &theme);
-            }
-            return ExitCode::FAILURE;
-        }
-    };
-
     let Some(command) = cli.command else {
+        let (text, todos) = match repository::load(&path) {
+            Ok(loaded) => loaded,
+            Err(e) => {
+                let message = format!("could not read {}: {e}", path.display());
+                eprintln!("{message}");
+
+                let _ = terminal::show_error(&message, &theme);
+                return ExitCode::FAILURE;
+            }
+        };
+
         return match terminal::run(todos, text, &path, theme, icons, programs) {
             Ok(()) => ExitCode::SUCCESS,
             Err(e) => {
@@ -80,7 +72,7 @@ fn main() -> ExitCode {
         };
     };
 
-    commands::run(command, path, todos, theme)
+    commands::run(command, path, theme)
 }
 
 /// Returns the current date in the local timezone, or UTC if local time is unavailable.

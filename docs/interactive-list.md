@@ -103,7 +103,7 @@ Opened again, it starts from the top.
 ### Screen
 
 The rows are those of `todo list`: same numbers, order and colours, except that a pending row drops its creation date in a list card narrower than 64 columns, then its priority badge under 53, so the text keeps its room, and a row wider than the card, the history's included, ends with `…` where it is cut, Details holding the rest of the text; a late `due:` date is red and bold, one due today yellow only.
-An empty list says `nothing to do`, or `no matching task` under a filter or a search.
+An empty list says `nothing to do, o adds a task`, or `no matching task` under a filter or a search.
 The screen takes the colours of the [theme](config.md): by default the terminal's own, with its background and text colour.
 
 With the `catppuccin-mocha` theme, it takes Mocha's mantle (`#181825`), the background herdr gives its popups with its `catppuccin` theme, and Mocha's `text` colour.

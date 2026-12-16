@@ -116,5 +116,7 @@ With `icons = true` ([Configuration](config.md#icons)) a Nerd Font icon comes fi
 | `Undone`, `Redone` | green | `u` or `Ctrl-R` did something in the popup |
 | `Nothing to undo`, `Nothing to redo` | grey | `u` or `Ctrl-R` had nothing left, in the list or in the popup |
 
-In a terminal of fewer than 40 columns or fewer than 10 rows, the screen says `terminal too small, 40x10 needed` and nothing else, the status bar included; it is not a toast.
-The keys keep their effect, so `q` in the list and `Ctrl-C` anywhere quit from it, and from 40×10 the list is drawn.
+Two messages are not toasts, they are drawn in place of the screen or of the list:
+
+- `terminal too small, 40x10 needed`: the terminal has fewer than 40 columns or fewer than 10 rows. It replaces the whole screen, the status bar included. The keys keep their effect, so `q` in the list and `Ctrl-C` anywhere quit from it, and from 40×10 the list is drawn.
+- `nothing to do, o adds a task`: the list is empty, with no search or filter and not in the history. Under a search or a filter the list says `no matching task`, in the history `nothing done`. `todo list` keeps saying `nothing to do`, as in the command line table above.

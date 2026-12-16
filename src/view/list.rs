@@ -32,7 +32,7 @@ pub(super) fn draw_list(frame: &mut Frame, app: &App, area: Rect, scroll: &mut L
             } else if app.in_history {
                 "nothing done"
             } else {
-                "nothing to do"
+                "nothing to do, o adds a task"
             })
             .fg(theme.tertiary),
             area,

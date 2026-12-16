@@ -1,4 +1,4 @@
-use super::super::tests::{MOCHA, TODAY, app_of, fold_all, list_rows, render, render_in, style_of};
+use super::super::tests::{MOCHA, TODAY, app_of, fold_all, list_rows, render, render_in, rows, style_of};
 use super::*;
 
 #[test]
@@ -6,25 +6,25 @@ fn group_headers_sit_above_their_tasks_with_the_cursor_on_the_same_task_in_mocha
     let mut app = app_of(&["c", "(B) b", "(A) a"]);
     app.cursor = 1;
 
-    let buffer = render_in(&app, 70, 11);
+    let buffer = render_in(&app, 76, 11);
 
     assert_eq!(
         list_rows(&buffer)[1..9],
         [
-            format!("   (1)  PRIORITY A  {}", "─".repeat(25)),
+            format!("   (1)  PRIORITY A  {}", "─".repeat(31)),
             "    3   A  a".to_string(),
             String::new(),
-            format!("   (1)  PRIORITY B  {}", "─".repeat(25)),
+            format!("   (1)  PRIORITY B  {}", "─".repeat(31)),
             "→   2   B  b".to_string(),
             String::new(),
-            format!("   (1)  NO PRIORITY  {}", "─".repeat(24)),
+            format!("   (1)  NO PRIORITY  {}", "─".repeat(30)),
             "    1  c".to_string(),
         ]
     );
     assert_eq!(buffer[(34, 5)].bg, MOCHA.selected);
     assert_eq!((buffer[(32, 1)].fg, buffer[(32, 4)].fg), (MOCHA.priorities[0], MOCHA.priorities[1]));
     assert_eq!(
-        (buffer[(32, 7)].fg, buffer[(68, 1)].fg, buffer[(27, 1)].fg),
+        (buffer[(32, 7)].fg, buffer[(74, 1)].fg, buffer[(27, 1)].fg),
         (MOCHA.secondary, MOCHA.structure, MOCHA.tertiary)
     );
 }
@@ -128,4 +128,51 @@ fn the_list_scrolls_one_row_ahead_of_the_cursor() {
 
     assert!(rows.iter().any(|row| row.contains("task08")), "{rows:?}");
     assert!(!rows.iter().any(|row| row.contains("task09")), "{rows:?}");
+}
+
+fn dated_priority_row(width: u16, height: u16) -> String {
+    let app = app_of(&["(A) 2026-09-20 a"]);
+
+    rows(&render_in(&app, width, height))[2].clone()
+}
+
+#[test]
+fn the_creation_date_leaves_a_pending_row_under_a_list_card_of_64_columns() {
+    let at_63 = dated_priority_row(86, 8);
+    let at_64 = dated_priority_row(87, 8);
+
+    assert!(!at_63.contains("2026-09-20"), "{at_63}");
+    assert!(at_63.contains(" A  a"), "{at_63}");
+    assert!(at_64.contains(" A  2026-09-20 a"), "{at_64}");
+}
+
+#[test]
+fn the_badge_leaves_a_pending_row_under_a_list_card_of_53_columns() {
+    let at_52 = dated_priority_row(75, 8);
+    let at_53 = dated_priority_row(76, 8);
+
+    assert!(!at_52.contains(" A "), "{at_52}");
+    assert!(at_52.contains("→   1  a"), "{at_52}");
+    assert!(at_53.contains(" A  a"), "{at_53}");
+}
+
+#[test]
+fn a_list_of_109_by_36_keeps_the_whole_row() {
+    assert!(dated_priority_row(109, 36).contains("  1   A  2026-09-20 a"));
+}
+
+#[test]
+fn a_list_of_80_by_24_drops_the_date_beside_the_panel() {
+    let buffer = render_in(&app_of(&["(A) 2026-09-20 a"]), 80, 24);
+    let row = &rows(&buffer)[2];
+
+    assert!(row.contains("→   1   A  a"), "{row}");
+    assert!(!row.contains("2026-09-20"), "{row}");
+}
+
+#[test]
+fn a_list_alone_of_50_columns_shows_neither_the_date_nor_the_badge() {
+    let row = dated_priority_row(50, 8);
+
+    assert_eq!(row, format!("│→   1  a{}│", " ".repeat(40)));
 }

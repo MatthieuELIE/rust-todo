@@ -88,6 +88,7 @@ With `icons = true` ([Configuration](config.md#icons)) a Nerd Font icon comes fi
 | `No task under the cursor` | red | `yy` or `gx` was pressed on a group header or in an empty list; nothing is copied or opened |
 | `Could not copy: <reason>` | red | `yy` could not run `pbcopy` (it is missing on Linux, for one) or it failed |
 | `No key:value of the task has a program under [open]` | red | `gx` found no key:value of the task whose key has a program under [`[open]`](config.md#open), or that table is empty or missing; nothing is opened |
+| `Cannot open a value that starts with -` | red | `gx` found a key:value whose value starts with `-`, which a program could read as an option; nothing is opened |
 | `Could not open <program path>: <reason>` | red | `gx` could not start the program set under `[open]`, because it does not exist or is not executable; the reason is the system's, and the list goes on |
 | `No task due` | grey | `D` was pressed with no pending task due today or before; the filter is kept |
 | `No due task matches the search` | grey | `D` was pressed while the search hides every pending task due today or before; the filter and the search are kept |

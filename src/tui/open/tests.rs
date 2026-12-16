@@ -116,3 +116,13 @@ fn gx_leaves_the_program_to_open_when_the_task_file_could_not_be_read() {
     assert_eq!(app.open.take().map(|opening| opening.value), Some("a/1".to_string()));
     assert_eq!((told(&app), lines(&app)), (None, vec!["one ticket:a/1".to_string()]));
 }
+
+#[test]
+fn gx_on_a_value_that_starts_with_a_dash_opens_nothing_and_says_so() {
+    let mut app = set(app_of(&["one ticket:--help"]), &["ticket"]);
+
+    assert!(!press(&mut app, "gx"));
+    let said = "cannot open a value that starts with -";
+    assert_eq!((app.open.clone(), told(&app)), (None, Some(Notice::Refused(said.to_string()))));
+    assert!(app.refusal_shown());
+}

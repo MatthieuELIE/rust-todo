@@ -6,25 +6,25 @@ fn group_headers_sit_above_their_tasks_with_the_cursor_on_the_same_task_in_mocha
     let mut app = app_of(&["c", "(B) b", "(A) a"]);
     app.cursor = 1;
 
-    let buffer = render_in(&app, 55, 11);
+    let buffer = render_in(&app, 76, 11);
 
     assert_eq!(
         list_rows(&buffer)[1..9],
         [
-            format!("   (1)  PRIORITY A  {}", "─".repeat(10)),
+            format!("   (1)  PRIORITY A  {}", "─".repeat(31)),
             "    3   A  a".to_string(),
             String::new(),
-            format!("   (1)  PRIORITY B  {}", "─".repeat(10)),
+            format!("   (1)  PRIORITY B  {}", "─".repeat(31)),
             "→   2   B  b".to_string(),
             String::new(),
-            format!("   (1)  NO PRIORITY  {}", "─".repeat(9)),
+            format!("   (1)  NO PRIORITY  {}", "─".repeat(30)),
             "    1  c".to_string(),
         ]
     );
     assert_eq!(buffer[(34, 5)].bg, MOCHA.selected);
     assert_eq!((buffer[(32, 1)].fg, buffer[(32, 4)].fg), (MOCHA.priorities[0], MOCHA.priorities[1]));
     assert_eq!(
-        (buffer[(32, 7)].fg, buffer[(53, 1)].fg, buffer[(27, 1)].fg),
+        (buffer[(32, 7)].fg, buffer[(74, 1)].fg, buffer[(27, 1)].fg),
         (MOCHA.secondary, MOCHA.structure, MOCHA.tertiary)
     );
 }
@@ -73,6 +73,21 @@ fn a_pending_line_keeps_its_text_but_shows_its_priority_as_a_badge_and_colours_d
     for (i, letter) in ['B', 'C', 'D', 'E'].into_iter().enumerate() {
         assert_eq!(style_of(&format!("({letter}) x"), &format!(" {letter} ")), badge(i + 1), "{letter}");
     }
+}
+
+#[test]
+fn line_keeps_the_priority_and_the_creation_date_whatever_the_width() {
+    let line = line(&MOCHA, 1, &Todo::from_line("(A) 2026-09-20 Pay +rent"), TODAY);
+
+    assert_eq!(line.to_string(), "  1   A  2026-09-20 Pay +rent");
+}
+
+#[test]
+fn a_done_row_keeps_its_dates_when_the_columns_are_dropped() {
+    let todo = Todo::from_line("x 2026-09-26 2026-09-20 Call +bank");
+    let row = row(&MOCHA, 3, &todo, TODAY, Columns { date: false, badge: false });
+
+    assert_eq!(row.to_string(), "  3  x 2026-09-26 2026-09-20 Call +bank");
 }
 
 #[test]

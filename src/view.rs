@@ -17,6 +17,12 @@ use status::draw_status;
 /// Fewest terminal rows that show the detail card; on a lower screen the list takes the whole height.
 const DETAILS_MIN_SCREEN_ROWS: u16 = 30;
 
+/// Narrowest list card, borders included, whose rows keep the creation date: under it the Text keeps 40 cells.
+const ROW_DATE_MIN_CARD_WIDTH: u16 = 64;
+
+/// Narrowest list card, borders included, whose rows keep the priority badge.
+const ROW_BADGE_MIN_CARD_WIDTH: u16 = 53;
+
 /// Draws the filter panel and the task list above the status bar, due dates against `today`; `scroll` keeps the list's offset between frames.
 pub fn draw(frame: &mut Frame, app: &App, scroll: &mut ListState, today: Date) {
     let theme = &app.theme;

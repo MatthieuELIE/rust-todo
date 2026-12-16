@@ -9,6 +9,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Each release carries a binary for macOS on Apple Silicon, which `brew install matthieuelie/tap/todo` installs.
 
+### Changed
+
+- In a list card narrower than 64 columns, the interactive list's pending rows drop their creation date, and under 53 columns the priority badge of a grouped list, so the text keeps its room; `todo list` is unchanged. See [Interactive list](docs/interactive-list.md#screen).
+
 ## [0.9.3] - 2026-12-10
 
 ### Changed

@@ -305,3 +305,53 @@ fn with_icons_the_seven_glyphs_stand_before_their_word_in_its_style() {
     let due = found.iter().find(|(glyph, ..)| *glyph == '\u{f073}').unwrap();
     assert_eq!(buffer[(due.1, due.2)].fg, MOCHA.alert);
 }
+
+fn first_task_row(buffer: &Buffer) -> String {
+    list_rows(buffer).into_iter().find(|row| row.contains("Pay")).unwrap()
+}
+
+const fn wide_enough(threshold: u16) -> u16 {
+    PANEL_WIDTH + 1 + threshold
+}
+
+#[test]
+fn an_ungrouped_row_drops_its_creation_date_under_a_card_of_64_columns() {
+    let app = app_of(&["2026-09-20 Pay +rent"]);
+    let kept = wide_enough(ROW_DATE_MIN_CARD_WIDTH);
+
+    assert!(first_task_row(&render_in(&app, kept, 10)).contains("2026-09-20 Pay"));
+    assert!(!first_task_row(&render_in(&app, kept - 1, 10)).contains("2026-09-20"));
+    assert!(first_task_row(&render_in(&app, kept - 1, 10)).contains("Pay +rent"));
+}
+
+#[test]
+fn a_grouped_row_drops_its_creation_date_under_a_card_of_64_columns_and_its_badge_under_53() {
+    let app = app_of(&["(A) 2026-09-20 Pay +rent", "Call"]);
+    let date_kept = wide_enough(ROW_DATE_MIN_CARD_WIDTH);
+    let badge_kept = wide_enough(ROW_BADGE_MIN_CARD_WIDTH);
+
+    let wide = first_task_row(&render_in(&app, date_kept, 10));
+    assert!(wide.contains(" A  2026-09-20 Pay"), "{wide}");
+
+    let no_date = first_task_row(&render_in(&app, date_kept - 1, 10));
+    assert!(no_date.contains(" A  Pay") && !no_date.contains("2026-09-20"), "{no_date}");
+
+    let with_badge = first_task_row(&render_in(&app, badge_kept, 10));
+    assert!(with_badge.contains(" A  Pay"), "{with_badge}");
+
+    let none = first_task_row(&render_in(&app, badge_kept - 1, 10));
+    assert!(
+        !none.contains(" A ") && !none.contains("2026-09-20") && none.contains("Pay +rent"),
+        "{none}"
+    );
+}
+
+#[test]
+fn at_109_by_36_the_row_is_whole_and_at_80_by_24_it_has_no_date() {
+    let app = app_of(&["(A) 2026-09-20 Pay +rent", "Call"]);
+
+    assert!(first_task_row(&render_in(&app, 109, 36)).contains(" A  2026-09-20 Pay +rent"));
+
+    let row = first_task_row(&render_in(&app, 80, 24));
+    assert!(row.contains(" A  Pay +rent") && !row.contains("2026-09-20"), "{row}");
+}

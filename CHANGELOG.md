@@ -9,6 +9,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Each release carries a binary for macOS on Apple Silicon, which `brew install matthieuelie/tap/todo` installs.
 
+### Changed
+
+- In a terminal of fewer than 70 columns the interactive list is alone, over the full width, and `Tab` shows the filter panel in place of the list, `Tab` or `Enter` bringing the list back; from 70 columns the panel and the list stay side by side. See [Interactive list](docs/interactive-list.md#screen).
+
 ## [0.9.3] - 2026-12-10
 
 ### Changed

@@ -392,3 +392,67 @@ fn list_done_since_a_value_that_is_not_an_existing_date_is_refused_naming_it() {
         );
     }
 }
+
+fn locked_folder_with_both_files(name: &str, todo_text: &str) -> (common::Folder, std::path::PathBuf) {
+    use std::os::unix::fs::PermissionsExt;
+    let folder = folder(name);
+    let file = folder.join("todo.txt");
+    std::fs::write(&file, todo_text).unwrap();
+    std::fs::write(folder.join("done.txt"), "").unwrap();
+    std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o600)).unwrap();
+    std::fs::set_permissions(folder.join("done.txt"), std::fs::Permissions::from_mode(0o600)).unwrap();
+    std::fs::set_permissions(&*folder, std::fs::Permissions::from_mode(0o555)).unwrap();
+
+    (folder, file)
+}
+
+#[test]
+fn do_says_done_txt_already_holds_the_task_when_the_task_file_cannot_be_saved_after_it() {
+    let (folder, file) = locked_folder_with_both_files("do-holds", "Pay rent\nBuy milk\n");
+
+    let output = todo(&file, &["do", "1"]);
+
+    let error = String::from_utf8_lossy(&output.stderr);
+    let done = std::fs::read_to_string(folder.join("done.txt")).unwrap();
+    assert_eq!(output.status.code(), Some(1));
+    assert!(
+        error.starts_with("could not save ") && error.ends_with(" (done.txt already holds the task)\n"),
+        "{error}"
+    );
+    assert!(done.contains("Pay rent"), "{done}");
+}
+
+#[test]
+fn archive_says_done_txt_already_holds_the_task_when_the_task_file_cannot_be_saved_after_it() {
+    let (folder, file) = locked_folder_with_both_files("archive-holds", "x 2026-09-03 Pay rent\nBuy milk\n");
+
+    let output = todo(&file, &["archive"]);
+
+    let error = String::from_utf8_lossy(&output.stderr);
+    let done = std::fs::read_to_string(folder.join("done.txt")).unwrap();
+    assert_eq!(output.status.code(), Some(1));
+    assert!(
+        error.starts_with("could not save ") && error.ends_with(" (done.txt already holds the task)\n"),
+        "{error}"
+    );
+    assert!(done.contains("Pay rent"), "{done}");
+}
+
+#[test]
+fn do_still_says_file_left_unchanged_when_done_txt_cannot_be_created() {
+    use std::os::unix::fs::PermissionsExt;
+    let folder = folder("do-nothing-written");
+    let file = folder.join("todo.txt");
+    std::fs::write(&file, "Pay rent\n").unwrap();
+    std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o600)).unwrap();
+    std::fs::set_permissions(&*folder, std::fs::Permissions::from_mode(0o555)).unwrap();
+
+    let output = todo(&file, &["do", "1"]);
+
+    let error = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(output.status.code(), Some(1));
+    assert!(
+        error.starts_with("could not save ") && error.ends_with(" (file left unchanged)\n"),
+        "{error}"
+    );
+}

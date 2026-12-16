@@ -25,9 +25,11 @@ pub(super) fn draw_popup(frame: &mut Frame, app: &App, popup: &Popup, bounds: Re
         (Target::Add, _) => Line::from(" ADD "),
     };
 
-    let field = Paragraph::new(field(theme, &popup.editor, today))
-        .wrap(Wrap { trim: false })
-        .block(floating(theme, popup.picker.is_none()).title(title).padding(Padding::right(1)));
+    let field = Paragraph::new(field(theme, &popup.editor, today)).wrap(Wrap { trim: false }).block(
+        floating(theme, popup.picker.is_none() && !matches!(app.focus, Focus::Help(_)))
+            .title(title)
+            .padding(Padding::right(1)),
+    );
     let width = bounds.width * 4 / 5;
     let height = field.line_count(width.saturating_sub(3)) as u16;
     let area = bounds.centered(Constraint::Length(width), Constraint::Length(height));

@@ -181,7 +181,7 @@ fn a_list_of_80_by_24_drops_the_date_beside_the_panel() {
 fn a_list_alone_of_50_columns_shows_neither_the_date_nor_the_badge() {
     let row = dated_priority_row(50, 10);
 
-    assert_eq!(row, format!("│→   1  a{}│", " ".repeat(40)));
+    assert_eq!(row, format!("┃→   1  a{}┃", " ".repeat(40)));
 }
 
 fn row_of(line: &str, width: u16) -> String {
@@ -192,28 +192,28 @@ fn row_of(line: &str, width: u16) -> String {
 fn a_pending_row_that_fits_its_card_exactly_gets_no_ellipsis() {
     let text = "a".repeat(41);
 
-    assert_eq!(row_of(&text, 50), format!("│→   1  {text}│"));
+    assert_eq!(row_of(&text, 50), format!("┃→   1  {text}┃"));
 }
 
 #[test]
 fn a_pending_row_one_cell_wider_than_its_card_ends_with_an_ellipsis() {
     let text = "a".repeat(42);
 
-    assert_eq!(row_of(&text, 50), format!("│→   1  {}…│", "a".repeat(40)));
+    assert_eq!(row_of(&text, 50), format!("┃→   1  {}…┃", "a".repeat(40)));
 }
 
 #[test]
 fn a_row_cut_across_a_wide_character_blanks_it_and_ends_with_an_ellipsis() {
     let text = format!("{}漢字", "a".repeat(39));
 
-    assert_eq!(row_of(&text, 50), format!("│→   1  {} …│", "a".repeat(39)));
+    assert_eq!(row_of(&text, 50), format!("┃→   1  {} …┃", "a".repeat(39)));
 }
 
 #[test]
 fn a_cut_row_of_the_card_beside_the_panel_ends_with_an_ellipsis_at_80_by_24() {
     let row = &rows(&render_in(&app_of(&[&format!("(A) {}", "b".repeat(100))]), 80, 24))[2];
 
-    assert!(row.ends_with("b…│"), "{row}");
+    assert!(row.ends_with("b…┃"), "{row}");
 }
 
 #[test]
@@ -226,8 +226,8 @@ fn a_cut_history_row_ends_with_an_ellipsis_and_one_that_fits_does_not() {
         rows(&render_in(&app, 50, 10))[1].clone()
     };
 
-    assert_eq!(history_row(&"h".repeat(28)), format!("│→   1  x 2026-09-20 {}│", "h".repeat(28)));
-    assert_eq!(history_row(&"h".repeat(29)), format!("│→   1  x 2026-09-20 {}…│", "h".repeat(27)));
+    assert_eq!(history_row(&"h".repeat(28)), format!("┃→   1  x 2026-09-20 {}┃", "h".repeat(28)));
+    assert_eq!(history_row(&"h".repeat(29)), format!("┃→   1  x 2026-09-20 {}…┃", "h".repeat(27)));
 }
 
 #[test]
@@ -242,10 +242,10 @@ fn a_scrolled_list_ends_each_visible_cut_row_with_an_ellipsis_and_nothing_else()
     app.cursor = 11;
     let scrolled = rows(&render_in(&app, 50, 10));
 
-    assert_eq!(at_top[1..8].iter().filter(|row| row.ends_with("…│")).count(), 7);
-    assert_eq!(at_top[8], format!("╰{}╯", "─".repeat(48)));
+    assert_eq!(at_top[1..8].iter().filter(|row| row.ends_with("…┃")).count(), 7);
+    assert_eq!(at_top[8], format!("┗{}┛", "━".repeat(48)));
     assert_eq!(
-        scrolled[1..8].iter().map(|row| row.ends_with("…│")).collect::<Vec<_>>(),
+        scrolled[1..8].iter().map(|row| row.ends_with("…┃")).collect::<Vec<_>>(),
         [true, true, false, true, true, true, true]
     );
 }

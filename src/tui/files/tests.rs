@@ -598,3 +598,40 @@ fn a_popup_validation_refused_for_an_unreadable_file_stays_open_with_its_text() 
     assert!(moved(&app).is_empty());
     assert!(app.refusal_shown());
 }
+
+#[test]
+fn save_rewrites_a_task_file_named_done_txt_when_the_change_moves_nothing() {
+    let folder = folder("done-itself-delete");
+    let file = folder.join("done.txt");
+    std::fs::write(&file, "one\ntwo\n").unwrap();
+    let mut app = app_of(&["one", "two"]);
+    let mut text = "one\ntwo\n".to_string();
+
+    press(&mut app, "dd");
+    app.save(&file, &mut text);
+    let saved = std::fs::read_to_string(&file).unwrap();
+
+    std::fs::remove_dir_all(&folder).unwrap();
+    assert_eq!((saved, app.refusal_shown()), ("two\n".to_string(), false));
+}
+
+#[test]
+fn a_reopen_is_refused_when_the_task_file_is_done_txt_itself() {
+    let folder = folder("done-itself-reopen");
+    let file = folder.join("done.txt");
+    std::fs::write(&file, "x 2026-09-20 old\n").unwrap();
+    let mut app = app_of(&["x 2026-09-20 old"]);
+    let mut text = "x 2026-09-20 old\n".to_string();
+
+    app.refresh_history(&file);
+    press(&mut app, "Hr");
+    app.save(&file, &mut text);
+    let kept = std::fs::read_to_string(&file).unwrap();
+
+    std::fs::remove_dir_all(&folder).unwrap();
+    assert_eq!(kept, "x 2026-09-20 old\n");
+    assert_eq!(
+        said(&app).as_deref(),
+        Some("Could not save: the task file is done.txt itself (file left unchanged)")
+    );
+}

@@ -1,19 +1,6 @@
-use std::fs;
 use std::io;
-use std::path::Path;
-use std::time::SystemTime;
 
-/// What `metadata()` says of the task file: its modification date and size, `None` when it is missing.
-pub type Stamp = Option<(SystemTime, u64)>;
-
-/// Takes the stamp of the file at `path`.
-pub fn stamp_of(path: &Path) -> io::Result<Stamp> {
-    match fs::metadata(path) {
-        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
-        Err(e) => Err(e),
-        Ok(metadata) => Ok(Some((metadata.modified()?, metadata.len()))),
-    }
-}
+use crate::repository::Stamp;
 
 /// Whether the file must be read: it has no stamp yet, its stamp changed, or the stamp could not be taken.
 pub fn must_read(last: &Option<Stamp>, now: &io::Result<Stamp>) -> bool {

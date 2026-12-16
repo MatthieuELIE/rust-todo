@@ -4,6 +4,7 @@ use std::fs;
 use std::io::{self, Read, Seek, SeekFrom, Write};
 use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
+use std::time::SystemTime;
 
 const MAX_BYTES: u64 = 10 * 1024 * 1024;
 
@@ -163,6 +164,18 @@ pub fn move_to_done(path: &Path, done_path: &Path, todos: &[Todo], gone: &[Todo]
     }
 
     save(path, todos).map_err(|e| failed(path, e, !gone.is_empty()))
+}
+
+/// What `metadata()` says of the task file: its modification date and size, `None` when it is missing.
+pub type Stamp = Option<(SystemTime, u64)>;
+
+/// Takes the stamp of the file at `path`.
+pub fn stamp_of(path: &Path) -> io::Result<Stamp> {
+    match fs::metadata(path) {
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(e),
+        Ok(metadata) => Ok(Some((metadata.modified()?, metadata.len()))),
+    }
 }
 
 #[cfg(test)]

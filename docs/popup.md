@@ -141,7 +141,7 @@ Only the task file is counted, and a name found in `done.txt` alone comes last, 
 
 ### Date picker
 
-![The popup adding a task, with the calendar of October 2026 under due:, the 31st, today, picked in peach](images/calendar.png)
+![The popup adding a task, with the calendar of December 2026 under due:, the 16th, today, picked in peach](images/calendar.png)
 
 When a key leaves `due:` or `t:` alone before the cursor, typed or with its value erased, a calendar of the month drops down under it.
 Weeks start on Monday, and the calendar opens on today: the picked date peach, today yellow, past days greyed.

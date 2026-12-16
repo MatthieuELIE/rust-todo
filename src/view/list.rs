@@ -11,6 +11,9 @@ use crate::theme::Theme;
 use crate::todo::{DUE, Todo, parse_date};
 use crate::tui::{App, Focus, Group, Shown};
 
+/// Cells the list keeps in front of each row for the cursor's arrow.
+const HIGHLIGHT_WIDTH: usize = 2;
+
 /// Draws the tasks on screen under their group headers, or says there is none; `scroll` keeps the offset between frames.
 pub(super) fn draw_list(frame: &mut Frame, app: &App, area: Rect, scroll: &mut ListState, today: Date) {
     let theme = &app.theme;
@@ -38,7 +41,7 @@ pub(super) fn draw_list(frame: &mut Frame, app: &App, area: Rect, scroll: &mut L
             area,
         );
     } else {
-        let (mut lines, mut rows) = (Vec::new(), Vec::new());
+        let (mut lines, mut rows, mut cut) = (Vec::new(), Vec::new(), Vec::new());
 
         for shown in shown {
             if matches!(shown, Shown::Header(..)) && !lines.is_empty() {
@@ -47,11 +50,15 @@ pub(super) fn draw_list(frame: &mut Frame, app: &App, area: Rect, scroll: &mut L
             if !matches!(shown, Shown::Header(_, _, false)) {
                 rows.push(lines.len());
             }
-            lines.push(match shown {
+            let line = match shown {
                 Shown::Header(group, count, folded) => header(theme, group, count, folded, area.width.saturating_sub(2) as usize),
                 Shown::Task(number, todo) if app.in_history => Line::from(self::number(number) + &todo.shown_line()).fg(theme.secondary),
                 Shown::Task(number, todo) => row(theme, number, todo, today, columns),
-            });
+            };
+            if matches!(shown, Shown::Task(..)) && line.width() + HIGHLIGHT_WIDTH > area.width as usize {
+                cut.push(lines.len());
+            }
+            lines.push(line);
         }
 
         let list = List::new(lines)
@@ -60,6 +67,14 @@ pub(super) fn draw_list(frame: &mut Frame, app: &App, area: Rect, scroll: &mut L
             .scroll_padding(1);
         scroll.select(rows.get(app.cursor).copied());
         frame.render_stateful_widget(list, area, scroll);
+        end_cut_rows(frame, area, scroll.offset(), &cut);
+    }
+}
+
+/// Ends with `…` each row of the list drawn in `area` whose index in `cut` was clipped, `offset` being the index of the first row drawn.
+fn end_cut_rows(frame: &mut Frame, area: Rect, offset: usize, cut: &[usize]) {
+    for index in cut.iter().filter(|index| **index >= offset && **index - offset < area.height as usize) {
+        frame.buffer_mut()[(area.right() - 1, area.y + (index - offset) as u16)].set_symbol("…");
     }
 }
 

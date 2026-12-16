@@ -176,3 +176,60 @@ fn a_list_alone_of_50_columns_shows_neither_the_date_nor_the_badge() {
 
     assert_eq!(row, format!("│→   1  a{}│", " ".repeat(40)));
 }
+
+fn row_of(line: &str, width: u16) -> String {
+    rows(&render_in(&app_of(&[line]), width, 8))[1].clone()
+}
+
+#[test]
+fn a_pending_row_that_fits_its_card_exactly_gets_no_ellipsis() {
+    let text = "a".repeat(41);
+
+    assert_eq!(row_of(&text, 50), format!("│→   1  {text}│"));
+}
+
+#[test]
+fn a_pending_row_one_cell_wider_than_its_card_ends_with_an_ellipsis() {
+    let text = "a".repeat(42);
+
+    assert_eq!(row_of(&text, 50), format!("│→   1  {}…│", "a".repeat(40)));
+}
+
+#[test]
+fn a_cut_row_of_the_card_beside_the_panel_ends_with_an_ellipsis_at_80_by_24() {
+    let row = &rows(&render_in(&app_of(&[&format!("(A) {}", "b".repeat(100))]), 80, 24))[2];
+
+    assert!(row.ends_with("b…│"), "{row}");
+}
+
+#[test]
+fn a_cut_history_row_ends_with_an_ellipsis_and_one_that_fits_does_not() {
+    let history_row = |text: &str| {
+        let mut app = app_of(&[]);
+        app.in_history = true;
+        app.set_history(Ok(format!("x 2026-09-20 {text}\n")));
+
+        rows(&render_in(&app, 50, 8))[1].clone()
+    };
+
+    assert_eq!(history_row(&"h".repeat(28)), format!("│→   1  x 2026-09-20 {}│", "h".repeat(28)));
+    assert_eq!(history_row(&"h".repeat(29)), format!("│→   1  x 2026-09-20 {}…│", "h".repeat(27)));
+}
+
+#[test]
+fn a_scrolled_list_ends_each_visible_cut_row_with_an_ellipsis_and_nothing_else() {
+    let long = "w".repeat(60);
+    let lines: Vec<String> = (1..=9).map(|i| if i == 7 { "seven".to_string() } else { format!("{long}{i}") }).collect();
+    let mut app = app_of(&lines.iter().map(String::as_str).collect::<Vec<_>>());
+    let at_top = rows(&render_in(&app, 50, 8));
+
+    app.cursor = 8;
+    let scrolled = rows(&render_in(&app, 50, 8));
+
+    assert_eq!(at_top[1..6].iter().filter(|row| row.ends_with("…│")).count(), 5);
+    assert_eq!(at_top[6], format!("╰{}╯", "─".repeat(48)));
+    assert_eq!(
+        scrolled[1..6].iter().map(|row| row.ends_with("…│")).collect::<Vec<_>>(),
+        [true, true, false, true, true]
+    );
+}

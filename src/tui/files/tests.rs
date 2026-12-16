@@ -242,12 +242,37 @@ fn a_failed_save_goes_back_to_what_the_file_holds_and_says_so() {
         &mut text,
         Err(io::ErrorKind::InvalidData.into()),
     );
-    assert_eq!(lines(&app), ["four"]);
+    assert_eq!(lines(&app), ["one", "two", "three"]);
+    assert_eq!(said(&app).as_deref(), Some("Could not save: permission denied (file left unchanged)"));
     assert!(app.refusal_shown());
 
     app.saved(Ok("one\n".to_string()), &mut text, Ok(String::new()));
     assert_eq!(text, "one\n");
-    assert_eq!(lines(&app), ["four"]);
+    assert_eq!(lines(&app), ["one", "two", "three"]);
+}
+
+#[test]
+fn a_refused_save_and_reread_do_not_lose_the_task_at_the_next_save() {
+    use std::os::unix::fs::PermissionsExt;
+    let folder = folder("save-reread-refused");
+    let file = folder.join("todo.txt");
+    std::fs::write(&file, "one\ntwo\n").unwrap();
+    let mut app = app_of(&["one", "two"]);
+    let mut text = "one\ntwo\n".to_string();
+
+    std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o000)).unwrap();
+    press(&mut app, "x");
+    app.save(&file, &mut text);
+    let refused = (lines(&app), said(&app));
+    std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o600)).unwrap();
+    press(&mut app, "jx");
+    app.save(&file, &mut text);
+    let kept = std::fs::read_to_string(&file).unwrap();
+
+    std::fs::remove_dir_all(&folder).unwrap();
+    assert_eq!(refused.0, ["one", "two"]);
+    assert!(refused.1.unwrap().ends_with("(file left unchanged)"));
+    assert!(kept.contains("one"), "{kept:?}");
 }
 
 #[test]

@@ -217,3 +217,28 @@ fn a_control_key_in_normal_mode_is_not_its_letter() {
     keys(&mut ed, "p");
     assert_eq!(ed.handle_key(ctrl('a')), Outcome::Notice(Notice::NotPriority));
 }
+
+#[test]
+fn yl_on_an_empty_text_copies_nothing_and_leaves_the_text_and_cursor() {
+    let mut ed = normal("", 0);
+
+    keys(&mut ed, "y");
+    let outcome = ed.handle_key(KeyEvent::from(KeyCode::Char('l')));
+    assert_eq!((outcome, state(&ed)), (Outcome::Copy(String::new()), ("", 0)));
+}
+
+#[test]
+fn yl_dl_and_cl_on_a_text_act_on_the_character_under_the_cursor() {
+    let mut ed = normal("abc", 1);
+    keys(&mut ed, "y");
+    let outcome = ed.handle_key(KeyEvent::from(KeyCode::Char('l')));
+    assert_eq!((outcome, state(&ed)), (Outcome::Copy("b".to_string()), ("abc", 1)));
+
+    let mut ed = normal("abc", 1);
+    keys(&mut ed, "dl");
+    assert_eq!(state(&ed), ("ac", 1));
+
+    let mut ed = normal("abc", 1);
+    keys(&mut ed, "cl");
+    assert_eq!((state(&ed), ed.mode), (("ac", 1), Mode::Insert));
+}

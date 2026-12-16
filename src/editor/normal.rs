@@ -116,7 +116,7 @@ impl Editor {
     pub(super) fn yank(&mut self, chars: &[char], range: std::ops::Range<usize>) -> String {
         self.cursor = range.start;
 
-        chars[range].iter().collect()
+        chars[range.start..range.end.min(chars.len())].iter().collect()
     }
 
     /// Keeps the cursor on a character, on the last one when it was past the end.

@@ -699,3 +699,20 @@ fn question_mark_in_visual_mode_opens_the_help_and_closing_it_goes_back_to_visua
     key(&mut app, KeyCode::Esc);
     assert_eq!(popup(&app).editor.mode, Mode::Visual);
 }
+
+#[test]
+fn yl_in_an_emptied_popup_copies_nothing_and_keeps_the_cursor() {
+    for emptied in ["ddyl", "Dyl"] {
+        let mut app = opened("one");
+        press(&mut app, emptied);
+        assert_eq!((app.copy.clone(), told(&app)), (None, Some(Notice::NothingToCopy)));
+        assert_eq!((popup(&app).editor.text.as_str(), popup(&app).editor.cursor), ("", 0));
+    }
+
+    let mut app = app();
+    press(&mut app, "o");
+    app.handle_key(KeyEvent::from(KeyCode::Esc), TODAY);
+    press(&mut app, "yl");
+    assert_eq!((app.copy.clone(), told(&app)), (None, Some(Notice::NothingToCopy)));
+    assert_eq!((popup(&app).editor.text.as_str(), popup(&app).editor.cursor), ("", 0));
+}

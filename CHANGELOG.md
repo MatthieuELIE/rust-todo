@@ -23,6 +23,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A crash of the interactive list no longer leaves the shell with bracketed paste on and the cursor in the list's shape.
 - A save refused while the file cannot be read either no longer drops the task `x` completed from the list: the list goes back to the last text the file held, and the next save keeps the task. See [Messages](docs/messages.md#interactive-list).
 - A popup validation refused because the file cannot be read now leaves the popup open with its text, instead of closing it and losing what was typed.
+- `yl` on an empty text in the editor no longer closes the list on a panic: it copies nothing and leaves the text and the cursor as they were.
 
 ## [0.9.3] - 2026-12-10
 
@@ -161,7 +162,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `D` pressed while the search hides every task due no longer switches to an empty `Due`: it says `nothing due matches the search` and leaves the filter and the search as they are.
 - `H` pressed under `Due` or `Waiting`, which the history panel does not have, switches to `All tasks` instead of showing an empty history or one filtered without a marked entry; the list stays on `All tasks` when `H` is pressed back. A `+project` or `@context` filter is kept as before.
 - `todo reopen` and `r` in the history drop the priority of the task, also on a `done.txt` line written by hand like `x (A) Pay rent`, which comes back as `Pay rent`. `u` after `x` still gives the task back with its priority.
-- A line the popup refuses, empty or starting with `x ` on an add, no longer closes it: the popup stays open with the text as typed and the reason in the status bar, and `Esc` closes it without writing.
+- A line the popup refuses, empty or starting with `x` on an add, no longer closes it: the popup stays open with the text as typed and the reason in the status bar, and `Esc` closes it without writing.
 - In the history, the status bar shows `r reopen`, `H back` and `? help` instead of the list's `edit`, `add`, `done` and `priority`, which the history refuses.
 - The help under `?` says that `Tab` in the popup completes a `wait:` value too, not only a `+` or `@` word.
 
@@ -231,7 +232,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `list` prints a control character found in the file as `�` instead of sending it to the terminal.
 - A paste in the popup or the search turns every control character into a space, not line breaks only, and so does opening a task of the file in the popup.
 - A dated task whose `x` marker is typed in the popup is completed on the day and keeps its creation date; the creation date used to be taken for the completion date.
-- Reopening a done task with no creation date whose text starts with `x ` is refused, by `reopen` and by `x` in the list; its line was written back still starting with `x`, so the task stayed done and lost its completion date.
+- Reopening a done task with no creation date whose text starts with `x` is refused, by `reopen` and by `x` in the list; its line was written back still starting with `x`, so the task stayed done and lost its completion date.
 
 ## [0.2.0] - 2026-10-03
 

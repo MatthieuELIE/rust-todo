@@ -22,7 +22,7 @@ impl Editor {
             (Some(_), _) => {}
             (None, KeyCode::Char('y')) => {
                 if let Some(range) = self.selection() {
-                    copy = Some(self.yank(&chars, range.start..range.end.min(chars.len())));
+                    copy = Some(self.yank(&chars, range));
                 }
                 self.mode = Mode::Normal;
             }

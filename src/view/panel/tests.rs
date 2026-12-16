@@ -8,7 +8,7 @@ fn a_filter_gone_from_the_panel_marks_no_entry_in_mocha() {
     app.filter = Some("+bank".to_string());
     app.focus = Focus::Panel;
 
-    let buffer = render_in(&app, 70, 8);
+    let buffer = render_in(&app, 70, 10);
     assert_eq!(panel_rows(&buffer)[1], "  All tasks       1");
     assert!(panel_rows(&buffer).iter().all(|row| !row.starts_with('→')));
     assert_eq!(buffer[(6, 1)].bg, MOCHA.background);
@@ -64,7 +64,7 @@ fn the_due_entry_is_red_with_an_overdue_task_and_yellow_with_tasks_of_the_day_on
 
 #[test]
 fn the_panel_cuts_a_long_name_at_its_column() {
-    let buffer = render_in(&app_of(&["Pay +abcdefghijklmnopqrst"]), 70, 8);
+    let buffer = render_in(&app_of(&["Pay +abcdefghijklmnopqrst"]), 70, 10);
 
     assert!(panel_rows(&buffer).contains(&"  +abcdefghijkl   1".to_string()));
 }

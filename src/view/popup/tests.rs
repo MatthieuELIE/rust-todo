@@ -22,34 +22,38 @@ fn the_popup_wraps_its_text_under_its_title_with_the_terminal_cursor_on_its_cell
         picker: None,
     });
 
-    let (buffer, cursor) = render_with_cursor(&app, 50, 5);
+    let (buffer, cursor) = render_with_cursor(&app, 50, 10);
     let rows = rows(&buffer);
+    let top = rows.iter().position(|row| row.contains("╭ ADD (+rent) ───")).expect("popup top");
 
-    assert!(rows[0].contains("╭ ADD (+rent) ───"), "{}", rows[0]);
-    assert!(rows[1].contains("│Call the bank about the loan and ask  │"), "{}", rows[1]);
-    assert!(rows[2].contains("│for a quote                           │"), "{}", rows[2]);
-    assert!(rows[3].contains("╰───"), "{}", rows[3]);
-    let corner = rows[0].split("╭ ADD").next().expect("row").chars().count() as u16;
-    assert_eq!((buffer[(corner, 0)].fg, buffer[(corner + 1, 1)].bg), (MOCHA.accent, MOCHA.raised));
-    assert!(buffer[(corner + 2, 0)].modifier.contains(Modifier::BOLD));
-    assert_eq!((buffer[(corner + 7, 0)].fg, buffer[(corner + 2, 0)].fg), (MOCHA.project, MOCHA.primary));
-    assert_eq!(buffer[(11, 1)].symbol(), "t");
-    assert_eq!(cursor, Some(Position::new(11, 1)));
+    assert!(rows[top + 1].contains("│Call the bank about the loan and ask  │"), "{}", rows[top + 1]);
+    assert!(rows[top + 2].contains("│for a quote                           │"), "{}", rows[top + 2]);
+    assert!(rows[top + 3].contains("╰───"), "{}", rows[top + 3]);
+    let top = top as u16;
+    let corner = rows[top as usize].split("╭ ADD").next().expect("row").chars().count() as u16;
+    assert_eq!((buffer[(corner, top)].fg, buffer[(corner + 1, top + 1)].bg), (MOCHA.accent, MOCHA.raised));
+    assert!(buffer[(corner + 2, top)].modifier.contains(Modifier::BOLD));
+    assert_eq!(
+        (buffer[(corner + 7, top)].fg, buffer[(corner + 2, top)].fg),
+        (MOCHA.project, MOCHA.primary)
+    );
+    assert_eq!(buffer[(11, top + 1)].symbol(), "t");
+    assert_eq!(cursor, Some(Position::new(11, top + 1)));
     assert!(buffer.content.iter().all(|cell| !cell.modifier.contains(Modifier::REVERSED)));
-    assert_eq!(render_with_cursor(&app_of(&["Pay +rent"]), 50, 5).1, None);
-    assert_eq!(rows[4], " INSERT  +rent");
-    assert_eq!(buffer[(1, 4)].bg, MOCHA.accent);
+    assert_eq!(render_with_cursor(&app_of(&["Pay +rent"]), 50, 10).1, None);
+    assert_eq!(rows[9], " INSERT  +rent");
+    assert_eq!(buffer[(1, 9)].bg, MOCHA.accent);
 
     if let Focus::Popup(popup) = &mut app.focus {
         popup.editor.mode = Mode::Normal;
     }
 
-    let buffer = render_in(&app, 70, 5);
+    let buffer = render_in(&app, 70, 10);
     assert_eq!(
-        self::rows(&buffer)[4],
+        self::rows(&buffer)[9],
         " NORMAL  +rent                                                 ? help"
     );
-    assert_eq!(buffer[(1, 4)].bg, MOCHA.accent);
+    assert_eq!(buffer[(1, 9)].bg, MOCHA.accent);
 }
 
 #[test]
@@ -57,7 +61,7 @@ fn the_popup_colours_its_text_as_the_list_colours_a_task_in_mocha() {
     let mut app = app_of(&["Pay rent"]);
     add_popup(&mut app, "(A) 2026-09-01 Call +bank @phone due:2026-09-20 wait:x", 0);
 
-    let (buffer, cursor) = render_with_cursor(&app, 80, 7);
+    let (buffer, cursor) = render_with_cursor(&app, 80, 10);
     let row = rows(&buffer).iter().position(|row| row.contains("(A) 2026")).expect("popup line");
     let x = rows(&buffer)[row].split("(A)").next().expect("row").chars().count() as u16;
     let at = |offset: u16| &buffer[(x + offset, row as u16)];
@@ -76,7 +80,7 @@ fn the_popup_greys_the_completion_date_of_a_done_line_but_not_its_marker_in_moch
     let mut app = app_of(&["Pay rent"]);
     add_popup(&mut app, "x 2026-09-20 Old", 0);
 
-    let buffer = render_in(&app, 80, 7);
+    let buffer = render_in(&app, 80, 10);
     let row = rows(&buffer).iter().position(|row| row.contains("x 2026")).expect("popup line");
     let x = rows(&buffer)[row].split("x 2026").next().expect("row").chars().count() as u16;
 
@@ -184,13 +188,18 @@ fn wait_completions_are_greyed_like_the_key_values_of_a_line_in_mocha() {
 #[test]
 fn the_completions_go_above_the_tag_when_there_is_no_room_below() {
     let mut app = app_of(&["Pay +bank", "Call @phone"]);
-    add_popup(&mut app, "Call the bank about the loan and ask @ph", 0);
+    add_popup(
+        &mut app,
+        "Call the bank about the loan and ask for a quote on the new rent then ring back the agent to settle the fee and the deposit and after that ask @ph",
+        0,
+    );
 
-    let rows = rows(&render_in(&app, 50, 7));
-    let y = rows.iter().position(|row| row.contains("│@ph ")).expect("tag line");
+    let rows = rows(&render_in(&app, 50, 10));
+    let y = rows.iter().position(|row| row.contains("ask @ph")).expect("tag line");
+    let x = rows[y].split("@ph").next().expect("row").chars().count() - 1;
 
     assert_eq!(
-        (y - 3..y).map(|y| cells(&rows[y], 5, 12)).collect::<Vec<_>>(),
+        (y - 3..y).map(|y| cells(&rows[y], x, 12)).collect::<Vec<_>>(),
         ["╭──────────╮", "│@phone   1│", "╰──────────╯"]
     );
 }
@@ -267,9 +276,9 @@ fn the_date_picker_stays_above_the_status_bar_on_a_small_screen() {
         popup.picker = Some(TODAY);
     }
 
-    let rows = rows(&render_in(&app, 30, 8));
+    let rows = rows(&render_in(&app, 40, 10));
     assert!(rows.iter().any(|row| row.contains("SEPTEMBER")));
-    assert_eq!(rows[7], " DATE                  ? help");
+    assert_eq!(rows[9], " DATE                            ? help");
 }
 
 #[test]
@@ -302,7 +311,7 @@ fn the_popup_of_an_add_under_due_names_the_entry() {
 #[test]
 fn the_popup_is_titled_by_the_number_of_the_task_edited_and_leaves_waiting_and_sleeping_out_of_an_add() {
     let mut app = app_of(&["Pay rent wait:bank", "Book train t:2026-10-01"]);
-    let titled = |app: &App, title: &str| rows(&render_in(app, 50, 8)).iter().any(|row| row.contains(title));
+    let titled = |app: &App, title: &str| rows(&render_in(app, 50, 10)).iter().any(|row| row.contains(title));
 
     app.filter = Some(SLEEPING.to_string());
     add_popup(&mut app, "Call", 0);
@@ -350,14 +359,14 @@ fn reversed_text(buffer: &Buffer) -> String {
 fn the_selection_is_reversed_in_every_theme_and_nothing_else_is_with_the_cursor_on_its_end() {
     for theme in [MOCHA, Theme::TERMINAL, Theme::NONE] {
         let app = visual_app(theme, "fbvee");
-        let (buffer, cursor) = render_with_cursor(&app, 50, 5);
+        let (buffer, cursor) = render_with_cursor(&app, 50, 10);
         let rows = rows(&buffer);
         let y = rows.iter().position(|row| row.contains("Call")).expect("popup line");
         let x = rows[y].split("Call").next().expect("row").chars().count() as u16;
 
         assert_eq!(reversed_text(&buffer), "bank about");
         assert_eq!(cursor, Some(Position::new(x + 18, y as u16)));
-        assert!(rows[4].contains(" VISUAL ") && rows[4].ends_with("? help"), "{}", rows[4]);
+        assert!(rows[9].contains(" VISUAL ") && rows[9].ends_with("? help"), "{}", rows[9]);
         assert!(
             buffer
                 .content
@@ -370,7 +379,7 @@ fn the_selection_is_reversed_in_every_theme_and_nothing_else_is_with_the_cursor_
 #[test]
 fn the_selection_and_its_cursor_survive_the_wrapping_of_the_line() {
     let app = visual_app(MOCHA, "fbveee");
-    let (buffer, cursor) = render_with_cursor(&app, 30, 6);
+    let (buffer, cursor) = render_with_cursor(&app, 40, 10);
 
     assert_eq!(reversed_text(&buffer).replace(' ', ""), "bankaboutit");
     let cursor = cursor.expect("cursor");
@@ -380,7 +389,7 @@ fn the_selection_and_its_cursor_survive_the_wrapping_of_the_line() {
 #[test]
 fn a_backwards_selection_puts_the_cursor_on_its_start() {
     let app = visual_app(MOCHA, "fbvb");
-    let (buffer, cursor) = render_with_cursor(&app, 50, 5);
+    let (buffer, cursor) = render_with_cursor(&app, 50, 10);
     let cursor = cursor.expect("cursor");
 
     assert_eq!(reversed_text(&buffer), "the b");

@@ -14,18 +14,18 @@ fn a_success_is_painted_in_success_with_its_icon_when_icons_are_on_and_without_o
     let mut app = app_of(&["Pay +rent"]);
     app.notify(Notice::Copied);
 
-    let buffer = render_in(&app, WIDTH, 5);
-    let status = rows(&buffer)[4].clone();
+    let buffer = render_in(&app, WIDTH, 10);
+    let status = rows(&buffer)[9].clone();
     let start = column_of(&status, "Task copied to the clipboard");
-    assert_eq!(buffer[(start, 4)].fg, MOCHA.success);
+    assert_eq!(buffer[(start, 9)].fg, MOCHA.success);
     assert!(!status.contains('\u{f058}'), "{status}");
 
     app.icons = true;
-    let buffer = render_in(&app, WIDTH, 5);
-    let status = rows(&buffer)[4].clone();
+    let buffer = render_in(&app, WIDTH, 10);
+    let status = rows(&buffer)[9].clone();
     let icon = column_of(&status, "\u{f058} Task copied");
-    assert_eq!(buffer[(icon, 4)].fg, MOCHA.success);
-    assert_eq!(buffer[(icon + 2, 4)].fg, MOCHA.success);
+    assert_eq!(buffer[(icon, 9)].fg, MOCHA.success);
+    assert_eq!(buffer[(icon + 2, 9)].fg, MOCHA.success);
 }
 
 #[test]
@@ -33,16 +33,16 @@ fn an_information_is_painted_in_secondary_with_its_icon_when_icons_are_on_and_wi
     let mut app = app_of(&["Pay +rent"]);
     app.notify(Notice::NothingDue);
 
-    let buffer = render_in(&app, WIDTH, 5);
-    let status = rows(&buffer)[4].clone();
-    assert_eq!(buffer[(column_of(&status, "No task due"), 4)].fg, MOCHA.secondary);
+    let buffer = render_in(&app, WIDTH, 10);
+    let status = rows(&buffer)[9].clone();
+    assert_eq!(buffer[(column_of(&status, "No task due"), 9)].fg, MOCHA.secondary);
     assert!(!status.contains('\u{f05a}'), "{status}");
 
     app.icons = true;
-    let buffer = render_in(&app, WIDTH, 5);
-    let status = rows(&buffer)[4].clone();
+    let buffer = render_in(&app, WIDTH, 10);
+    let status = rows(&buffer)[9].clone();
     let icon = column_of(&status, "\u{f05a} No task due");
-    assert_eq!(buffer[(icon, 4)].fg, MOCHA.secondary);
+    assert_eq!(buffer[(icon, 9)].fg, MOCHA.secondary);
 }
 
 #[test]
@@ -50,16 +50,16 @@ fn a_refusal_is_painted_in_alert_with_its_icon_when_icons_are_on_and_without_one
     let mut app = app_of(&["Pay +rent"]);
     app.notify(Notice::HistoryReadOnly);
 
-    let buffer = render_in(&app, WIDTH, 5);
-    let status = rows(&buffer)[4].clone();
-    assert_eq!(buffer[(column_of(&status, "History is read-only"), 4)].fg, MOCHA.alert);
+    let buffer = render_in(&app, WIDTH, 10);
+    let status = rows(&buffer)[9].clone();
+    assert_eq!(buffer[(column_of(&status, "History is read-only"), 9)].fg, MOCHA.alert);
     assert!(!status.contains('\u{f057}'), "{status}");
 
     app.icons = true;
-    let buffer = render_in(&app, WIDTH, 5);
-    let status = rows(&buffer)[4].clone();
+    let buffer = render_in(&app, WIDTH, 10);
+    let status = rows(&buffer)[9].clone();
     let icon = column_of(&status, "\u{f057} History is read-only");
-    assert_eq!(buffer[(icon, 4)].fg, MOCHA.alert);
+    assert_eq!(buffer[(icon, 9)].fg, MOCHA.alert);
 }
 
 #[test]

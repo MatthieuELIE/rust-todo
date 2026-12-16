@@ -28,7 +28,7 @@ pub(super) fn fold_all(app: &mut App) {
 }
 
 pub(super) fn render(app: &App) -> Buffer {
-    render_in(app, 70, 5)
+    render_in(app, 70, 10)
 }
 
 pub(super) fn render_in(app: &App, width: u16, height: u16) -> Buffer {
@@ -74,7 +74,7 @@ fn the_list_card_sits_right_of_the_panel_card_with_the_cursor_row_marked_in_the_
     let mut app = app_of(&["Pay +rent", "Call +bank @phone", "x 2026-09-20 Old +rent"]);
     app.cursor = 1;
 
-    let buffer = render_in(&app, 70, 7);
+    let buffer = render_in(&app, 70, 10);
 
     assert_eq!(
         rows(&buffer)[..6],
@@ -84,7 +84,7 @@ fn the_list_card_sits_right_of_the_panel_card_with_the_cursor_row_marked_in_the_
             "│                    │ │→   2  Call +bank @phone                     │",
             "│ PROJECTS           │ │                                             │",
             "│  +bank           1 │ │                                             │",
-            "╰────────────────────╯ ╰─────────────────────────────────────────────╯",
+            "│  +rent           1 │ │                                             │",
         ]
     );
     assert_eq!(
@@ -103,7 +103,7 @@ fn the_accent_and_the_highlight_follow_the_focus_between_the_panel_and_the_list_
     let mut app = app_of(&["Pay +rent", "Call +bank"]);
     app.filter = Some("+rent".to_string());
 
-    let buffer = render_in(&app, 70, 8);
+    let buffer = render_in(&app, 70, 10);
     assert!(panel_rows(&buffer)[1].starts_with("  All tasks "));
     assert!(panel_rows(&buffer)[5].starts_with("→ +rent "));
     assert_eq!(
@@ -112,7 +112,7 @@ fn the_accent_and_the_highlight_follow_the_focus_between_the_panel_and_the_list_
     );
 
     app.focus = Focus::Panel;
-    let buffer = render_in(&app, 70, 8);
+    let buffer = render_in(&app, 70, 10);
     assert_eq!(
         (buffer[(6, 5)].bg, buffer[(1, 5)].fg, buffer[(0, 0)].fg),
         (MOCHA.selected, MOCHA.accent, MOCHA.accent)
@@ -123,7 +123,7 @@ fn the_accent_and_the_highlight_follow_the_focus_between_the_panel_and_the_list_
     );
 
     app.focus = Focus::Search;
-    let buffer = render_in(&app, 70, 8);
+    let buffer = render_in(&app, 70, 10);
     assert_eq!(
         (buffer[(34, 1)].bg, buffer[(24, 1)].fg, buffer[(23, 0)].fg),
         (MOCHA.selected, MOCHA.accent, MOCHA.accent)
@@ -312,7 +312,7 @@ fn narrow_app() -> App {
 
 #[test]
 fn below_70_columns_the_list_card_is_alone_on_the_whole_width() {
-    let rows = rows(&render_in(&narrow_app(), 69, 7));
+    let rows = rows(&render_in(&narrow_app(), 69, 10));
 
     assert_eq!(rows[0], format!("╭{}╮", "─".repeat(67)));
     assert!(rows[1].starts_with("│→   1  Pay +rent"));
@@ -321,7 +321,7 @@ fn below_70_columns_the_list_card_is_alone_on_the_whole_width() {
 
 #[test]
 fn at_70_columns_the_panel_and_the_list_stay_side_by_side() {
-    let rows = rows(&render_in(&narrow_app(), 70, 7));
+    let rows = rows(&render_in(&narrow_app(), 70, 10));
 
     assert_eq!(rows[0], format!("╭{}╮ ╭{}╮", "─".repeat(20), "─".repeat(45)));
     assert!(rows[1].starts_with("│→ All tasks"));
@@ -329,7 +329,7 @@ fn at_70_columns_the_panel_and_the_list_stay_side_by_side() {
 
 #[test]
 fn at_60_columns_the_list_card_is_alone_on_the_whole_width() {
-    let rows = rows(&render_in(&narrow_app(), 60, 7));
+    let rows = rows(&render_in(&narrow_app(), 60, 10));
 
     assert_eq!(rows[0], format!("╭{}╮", "─".repeat(58)));
     assert!(rows.iter().all(|row| !row.contains("All tasks")));
@@ -365,7 +365,7 @@ fn in_list_alone_tab_shows_the_panel_in_place_of_the_list() {
 
     let mut app = narrow_app();
     key_in(&mut app, KeyCode::Tab);
-    let rows = rows(&render_in(&app, 60, 7));
+    let rows = rows(&render_in(&app, 60, 10));
 
     assert!(matches!(app.focus, Focus::Panel));
     assert!(rows[1].starts_with("│→ All tasks"));
@@ -379,7 +379,7 @@ fn in_list_alone_tab_then_tab_brings_the_list_back() {
     let mut app = narrow_app();
     key_in(&mut app, KeyCode::Tab);
     key_in(&mut app, KeyCode::Tab);
-    let rows = rows(&render_in(&app, 60, 7));
+    let rows = rows(&render_in(&app, 60, 10));
 
     assert!(matches!(app.focus, Focus::List));
     assert!(rows[1].starts_with("│→   1  Pay +rent"));
@@ -393,9 +393,71 @@ fn in_list_alone_enter_in_the_panel_brings_the_list_back() {
     let mut app = narrow_app();
     key_in(&mut app, KeyCode::Tab);
     key_in(&mut app, KeyCode::Enter);
-    let rows = rows(&render_in(&app, 60, 7));
+    let rows = rows(&render_in(&app, 60, 10));
 
     assert!(matches!(app.focus, Focus::List));
     assert!(rows[1].starts_with("│→   1  Pay +rent"));
     assert!(rows.iter().all(|row| !row.contains("All tasks")));
+}
+
+const TOO_SMALL: &str = "terminal too small, 40x10 needed";
+
+fn screen_text(buffer: &Buffer) -> String {
+    rows(buffer).join(" ").split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+#[test]
+fn at_40_by_10_the_list_is_drawn() {
+    let app = app_of(&["Pay +rent", "Call +bank"]);
+
+    let screen = screen_text(&render_in(&app, 40, 10));
+
+    assert!(!screen.contains("too small"));
+    assert!(screen.contains("Pay"));
+    assert!(screen.contains("LIST"));
+}
+
+#[test]
+fn under_40_columns_a_message_names_the_floor_size_and_replaces_the_whole_screen() {
+    let app = app_of(&["Pay +rent", "Call +bank"]);
+
+    assert_eq!(screen_text(&render_in(&app, 39, 10)), TOO_SMALL);
+}
+
+#[test]
+fn under_10_rows_a_message_names_the_floor_size_and_replaces_the_whole_screen() {
+    let app = app_of(&["Pay +rent", "Call +bank"]);
+
+    assert_eq!(screen_text(&render_in(&app, 40, 9)), TOO_SMALL);
+}
+
+#[test]
+fn at_20_by_6_the_message_is_there_without_the_status_bar() {
+    let app = app_of(&["Pay +rent"]);
+
+    assert_eq!(screen_text(&render_in(&app, 20, 6)), TOO_SMALL);
+}
+
+#[test]
+fn the_too_small_message_takes_the_theme_colours() {
+    let app = app_of(&["Pay +rent"]);
+
+    let buffer = render_in(&app, 20, 6);
+
+    assert_eq!((buffer[(0, 5)].bg, buffer[(0, 0)].fg), (MOCHA.background, MOCHA.primary));
+}
+
+#[test]
+fn q_and_ctrl_c_quit_while_the_too_small_message_is_shown() {
+    use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+
+    let quit_by = |key: KeyEvent| {
+        let mut app = app_of(&["Pay +rent"]);
+        assert!(screen_text(&render_in(&app, 20, 6)).contains("too small"));
+        app.handle_key(key, TODAY);
+        app.quit
+    };
+
+    assert!(quit_by(KeyEvent::from(KeyCode::Char('q'))));
+    assert!(quit_by(KeyEvent::new(KeyCode::Char('c'), KeyModifiers::CONTROL)));
 }

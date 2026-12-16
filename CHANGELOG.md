@@ -22,6 +22,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - A crash of the interactive list no longer leaves the shell with bracketed paste on and the cursor in the list's shape.
 - A save refused while the file cannot be read either no longer drops the task `x` completed from the list: the list goes back to the last text the file held, and the next save keeps the task. See [Messages](docs/messages.md#interactive-list).
+- A popup validation refused because the file cannot be read now leaves the popup open with its text, instead of closing it and losing what was typed.
 
 ## [0.9.3] - 2026-12-10
 

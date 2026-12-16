@@ -21,6 +21,7 @@ impl App {
             }
             (Ok(_), Some(Event::Key(key))) if key.kind == KeyEventKind::Press => return self.handle_key(key, today),
             (Err(e), Some(Event::Key(key))) if key.kind == KeyEventKind::Press => {
+                let popup = self.open_popup();
                 let before = (
                     self.todos.clone(),
                     self.undo.clone(),
@@ -31,6 +32,9 @@ impl App {
 
                 if self.handle_key(key, today) {
                     (self.todos, self.undo, self.redo, self.moves, self.history) = before;
+                    if let Some(popup) = popup {
+                        self.focus = Focus::Popup(popup);
+                    }
                     self.notify(Notice::Refused(format!("could not read the file: {e} (file left unchanged)")));
                 }
             }
@@ -39,6 +43,14 @@ impl App {
         }
 
         false
+    }
+
+    /// A copy of the popup when one is open.
+    fn open_popup(&self) -> Option<Popup> {
+        match &self.focus {
+            Focus::Popup(popup) => Some(popup.clone()),
+            _ => None,
+        }
     }
 
     /// The save `turn` asked for, destination first: the tasks completed go to the end of `done.txt`, the list is saved to `path`, then the tasks `u` or `r` brought back leave `done.txt`.

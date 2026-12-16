@@ -268,3 +268,12 @@ fn stamp_of_a_path_under_an_ordinary_file_is_an_error() {
 fn done_path_is_done_txt_next_to_the_task_file() {
     assert_eq!(done_path(Path::new("/a/b/todo.txt")), PathBuf::from("/a/b/done.txt"));
 }
+
+#[test]
+fn task_index_numbers_the_lines_that_are_not_blank_and_finds_none_past_them_or_at_zero() {
+    let lines = ["one\r\n", "\r\n", "  \n", "two\n", "\n", "three"];
+
+    let indexes: Vec<Option<usize>> = (0..=4).map(|number| task_index(&lines, number)).collect();
+
+    assert_eq!(indexes, vec![None, Some(0), Some(3), Some(5), None]);
+}

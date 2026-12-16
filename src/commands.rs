@@ -159,8 +159,7 @@ fn edit(mut todos: Vec<Todo>, task: Task, text: &str) -> Step {
 /// Reopens the task numbered `number` in `done_text`, the content of done.txt, onto the pending ones.
 fn reopen(mut todos: Vec<Todo>, number: usize, done_text: &str) -> Step {
     let lines: Vec<&str> = done_text.split_inclusive('\n').collect();
-    let mut tasks = (0..lines.len()).filter(|&i| !lines[i].trim().is_empty());
-    let Some(index) = tasks.nth(number.wrapping_sub(1)) else {
+    let Some(index) = repository::task_index(&lines, number) else {
         return Err(Stop::fail(format!("no task numbered {number}")));
     };
     let mut todo = Todo::from_line(lines[index].trim_end_matches(['\n', '\r']));

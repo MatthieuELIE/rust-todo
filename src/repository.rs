@@ -102,13 +102,20 @@ pub fn append(path: &Path, todos: &[Todo]) -> io::Result<()> {
     file.sync_all()
 }
 
+/// The index in `lines` of task `number`, counting from 1 and ignoring blank lines.
+pub fn task_index(lines: &[&str], number: usize) -> Option<usize> {
+    let mut tasks = (0..lines.len()).filter(|&i| !lines[i].trim().is_empty());
+
+    tasks.nth(number.wrapping_sub(1))
+}
+
 /// Remove from a file its task `number` when it reads as `line`, else its last line that does, the others kept as written, and tell whether there was one.
 pub fn remove_task(path: &Path, number: Option<usize>, line: &str) -> io::Result<bool> {
     let text = read(path)?;
     let mut lines: Vec<&str> = text.split_inclusive('\n').collect();
     let reads = |i: &usize| Todo::from_line(lines[*i].trim_end_matches(['\n', '\r'])).to_line() == line;
     let mut tasks = (0..lines.len()).filter(|&i| !lines[i].trim().is_empty());
-    let numbered = number.and_then(|number| tasks.clone().nth(number - 1)).filter(reads);
+    let numbered = number.and_then(|number| task_index(&lines, number)).filter(reads);
     let Some(index) = numbered.or_else(|| tasks.rfind(reads)) else {
         return Ok(false);
     };

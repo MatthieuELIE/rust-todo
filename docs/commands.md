@@ -116,7 +116,7 @@ A rewrite keeps one task per line:
 - the last line ends with one.
 
 A task file that does not exist yet is created readable and writable by its owner only.
-An existing one keeps its permissions.
+An existing one loses its group and other permissions on each write: only the owner's bits stay.
 
 The file a task goes to is written first, so an interruption leaves the task in both files rather than in neither.
 When the task file is a symbolic link, the file it points to is written, and `done.txt` is the one in the folder of the link.

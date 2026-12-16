@@ -26,6 +26,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `yl` on an empty text in the editor no longer closes the list on a panic: it copies nothing and leaves the text and the cursor as they were.
 - `p Space`, in the interactive list and in its popup, no longer removes the priority of `(A) x ray appointment`, which would have made it a done task, or of `(A) (B) foo`, which would have given it the priority B: it says `Cannot remove the priority: its text starts with x` or `… starts with (B)` and keeps the task as it was. See [Messages](docs/messages.md#interactive-list).
 - `todo do` and `todo archive` say `(done.txt already holds the task)` instead of `(file left unchanged)` when `done.txt` took the tasks and the task file could not be saved. See [Messages](docs/messages.md).
+- The documentation no longer says an existing task file keeps its permissions: each write removes its group and other permissions. See [Commands](docs/commands.md).
 
 ## [0.9.3] - 2026-12-10
 

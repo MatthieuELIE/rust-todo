@@ -1,9 +1,18 @@
 use std::io;
 
-use super::reset_after;
+use super::{reset_after, restore_modes};
 
 const DISABLE_BRACKETED_PASTE: &[u8] = b"\x1b[?2004l";
 const DEFAULT_CURSOR_SHAPE: &[u8] = b"\x1b[0 q";
+
+#[test]
+fn the_modes_restored_after_a_panic_are_the_ones_restored_on_a_normal_exit() {
+    let mut out = Vec::new();
+
+    restore_modes(&mut out).unwrap();
+
+    assert_eq!(out, [DISABLE_BRACKETED_PASTE, DEFAULT_CURSOR_SHAPE].concat());
+}
 
 #[test]
 fn a_loop_that_ends_well_writes_the_reset_sequences_and_succeeds() {

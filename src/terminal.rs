@@ -117,14 +117,29 @@ fn open(opening: &Opening) -> io::Result<()> {
 /// Runs `f` on the terminal set up for the full screen and puts it back, with an error when it cannot be set up.
 fn on_terminal(f: impl FnOnce(&mut DefaultTerminal) -> io::Result<()>) -> io::Result<()> {
     let mut terminal = ratatui::try_init().map_err(|e| io::Error::other(format!("could not set up the terminal: {e}")))?;
+    restore_modes_on_panic();
     let result = f(&mut terminal);
     ratatui::restore();
     result
 }
 
+/// Makes a panic undo the list's terminal modes before the previous hook, ratatui's, restores the screen.
+fn restore_modes_on_panic() {
+    let previous = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |info| {
+        let _ = restore_modes(&mut io::stdout());
+        previous(info);
+    }));
+}
+
+/// Writes the sequences that undo the list's terminal modes to `out`.
+fn restore_modes(out: &mut impl Write) -> io::Result<()> {
+    execute!(out, DisableBracketedPaste, SetCursorStyle::DefaultUserShape)
+}
+
 /// Writes the sequences that undo the list's terminal modes to `out`, whatever `looped` holds, and gives back `looped`'s error before the write's.
 fn reset_after(out: &mut impl Write, looped: io::Result<()>) -> io::Result<()> {
-    let reset = execute!(out, DisableBracketedPaste, SetCursorStyle::DefaultUserShape);
+    let reset = restore_modes(out);
 
     looped.and(reset)
 }

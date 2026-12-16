@@ -18,6 +18,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - An empty interactive list says `nothing to do, o adds a task`, so the first key to press is on screen; `no matching task` and `nothing done` are unchanged, and `todo list` still says `nothing to do`. See [Messages](docs/messages.md#interactive-list).
 - The status bar says `HISTORY` when the history has the keys and `PANEL` when the filter panel has them; the due date of the day is underlined in the list, the details and `todo list`, late staying bold; and the frame that gets the keys, a card or a floating window, is thick (`┏━┓`) while the others stay rounded, in every theme, so none of them rests on colour alone. See [Interactive list](docs/interactive-list.md#screen).
 
+### Fixed
+
+- A crash of the interactive list no longer leaves the shell with bracketed paste on and the cursor in the list's shape.
+
 ## [0.9.3] - 2026-12-10
 
 ### Changed

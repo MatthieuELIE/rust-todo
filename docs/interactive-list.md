@@ -111,6 +111,8 @@ With the `catppuccin-mocha` theme, it takes Mocha's mantle (`#181825`), the back
 Text is greyer the less it needs reading: labels, section names and the history, then dates, counts and `key:value` words.
 The panel, the list and the details sit each in its own rounded card, a column or a row apart, the card that gets the keys bordered in peach.
 The popups float over them on a lighter background.
+In a terminal of fewer than 70 columns the list is alone, over the full width, and `Tab` shows the filter panel in place of the list; see [Filter panel](#filter-panel).
+At 70 columns and more the panel and the list stand side by side.
 In a terminal of fewer than 30 rows, the details card is hidden and the list takes the whole height: at 80×24, eleven tasks in four priority groups fit on screen.
 
 The row under the cursor is marked `→`.
@@ -205,6 +207,9 @@ The panel on the left lists these entries:
 Moving through it with `j` and `k`, or the arrows, filters the list, `Esc` goes back to `All tasks`, and `Tab` or `Enter` returns to the list.
 When the last task of the selected entry goes, the panel goes back to `All tasks`.
 `?` shows the keys and `q` quits, as in the list.
+
+Below 70 columns the panel is not beside the list: `Tab` shows it in place of the list, at its usual 22 columns, and `Tab` or `Enter` brings the list back.
+The keys of the panel are the same; only what is on screen follows the focus.
 
 A panel entry shows the tasks with that exact word, case included: `+rust` leaves out `+rust-todo`, and `+Books` and `+books` are two entries.
 

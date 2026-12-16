@@ -3,7 +3,9 @@ use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use crate::cli::{Commands, Task};
+use time::Date;
+
+use crate::cli::{Commands, Listing, Task};
 use crate::filter;
 use crate::repository;
 use crate::theme::Theme;
@@ -226,16 +228,46 @@ fn apply(plan: Plan, path: &Path, done_path: &Path, theme: &Theme) -> ExitCode {
     ExitCode::SUCCESS
 }
 
+/// Whether `terms` start with the former `--all` flag: only the first term is read.
+fn is_all_flag(terms: &[String]) -> bool {
+    terms.first().is_some_and(|term| term == "--all" || term == "-a")
+}
+
+fn load_tasks(path: &Path) -> Result<Vec<Todo>, Stop> {
+    repository::load(path)
+        .map(|(_, todos)| todos)
+        .map_err(|e| Stop::fail(format!("could not read {}: {e}", path.display())))
+}
+
+fn list_done(done_path: &Path, since: Option<Date>, terms: &[String], theme: &Theme) -> ExitCode {
+    match load_tasks(done_path) {
+        Ok(done) => list::list(&done, Listing::Done, since, terms, theme),
+        Err(stop) => stop.exit(),
+    }
+}
+
 /// Runs `command` on the tasks of the file at `path`, writes what it changed and returns the exit code.
-pub fn run(command: Commands, path: PathBuf, todos: Vec<Todo>, theme: Theme) -> ExitCode {
+pub fn run(command: Commands, path: PathBuf, theme: Theme) -> ExitCode {
     let done_path = repository::done_path(&path);
+
+    if let Commands::List { flags, since, terms } = &command
+        && flags.listing() == Listing::Done
+        && !is_all_flag(terms)
+    {
+        return list_done(&done_path, *since, terms, &theme);
+    }
+
+    let todos = match load_tasks(&path) {
+        Ok(todos) => todos,
+        Err(stop) => return stop.exit(),
+    };
 
     if matches!(command, Commands::Archive | Commands::Reopen { .. } | Commands::Do { .. }) && repository::same_file(&path, &done_path) {
         return refuse_done_itself(&path).exit();
     }
 
     let step = match command {
-        Commands::List { terms, .. } if terms.first().is_some_and(|term| term == "--all" || term == "-a") => {
+        Commands::List { terms, .. } if is_all_flag(&terms) => {
             let message = "--all is gone: list shows the pending tasks, list --done the done ones";
             return Stop {
                 code: ExitCode::from(2),

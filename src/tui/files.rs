@@ -55,7 +55,7 @@ impl App {
 
     /// The save `turn` asked for, destination first: the tasks completed go to the end of `done.txt`, the list is saved to `path`, then the tasks `u` or `r` brought back leave `done.txt`.
     pub fn save(&mut self, path: &Path, text: &mut String) {
-        let done_path = path.with_file_name("done.txt");
+        let done_path = repository::done_path(path);
         let (mut gone, mut back) = (Vec::new(), Vec::new());
 
         for moved in std::mem::take(&mut self.moves) {
@@ -118,7 +118,7 @@ impl App {
     /// Reads `done.txt`, next to the task file at `path`, when it was not read since the list opened, the last `H`, the last reload or the last save that moved a task.
     pub fn refresh_history(&mut self, path: &Path) {
         if !std::mem::replace(&mut self.history_read, true) {
-            self.set_history(repository::read(&path.with_file_name("done.txt")));
+            self.set_history(repository::read(&repository::done_path(path)));
         }
     }
 

@@ -263,3 +263,8 @@ fn stamp_of_a_path_under_an_ordinary_file_is_an_error() {
 
     assert!(stamp_of(&file.join("child")).is_err());
 }
+
+#[test]
+fn done_path_is_done_txt_next_to_the_task_file() {
+    assert_eq!(done_path(Path::new("/a/b/todo.txt")), PathBuf::from("/a/b/done.txt"));
+}

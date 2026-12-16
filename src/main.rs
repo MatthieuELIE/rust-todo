@@ -52,7 +52,7 @@ fn main() -> ExitCode {
     }
 
     let path = if matches!(&cli.command, Some(Commands::List { flags, .. }) if flags.listing() == Listing::Done) {
-        path.with_file_name("done.txt")
+        repository::done_path(&path)
     } else {
         path
     };

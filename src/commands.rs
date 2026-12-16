@@ -229,7 +229,7 @@ fn apply(plan: Plan, path: &Path, done_path: &Path, theme: &Theme) -> ExitCode {
 
 /// Runs `command` on the tasks of the file at `path`, writes what it changed and returns the exit code.
 pub fn run(command: Commands, path: PathBuf, todos: Vec<Todo>, theme: Theme) -> ExitCode {
-    let done_path = path.with_file_name("done.txt");
+    let done_path = repository::done_path(&path);
 
     if matches!(command, Commands::Archive | Commands::Reopen { .. } | Commands::Do { .. }) && repository::same_file(&path, &done_path) {
         return refuse_done_itself(&path).exit();

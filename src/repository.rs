@@ -116,6 +116,11 @@ pub fn remove_task(path: &Path, number: Option<usize>, line: &str) -> io::Result
     write(path, lines.concat()).map(|_| true)
 }
 
+/// The path of `done.txt`, next to the task file at `path`.
+pub fn done_path(path: &Path) -> PathBuf {
+    path.with_file_name("done.txt")
+}
+
 /// Whether both paths lead to one existing file.
 pub fn same_file(a: &Path, b: &Path) -> bool {
     fs::canonicalize(a).is_ok_and(|a| fs::canonicalize(b).is_ok_and(|b| a == b))

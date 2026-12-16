@@ -151,11 +151,11 @@ fn a_text_too_long_for_the_one_row_the_list_leaves_empty_takes_it_and_ends_its_l
     let text = "A rather long description that will not fit here at all because it is far too long for the card";
     let lines: Vec<&str> = std::iter::once(text).chain(["Pay rent"; 17]).collect();
 
-    let buffer = render_in(&app_of(&lines), 65, 30);
+    let buffer = render_in(&app_of(&lines), 70, 30);
 
     assert!(list_rows(&buffer)[19].starts_with('─'));
     assert!(list_rows(&buffer)[21].starts_with(" DETAILS"));
-    assert_eq!(list_rows(&buffer)[23], " Text      A rather long description");
+    assert_eq!(list_rows(&buffer)[23], " Text      A rather long description that");
     assert!(list_rows(&buffer)[24].ends_with('…'));
 }
 

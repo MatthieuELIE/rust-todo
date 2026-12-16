@@ -28,7 +28,7 @@ pub(super) fn fold_all(app: &mut App) {
 }
 
 pub(super) fn render(app: &App) -> Buffer {
-    render_in(app, 50, 5)
+    render_in(app, 70, 5)
 }
 
 pub(super) fn render_in(app: &App, width: u16, height: u16) -> Buffer {
@@ -74,17 +74,17 @@ fn the_list_card_sits_right_of_the_panel_card_with_the_cursor_row_marked_in_the_
     let mut app = app_of(&["Pay +rent", "Call +bank @phone", "x 2026-09-20 Old +rent"]);
     app.cursor = 1;
 
-    let buffer = render_in(&app, 50, 7);
+    let buffer = render_in(&app, 70, 7);
 
     assert_eq!(
         rows(&buffer)[..6],
         [
-            "╭────────────────────╮ ╭─────────────────────────╮",
-            "│→ All tasks       2 │ │    1  Pay +rent         │",
-            "│                    │ │→   2  Call +bank @phone │",
-            "│ PROJECTS           │ │                         │",
-            "│  +bank           1 │ │                         │",
-            "╰────────────────────╯ ╰─────────────────────────╯",
+            "╭────────────────────╮ ╭─────────────────────────────────────────────╮",
+            "│→ All tasks       2 │ │    1  Pay +rent                             │",
+            "│                    │ │→   2  Call +bank @phone                     │",
+            "│ PROJECTS           │ │                                             │",
+            "│  +bank           1 │ │                                             │",
+            "╰────────────────────╯ ╰─────────────────────────────────────────────╯",
         ]
     );
     assert_eq!(
@@ -103,7 +103,7 @@ fn the_accent_and_the_highlight_follow_the_focus_between_the_panel_and_the_list_
     let mut app = app_of(&["Pay +rent", "Call +bank"]);
     app.filter = Some("+rent".to_string());
 
-    let buffer = render_in(&app, 50, 8);
+    let buffer = render_in(&app, 70, 8);
     assert!(panel_rows(&buffer)[1].starts_with("  All tasks "));
     assert!(panel_rows(&buffer)[5].starts_with("→ +rent "));
     assert_eq!(
@@ -112,7 +112,7 @@ fn the_accent_and_the_highlight_follow_the_focus_between_the_panel_and_the_list_
     );
 
     app.focus = Focus::Panel;
-    let buffer = render_in(&app, 50, 8);
+    let buffer = render_in(&app, 70, 8);
     assert_eq!(
         (buffer[(6, 5)].bg, buffer[(1, 5)].fg, buffer[(0, 0)].fg),
         (MOCHA.selected, MOCHA.accent, MOCHA.accent)
@@ -123,7 +123,7 @@ fn the_accent_and_the_highlight_follow_the_focus_between_the_panel_and_the_list_
     );
 
     app.focus = Focus::Search;
-    let buffer = render_in(&app, 50, 8);
+    let buffer = render_in(&app, 70, 8);
     assert_eq!(
         (buffer[(34, 1)].bg, buffer[(24, 1)].fg, buffer[(23, 0)].fg),
         (MOCHA.selected, MOCHA.accent, MOCHA.accent)
@@ -304,4 +304,53 @@ fn with_icons_the_seven_glyphs_stand_before_their_word_in_its_style() {
 
     let due = found.iter().find(|(glyph, ..)| *glyph == '\u{f073}').unwrap();
     assert_eq!(buffer[(due.1, due.2)].fg, MOCHA.alert);
+}
+
+fn narrow_app() -> App {
+    app_of(&["Pay +rent", "Call +bank @phone"])
+}
+
+#[test]
+fn below_70_columns_the_list_card_is_alone_on_the_whole_width() {
+    let rows = rows(&render_in(&narrow_app(), 69, 7));
+
+    assert_eq!(rows[0], format!("╭{}╮", "─".repeat(67)));
+    assert!(rows[1].starts_with("│→   1  Pay +rent"));
+    assert!(rows.iter().all(|row| !row.contains("All tasks")));
+}
+
+#[test]
+fn at_70_columns_the_panel_and_the_list_stay_side_by_side() {
+    let rows = rows(&render_in(&narrow_app(), 70, 7));
+
+    assert_eq!(rows[0], format!("╭{}╮ ╭{}╮", "─".repeat(20), "─".repeat(45)));
+    assert!(rows[1].starts_with("│→ All tasks"));
+}
+
+#[test]
+fn at_60_columns_the_list_card_is_alone_on_the_whole_width() {
+    let rows = rows(&render_in(&narrow_app(), 60, 7));
+
+    assert_eq!(rows[0], format!("╭{}╮", "─".repeat(58)));
+    assert!(rows.iter().all(|row| !row.contains("All tasks")));
+}
+
+#[test]
+fn at_60_by_30_the_details_card_sits_under_the_list_card_on_the_whole_width() {
+    let app = app_of(&["Pay the rent of the flat before the end of the month +rent @bank due:2026-09-30"]);
+
+    let rows = rows(&render_in(&app, 60, 30));
+
+    let top = rows.iter().position(|row| row.contains("DETAILS")).unwrap();
+    assert!(rows[top].starts_with('╭') && rows[top].ends_with('╮'));
+    assert_eq!(rows[top].chars().count(), 60);
+    assert!(rows[top + 1].starts_with("│ ") && rows[top + 1].ends_with('│'));
+    assert!(rows.iter().all(|row| !row.contains("All tasks")));
+}
+
+#[test]
+fn at_80_by_24_the_panel_and_the_list_stay_side_by_side() {
+    let rows = rows(&render_in(&narrow_app(), 80, 24));
+
+    assert_eq!(rows[0], format!("╭{}╮ ╭{}╮", "─".repeat(20), "─".repeat(55)));
 }

@@ -17,15 +17,23 @@ use status::draw_status;
 /// Fewest terminal rows that show the detail card; on a lower screen the list takes the whole height.
 const DETAILS_MIN_SCREEN_ROWS: u16 = 30;
 
+/// Fewest terminal columns that show the filter panel beside the list; below, the list is alone.
+const TWO_COLUMNS_MIN_WIDTH: u16 = 70;
+
 /// Draws the filter panel and the task list above the status bar, due dates against `today`; `scroll` keeps the list's offset between frames.
 pub fn draw(frame: &mut Frame, app: &App, scroll: &mut ListState, today: Date) {
     let theme = &app.theme;
     let [main_area, status_area] = Layout::vertical([Constraint::Fill(1), Constraint::Length(1)]).areas(frame.area());
-    let [panel_area, list_area] = Layout::horizontal([Constraint::Length(PANEL_WIDTH), Constraint::Fill(1)])
-        .spacing(1)
-        .areas(main_area);
 
-    draw_panel(frame, app, panel_area);
+    let list_area = if frame.area().width < TWO_COLUMNS_MIN_WIDTH {
+        main_area
+    } else {
+        let [panel_area, list_area] = Layout::horizontal([Constraint::Length(PANEL_WIDTH), Constraint::Fill(1)])
+            .spacing(1)
+            .areas(main_area);
+        draw_panel(frame, app, panel_area);
+        list_area
+    };
 
     if frame.area().height >= DETAILS_MIN_SCREEN_ROWS {
         let empty = list_area.height.saturating_sub(lines_height(app) + 2 + 1 + DETAILS_HEIGHT);

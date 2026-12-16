@@ -40,7 +40,7 @@ pub enum Mode {
 }
 
 /// A one-line text field with a cursor, edited with a small subset of vim.
-#[derive(Default)]
+#[derive(Default, Clone)]
 pub struct Editor {
     /// The text typed so far.
     pub text: String,

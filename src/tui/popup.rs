@@ -3,6 +3,7 @@ use super::picker::shift;
 use super::*;
 
 /// What the popup's text becomes once submitted.
+#[derive(Clone)]
 pub enum Target {
     /// A new task.
     Add,
@@ -11,6 +12,7 @@ pub enum Target {
 }
 
 /// The centred field where a task is typed.
+#[derive(Clone)]
 pub struct Popup {
     /// The text being typed.
     pub editor: Editor,

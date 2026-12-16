@@ -583,3 +583,18 @@ fn move_to_done_writes_neither_file_when_the_task_file_is_read_only_and_names_it
     assert_eq!(text, "one\ntwo\n");
     assert!(!created);
 }
+
+#[test]
+fn a_popup_validation_refused_for_an_unreadable_file_stays_open_with_its_text() {
+    let mut app = app();
+    let mut text = "one\ntwo\nthree\n".to_string();
+    press(&mut app, "oBuy milk");
+    let enter = Some(Event::Key(KeyEvent::from(KeyCode::Enter)));
+
+    assert!(!app.turn(Err(io::ErrorKind::PermissionDenied.into()), &mut text, enter, TODAY));
+
+    assert_eq!(popup(&app).editor.text, "Buy milk");
+    assert_eq!(lines(&app), ["one", "two", "three"]);
+    assert!(moved(&app).is_empty());
+    assert!(app.refusal_shown());
+}

@@ -196,6 +196,13 @@ fn a_pending_row_one_cell_wider_than_its_card_ends_with_an_ellipsis() {
 }
 
 #[test]
+fn a_row_cut_across_a_wide_character_blanks_it_and_ends_with_an_ellipsis() {
+    let text = format!("{}漢字", "a".repeat(39));
+
+    assert_eq!(row_of(&text, 50), format!("│→   1  {} …│", "a".repeat(39)));
+}
+
+#[test]
 fn a_cut_row_of_the_card_beside_the_panel_ends_with_an_ellipsis_at_80_by_24() {
     let row = &rows(&render_in(&app_of(&[&format!("(A) {}", "b".repeat(100))]), 80, 24))[2];
 

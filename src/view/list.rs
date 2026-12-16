@@ -11,9 +11,6 @@ use crate::theme::Theme;
 use crate::todo::{DUE, Todo, parse_date};
 use crate::tui::{App, Focus, Group, Shown};
 
-/// Cells the list keeps in front of each row for the cursor's arrow.
-const HIGHLIGHT_WIDTH: usize = 2;
-
 /// Draws the tasks on screen under their group headers, or says there is none; `scroll` keeps the offset between frames.
 pub(super) fn draw_list(frame: &mut Frame, app: &App, area: Rect, scroll: &mut ListState, today: Date) {
     let theme = &app.theme;
@@ -41,28 +38,11 @@ pub(super) fn draw_list(frame: &mut Frame, app: &App, area: Rect, scroll: &mut L
             area,
         );
     } else {
-        let (mut lines, mut rows, mut cut) = (Vec::new(), Vec::new(), Vec::new());
-
-        for shown in shown {
-            if matches!(shown, Shown::Header(..)) && !lines.is_empty() {
-                lines.push(Line::default());
-            }
-            if !matches!(shown, Shown::Header(_, _, false)) {
-                rows.push(lines.len());
-            }
-            let line = match shown {
-                Shown::Header(group, count, folded) => header(theme, group, count, folded, area.width.saturating_sub(2) as usize),
-                Shown::Task(number, todo) if app.in_history => Line::from(self::number(number) + &todo.shown_line()).fg(theme.secondary),
-                Shown::Task(number, todo) => row(theme, number, todo, today, columns),
-            };
-            if matches!(shown, Shown::Task(..)) && line.width() + HIGHLIGHT_WIDTH > area.width as usize {
-                cut.push(lines.len());
-            }
-            lines.push(line);
-        }
-
+        let arrow = arrow(theme, focused);
+        let room = (area.width as usize).saturating_sub(arrow.width());
+        let (lines, rows, cut) = list_lines(app, shown, room, today, columns);
         let list = List::new(lines)
-            .highlight_symbol(arrow(theme, focused))
+            .highlight_symbol(arrow)
             .highlight_style(highlight(theme, focused))
             .scroll_padding(1);
         scroll.select(rows.get(app.cursor).copied());
@@ -71,10 +51,46 @@ pub(super) fn draw_list(frame: &mut Frame, app: &App, area: Rect, scroll: &mut L
     }
 }
 
-/// Ends with `…` each row of the list drawn in `area` whose index in `cut` was clipped, `offset` being the index of the first row drawn.
+/// The list's lines, a blank one before each header but the first; with the indexes of the lines the cursor can stand on, and of the task lines wider than `room`.
+fn list_lines(app: &App, shown: Vec<Shown>, room: usize, today: Date, columns: Columns) -> (Vec<Line<'static>>, Vec<usize>, Vec<usize>) {
+    let theme = &app.theme;
+    let (mut lines, mut rows, mut cut) = (Vec::new(), Vec::new(), Vec::new());
+
+    for shown in shown {
+        if matches!(shown, Shown::Header(..)) && !lines.is_empty() {
+            lines.push(Line::default());
+        }
+
+        if !matches!(shown, Shown::Header(_, _, false)) {
+            rows.push(lines.len());
+        }
+
+        let line = match shown {
+            Shown::Header(group, count, folded) => header(theme, group, count, folded, room),
+            Shown::Task(number, todo) if app.in_history => Line::from(self::number(number) + &todo.shown_line()).fg(theme.secondary),
+            Shown::Task(number, todo) => row(theme, number, todo, today, columns),
+        };
+        if matches!(shown, Shown::Task(..)) && line.width() > room {
+            cut.push(lines.len());
+        }
+
+        lines.push(line);
+    }
+
+    (lines, rows, cut)
+}
+
+/// Ends with `…` each row of the list drawn in `area` whose index in `cut` was clipped, `offset` being the index of the first row drawn; a wide character under the cell before is blanked, since the terminal would draw it over the `…`.
 fn end_cut_rows(frame: &mut Frame, area: Rect, offset: usize, cut: &[usize]) {
     for index in cut.iter().filter(|index| **index >= offset && **index - offset < area.height as usize) {
-        frame.buffer_mut()[(area.right() - 1, area.y + (index - offset) as u16)].set_symbol("…");
+        let y = area.y + (index - offset) as u16;
+        let before = &mut frame.buffer_mut()[(area.right().saturating_sub(2), y)];
+
+        if Span::raw(before.symbol()).width() > 1 {
+            before.set_symbol(" ");
+        }
+
+        frame.buffer_mut()[(area.right() - 1, y)].set_symbol("…");
     }
 }
 

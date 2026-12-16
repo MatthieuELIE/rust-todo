@@ -102,14 +102,15 @@ Opened again, it starts from the top.
 
 ### Screen
 
-The rows are those of `todo list`: same numbers, order and colours, except that a pending row drops its creation date in a list card narrower than 64 columns, then its priority badge under 53, so the text keeps its room, and a row wider than the card, the history's included, ends with `…` where it is cut, Details holding the rest of the text; a late `due:` date is red and bold, one due today yellow only.
+The rows are those of `todo list`: same numbers, order and colours, except that a pending row drops its creation date in a list card narrower than 64 columns, then its priority badge under 53, so the text keeps its room, and a row wider than the card, the history's included, ends with `…` where it is cut, Details holding the rest of the text; a late `due:` date is red and bold, one due today yellow and underlined, a later one neither.
 An empty list says `nothing to do, o adds a task`, or `no matching task` under a filter or a search.
 The screen takes the colours of the [theme](config.md): by default the terminal's own, with its background and text colour.
 
 With the `catppuccin-mocha` theme, it takes Mocha's mantle (`#181825`), the background herdr gives its popups with its `catppuccin` theme, and Mocha's `text` colour.
 
 Text is greyer the less it needs reading: labels, section names and the history, then dates, counts and `key:value` words.
-The panel, the list and the details sit each in its own rounded card, a column or a row apart, the card that gets the keys bordered in peach.
+The panel, the list and the details sit each in its own card, a column or a row apart.
+The card that gets the keys has a thick frame (`┏━┓`) bordered in peach, the others a rounded one (`╭─╮`); the thick frame stays in every theme, so the active zone shows without colour.
 The popups float over them on a lighter background.
 In a terminal of fewer than 70 columns the list is alone, over the full width, and `Tab` shows the filter panel in place of the list; see [Filter panel](#filter-panel).
 At 70 columns and more the panel and the list stand side by side.
@@ -145,7 +146,7 @@ These steps are not saved: they are lost when the list closes or the file is rel
 The tasks are numbered by their position in `done.txt`, as `todo list --done` numbers them, and listed from the last line up, so the task completed last comes first.
 There are no groups.
 
-Their lines are in light grey, not struck through, and the names of the filter panel turn the same grey: that is the only sign that the history is on screen.
+Their lines are in light grey, not struck through, and the names of the filter panel turn the same grey: the status bar shows `HISTORY` in place of `LIST`, or `PANEL` when the filter panel has the keys.
 The details keep their colours.
 
 The panel lists the `+projects` and `@contexts` of the history, without `Due`, `Waiting` and `Sleeping`.
@@ -185,7 +186,7 @@ Folds are not remembered: the list opens unfolded, and a group that leaves the s
 ### Details card
 
 Under the list, a `DETAILS` card shows the task under the cursor.
-It holds its priority, its text without the `key:value` words ending it, its creation date and `due:` value, coloured and, once late, bold as in the list, its projects and contexts, and its other `key:value` words.
+It holds its priority, its text without the `key:value` words ending it, its creation date and `due:` value, coloured and, once late, bold as in the list, underlined on the day, its projects and contexts, and its other `key:value` words.
 A task of the history shows its completion date in place of the priority, and its `due:` date is not coloured.
 A task with no priority leaves the first row empty, without its `Priority` label, and a task with no `due:` shows no `Due` label beside its creation date.
 

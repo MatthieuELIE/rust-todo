@@ -16,6 +16,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A row of the interactive list wider than its card, a history row included, ends with `…` where it is cut instead of stopping short; a row that fits has none, and `todo list` is unchanged. See [Interactive list](docs/interactive-list.md#screen).
 - In a terminal of fewer than 40 columns or fewer than 10 rows the interactive list shows `terminal too small, 40x10 needed` in place of the whole screen, the status bar included, and `q` or `Ctrl-C` quits from it; at 40×10 the list is drawn. See [Interactive list](docs/interactive-list.md#screen).
 - An empty interactive list says `nothing to do, o adds a task`, so the first key to press is on screen; `no matching task` and `nothing done` are unchanged, and `todo list` still says `nothing to do`. See [Messages](docs/messages.md#interactive-list).
+- The status bar says `HISTORY` when the history has the keys and `PANEL` when the filter panel has them; the due date of the day is underlined in the list, the details and `todo list`, late staying bold; and the frame that gets the keys, a card or a floating window, is thick (`┏━┓`) while the others stay rounded, in every theme, so none of them rests on colour alone. See [Interactive list](docs/interactive-list.md#screen).
 
 ## [0.9.3] - 2026-12-10
 

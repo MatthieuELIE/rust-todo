@@ -8,6 +8,7 @@
 ![The popup adding a task, with a drop-down of the file's projects under the + being typed](images/popup.png)
 
 The line is coloured as you type, as in the list.
+The popup has a thick frame while it has the keys; under the key help or the calendar, which then has them, it goes back to a rounded one, and the drop-down of completions shares its thick frame.
 The terminal's cursor is a bar in insert mode and a block in normal mode, as in Neovim.
 
 - `Enter` saves, from either mode.

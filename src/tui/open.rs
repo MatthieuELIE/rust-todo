@@ -20,6 +20,9 @@ impl App {
             Some(Some(opening)) if opening.value.starts_with('-') => {
                 self.notify(Notice::Refused("cannot open a value that starts with -".to_string()));
             }
+            Some(Some(opening)) if opening.value.contains(crate::todo::is_control) => {
+                self.notify(Notice::Refused("cannot open a value with invisible characters".to_string()));
+            }
             Some(Some(opening)) => self.open = Some(opening),
             Some(None) => self.notify(Notice::NothingToOpen),
             None => self.notify(Notice::NoTaskUnderCursor),

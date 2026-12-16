@@ -378,3 +378,11 @@ fn a_new_letter_is_never_refused_where_dropping_the_priority_is() {
 
     assert_eq!(shown(&app), ["(B) x ray appointment"]);
 }
+
+#[test]
+fn yy_copies_the_line_with_each_invisible_character_replaced_as_the_list_shows_it() {
+    let mut app = app_of(&["pay\u{202e}rent \u{200b}now"]);
+    press(&mut app, "yy");
+    assert_eq!(app.copy.as_ref().map(Clip::text), Some("pay\u{fffd}rent \u{fffd}now"));
+    assert_eq!(told(&app), None);
+}

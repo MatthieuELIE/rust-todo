@@ -72,7 +72,7 @@ impl App {
             }
             KeyCode::Char('d') => self.pending = Some(Prefix::D),
             KeyCode::Char('y') if pending == Some(Prefix::Y) => match self.selected_task() {
-                Some(todo) => self.copy = Some(Clip::Task(todo.to_line())),
+                Some(todo) => self.copy = Some(Clip::Task(crate::commands::list::clean(&todo.to_line()))),
                 None => self.notify(Notice::NoTaskUnderCursor),
             },
             KeyCode::Char('y') => self.pending = Some(Prefix::Y),

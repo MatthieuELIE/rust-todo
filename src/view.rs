@@ -25,26 +25,33 @@ pub fn draw(frame: &mut Frame, app: &App, scroll: &mut ListState, today: Date) {
     let theme = &app.theme;
     let [main_area, status_area] = Layout::vertical([Constraint::Fill(1), Constraint::Length(1)]).areas(frame.area());
 
-    let list_area = if frame.area().width < TWO_COLUMNS_MIN_WIDTH {
-        main_area
-    } else {
-        let [panel_area, list_area] = Layout::horizontal([Constraint::Length(PANEL_WIDTH), Constraint::Fill(1)])
-            .spacing(1)
-            .areas(main_area);
-        draw_panel(frame, app, panel_area);
-        list_area
-    };
+    let list_alone = frame.area().width < TWO_COLUMNS_MIN_WIDTH;
 
-    if frame.area().height >= DETAILS_MIN_SCREEN_ROWS {
-        let empty = list_area.height.saturating_sub(lines_height(app) + 2 + 1 + DETAILS_HEIGHT);
-        let height = details_height(theme, app.selected_task(), list_area.width, empty, today);
-        let [list_area, details_area] = Layout::vertical([Constraint::Fill(1), Constraint::Length(height)])
-            .spacing(1)
-            .areas(list_area);
-        draw_list(frame, app, list_area, scroll, today);
-        draw_details(frame, theme, app.icons, app.selected_task(), details_area, today);
+    if list_alone && matches!(app.focus, Focus::Panel) {
+        let [panel_area] = Layout::horizontal([Constraint::Length(PANEL_WIDTH)]).areas(main_area);
+        draw_panel(frame, app, panel_area);
     } else {
-        draw_list(frame, app, list_area, scroll, today);
+        let list_area = if list_alone {
+            main_area
+        } else {
+            let [panel_area, list_area] = Layout::horizontal([Constraint::Length(PANEL_WIDTH), Constraint::Fill(1)])
+                .spacing(1)
+                .areas(main_area);
+            draw_panel(frame, app, panel_area);
+            list_area
+        };
+
+        if frame.area().height >= DETAILS_MIN_SCREEN_ROWS {
+            let empty = list_area.height.saturating_sub(lines_height(app) + 2 + 1 + DETAILS_HEIGHT);
+            let height = details_height(theme, app.selected_task(), list_area.width, empty, today);
+            let [list_area, details_area] = Layout::vertical([Constraint::Fill(1), Constraint::Length(height)])
+                .spacing(1)
+                .areas(list_area);
+            draw_list(frame, app, list_area, scroll, today);
+            draw_details(frame, theme, app.icons, app.selected_task(), details_area, today);
+        } else {
+            draw_list(frame, app, list_area, scroll, today);
+        }
     }
 
     draw_status(frame, app, status_area);

@@ -82,7 +82,7 @@ Each element of a line has its own style:
 - the creation date is greyed;
 - `+projects` are mauve and `@contexts` teal;
 - `key:value` words such as `wait:figma` are greyed too: a key starting with a letter, then a value, so that URLs and times like `10:30` keep their plain style;
-- a `due:` date is red and bold once past and yellow on the day; later, or when it is not a `YYYY-MM-DD` date, it is greyed like any `key:value`;
+- a `due:` date is red and bold once past and yellow and underlined on the day, in every theme; later, or when it is not a `YYYY-MM-DD` date, it is greyed like any `key:value`;
 - a done task is greyed and struck through as a whole, whatever its due date.
 
 A control character found in a line of the file, such as a terminal escape sequence, is printed as `�`, so that a line cannot drive the terminal.

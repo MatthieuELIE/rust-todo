@@ -79,6 +79,10 @@ fn not_saved(path: &Path, error: impl Display) -> Stop {
     Stop::fail(format!("could not save {}: {error} (file left unchanged)", path.display()))
 }
 
+fn saved_after_done(path: &Path, error: impl Display) -> Stop {
+    Stop::fail(format!("could not save {}: {error} (done.txt already holds the task)", path.display()))
+}
+
 fn in_range(todos: &[Todo], number: usize) -> Result<(), Stop> {
     if !(1..=todos.len()).contains(&number) {
         return Err(Stop::fail(format!("no task numbered {number}")));
@@ -196,7 +200,8 @@ fn save(plan: &Plan, path: &Path, done_path: &Path) -> Result<(), Stop> {
 
     repository::move_to_done(path, done_path, &plan.todos, &plan.moved, reopens, reopens).map_err(|e| match e {
         repository::MoveError::SameFile => refuse_done_itself(path),
-        repository::MoveError::Failed { path, error, .. } => not_saved(&path, error),
+        repository::MoveError::Failed { path, error, moved: true } => saved_after_done(&path, error),
+        repository::MoveError::Failed { path, error, moved: false } => not_saved(&path, error),
     })?;
 
     if let Some((number, line)) = &plan.reopened {

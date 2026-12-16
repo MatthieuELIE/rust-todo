@@ -44,6 +44,7 @@ Messages go to stderr; what the commands print on stdout is described in [Comman
 | `task 2 cannot be reopened: it is only +projects, @contexts and key: words` | `reopen` was given a line of `done.txt` with no word that is not a `+project`, an `@context`, a `key:` word, a priority or a date, as for `add` | 1 |
 | `could not read <path>: <reason>` | the task file, or `done.txt` for `list --done` and `reopen`, exists and cannot be read, is not UTF-8 text, or is larger than 10 MiB | 1 |
 | `could not save <path>: <reason> (file left unchanged)` | the task file or its folder cannot be written, or `done.txt` for `archive`, `do` and `reopen` | 1 |
+| `could not save <path>: <reason> (done.txt already holds the task)` | `archive` or `do` added the tasks to `done.txt` and the task file then could not be saved: the tasks are in both files | 1 |
 | `could not set up the terminal: <reason>` | `todo` was run with no command and without a terminal, from a script for instance | 1 |
 | `--all is gone: list shows the pending tasks, list --done the done ones` | `list` was given `--all` or `-a` as its first argument | 2 |
 | `error: ...`, as clap words it | the command line itself is wrong: an unknown command or argument, a missing number or text, a number that is not one, `--done` with `--due`, `--sleeping` with `--due` or `--done`, `--since` without `--done` or with `--due` or `--sleeping`, a `--since` value that is not an existing `YYYY-MM-DD` date, as `invalid value 'tomorrow' for '--since <SINCE>': not a YYYY-MM-DD date` | 2 |

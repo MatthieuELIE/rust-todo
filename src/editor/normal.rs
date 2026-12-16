@@ -124,6 +124,21 @@ impl Editor {
         self.cursor = self.cursor.min(self.text.chars().count().saturating_sub(1));
     }
 
+    /// After `p`, the refusal of a space that would drop a priority the line would then read back otherwise, the command ended.
+    pub(super) fn refused_priority_drop(&mut self, code: KeyCode) -> Option<Outcome> {
+        if self.pending != Some(Operator::Priority) || code != KeyCode::Char(' ') {
+            return None;
+        }
+
+        let Err(reason) = Todo::from_line(&self.text).check_priority_drop() else {
+            return None;
+        };
+
+        self.pending = None;
+
+        Some(Outcome::Notice(Notice::Refused(reason)))
+    }
+
     /// Writes priority `c`, `a` to `e` or a space to drop it, at the start of a pending line, the cursor kept on its character.
     fn set_priority(&mut self, c: char) {
         let todo = Todo::from_line(&self.text);

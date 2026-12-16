@@ -85,6 +85,10 @@ impl Editor {
             return Outcome::Notice(Notice::NotPriority);
         }
 
+        if let Some(refusal) = self.refused_priority_drop(key.code) {
+            return refusal;
+        }
+
         let busy = self.pending.is_some() || self.finding.is_some();
         let mut copy = None;
 

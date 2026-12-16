@@ -30,14 +30,8 @@ impl App {
         match key.code {
             KeyCode::Char(c @ ('a'..='e' | ' ')) if pending == Some(Prefix::P) => {
                 let priority = (c != ' ').then(|| c.to_ascii_uppercase());
-                if let Some(number) = selected
-                    && let todo = &mut self.todos[number - 1]
-                    && todo.priority != priority
-                {
-                    todo.priority = priority;
-                    let hidden = !self.follow(number);
-                    self.notify(Notice::PrioritySet { priority, hidden });
-                    write = true;
+                if let Some(number) = selected {
+                    write = self.set_priority(number, priority);
                 }
             }
             _ if pending == Some(Prefix::P) => self.notify(Notice::NotPriority),
@@ -136,6 +130,27 @@ impl App {
         }
 
         write
+    }
+
+    /// Sets the priority of task `number` unless it is already that or its line would not read back; tells whether to write.
+    fn set_priority(&mut self, number: usize, priority: Option<char>) -> bool {
+        let todo = &mut self.todos[number - 1];
+        if todo.priority == priority {
+            return false;
+        }
+
+        if priority.is_none()
+            && let Err(reason) = todo.check_priority_drop()
+        {
+            self.notify(Notice::Refused(reason));
+            return false;
+        }
+
+        todo.priority = priority;
+        let hidden = !self.follow(number);
+        self.notify(Notice::PrioritySet { priority, hidden });
+
+        true
     }
 }
 

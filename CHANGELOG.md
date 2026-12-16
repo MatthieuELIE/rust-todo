@@ -24,6 +24,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A save refused while the file cannot be read either no longer drops the task `x` completed from the list: the list goes back to the last text the file held, and the next save keeps the task. See [Messages](docs/messages.md#interactive-list).
 - A popup validation refused because the file cannot be read now leaves the popup open with its text, instead of closing it and losing what was typed.
 - `yl` on an empty text in the editor no longer closes the list on a panic: it copies nothing and leaves the text and the cursor as they were.
+- `p Space`, in the interactive list and in its popup, no longer removes the priority of `(A) x ray appointment`, which would have made it a done task, or of `(A) (B) foo`, which would have given it the priority B: it says `Cannot remove the priority: its text starts with x` or `… starts with (B)` and keeps the task as it was. See [Messages](docs/messages.md#interactive-list).
 
 ## [0.9.3] - 2026-12-10
 

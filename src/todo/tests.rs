@@ -298,3 +298,11 @@ fn the_line_and_paragraph_separators_are_control_characters() {
     assert!(is_control('\u{2028}'));
     assert!(is_control('\u{2029}'));
 }
+
+#[test]
+fn a_priority_drop_is_refused_only_when_the_line_would_not_read_back_bare() {
+    assert_eq!(Todo::from_line("x 2026-09-01 foo").check_priority_drop(), Ok(()));
+    assert_eq!(Todo::from_line("(A) foo").check_priority_drop(), Ok(()));
+    assert!(Todo::from_line("(A) x foo").check_priority_drop().is_err());
+    assert!(Todo::from_line("(A) (B) foo").check_priority_drop().is_err());
+}

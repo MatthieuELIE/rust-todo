@@ -150,6 +150,14 @@ fn p_does_nothing_with_another_key_or_the_same_priority() {
 }
 
 #[test]
+fn p_space_removes_the_priority() {
+    let mut app = app_of(&["(A) foo"]);
+
+    assert!(press(&mut app, "p "));
+    assert_eq!(shown(&app), ["foo"]);
+}
+
+#[test]
 fn a_key_after_p_other_than_a_to_e_or_space_says_so_and_is_swallowed() {
     let mut app = app();
     let enter = KeyEvent::from(KeyCode::Enter);
@@ -339,4 +347,34 @@ fn x_dd_o_and_p_each_toast_what_they_did() {
             hidden: false
         })
     );
+}
+
+#[test]
+fn p_space_on_a_task_whose_text_starts_with_x_is_refused_and_keeps_the_priority() {
+    let mut app = app_of(&["(A) x ray appointment"]);
+
+    assert!(!press(&mut app, "p "));
+
+    assert_eq!(shown(&app), ["(A) x ray appointment"]);
+    assert_eq!(said(&app).as_deref(), Some("Cannot remove the priority: its text starts with x"));
+    assert_eq!(told(&app).map(|notice| notice.kind()), Some(crate::toast::Kind::Refusal));
+}
+
+#[test]
+fn p_space_on_a_task_whose_text_starts_with_a_priority_is_refused_and_keeps_the_priority() {
+    let mut app = app_of(&["(A) (B) foo"]);
+
+    assert!(!press(&mut app, "p "));
+
+    assert_eq!(shown(&app), ["(A) (B) foo"]);
+    assert_eq!(said(&app).as_deref(), Some("Cannot remove the priority: its text starts with (B)"));
+}
+
+#[test]
+fn a_new_letter_is_never_refused_where_dropping_the_priority_is() {
+    let mut app = app_of(&["(A) x ray appointment"]);
+
+    assert!(press(&mut app, "pb"));
+
+    assert_eq!(shown(&app), ["(B) x ray appointment"]);
 }

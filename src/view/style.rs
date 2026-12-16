@@ -27,13 +27,13 @@ pub(super) fn words(theme: &Theme, text: &str, today: Option<Date>) -> Vec<Span<
     spans
 }
 
-/// Style of a due date: red once past `today`, yellow on the day, none when later, not a date, or with no `today`.
+/// Style of a due date: red once past `today`, yellow and underlined on the day, none when later, not a date, or with no `today`.
 pub(super) fn due_style(theme: &Theme, value: &str, today: Option<Date>) -> Option<Style> {
     let (due, today) = (parse_date(value)?, today?);
 
     match due.cmp(&today) {
         Ordering::Less => Some(Style::new().fg(theme.alert)),
-        Ordering::Equal => Some(Style::new().fg(theme.due_today)),
+        Ordering::Equal => Some(Style::new().underlined().fg(theme.due_today)),
         Ordering::Greater => None,
     }
 }

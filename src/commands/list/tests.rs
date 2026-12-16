@@ -12,6 +12,14 @@ fn a_styled_line_replaces_the_control_characters_of_the_task() {
 }
 
 #[test]
+fn a_styled_line_underlines_a_due_date_of_the_day_and_leaves_a_later_one_plain_with_no_colour() {
+    let styled_of = |line: &str| styled(&view::line(&Theme::NONE, 1, &Todo::from_line(line), date!(2026 - 09 - 26)));
+
+    assert!(styled_of("Pay due:2026-09-26").contains("\u{1b}[4m"));
+    assert!(!styled_of("Pay due:2026-09-27").contains("\u{1b}[4m"));
+}
+
+#[test]
 fn a_styled_line_leaves_its_number_out() {
     for line in ["(A) Pay rent", "x 2026-09-03 Pay rent"] {
         let styled = styled(&view::line(&Theme::default(), 7, &Todo::from_line(line), date!(2026 - 09 - 26)));

@@ -240,6 +240,11 @@ impl Todo {
         !self.done && self.words_after(SLEEP).into_iter().filter_map(parse_date).any(|date| date > today)
     }
 
+    /// Whether the task is due and awake: a Sleeping task is never Due (ADR 0014).
+    pub fn is_due_now(&self, today: Date) -> bool {
+        self.is_due(today) && !self.is_sleeping(today)
+    }
+
     /// Whether the description holds a `wait:` key:value, what the task waits for.
     pub fn is_waiting(&self) -> bool {
         !self.waits().is_empty()

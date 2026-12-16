@@ -38,7 +38,7 @@ fn styled(line: &Line) -> String {
 fn shows(listing: Listing, todo: &Todo, today: Date) -> bool {
     match listing {
         Listing::Pending => !todo.done && !todo.is_sleeping(today),
-        Listing::Due => !todo.done && !todo.is_sleeping(today) && todo.is_due(today),
+        Listing::Due => todo.is_due_now(today),
         Listing::Done => true,
         Listing::Sleeping => !todo.done && todo.is_sleeping(today),
     }

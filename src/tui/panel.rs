@@ -101,7 +101,7 @@ pub(super) fn shows(todo: &Todo, term: Option<&str>, today: Option<Date>) -> boo
         None => true,
         Some(SLEEPING) => false,
         Some(WAITING) => todo.is_waiting(),
-        Some(DUE_NOW) => today.is_some_and(|today| todo.is_due(today)),
+        Some(DUE_NOW) => today.is_some_and(|today| todo.is_due_now(today)),
         Some(term) => has_word(todo, term),
     }
 }

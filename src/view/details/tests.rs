@@ -1,4 +1,5 @@
 use super::super::tests::{MOCHA, app_of, fold_all, list_rows, render_in, rows};
+use crate::theme::Theme;
 use ratatui::style::Modifier;
 
 const DEMO: [&str; 11] = [
@@ -249,4 +250,15 @@ fn the_due_date_in_the_details_is_not_bold_on_the_day() {
 
     assert_eq!(buffer[(60, 27)].fg, MOCHA.due_today);
     assert!(!buffer[(60, 27)].modifier.contains(Modifier::BOLD));
+}
+
+#[test]
+fn the_due_date_in_the_details_is_underlined_on_the_day_and_not_when_later_even_with_no_colour() {
+    let mut on_the_day = app_of(&["Ship it due:2026-09-26"]);
+    on_the_day.theme = Theme::NONE;
+    let mut later = app_of(&["Ship it due:2026-10-30"]);
+    later.theme = Theme::NONE;
+
+    assert!(render_in(&on_the_day, 75, 32)[(60, 27)].modifier.contains(Modifier::UNDERLINED));
+    assert!(render_in(&later, 75, 32)[(60, 27)].modifier.is_empty());
 }

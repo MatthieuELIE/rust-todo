@@ -126,3 +126,15 @@ fn gx_on_a_value_that_starts_with_a_dash_opens_nothing_and_says_so() {
     assert_eq!((app.open.clone(), told(&app)), (None, Some(Notice::Refused(said.to_string()))));
     assert!(app.refusal_shown());
 }
+
+#[test]
+fn gx_on_a_value_with_an_invisible_character_opens_nothing_and_says_so() {
+    for value in ["a\u{202e}b", "a\u{200b}b"] {
+        let mut app = set(app_of(&[&format!("one ticket:{value}")]), &["ticket"]);
+
+        assert!(!press(&mut app, "gx"));
+        let said = "cannot open a value with invisible characters";
+        assert_eq!((app.open.clone(), told(&app)), (None, Some(Notice::Refused(said.to_string()))));
+        assert!(app.refusal_shown());
+    }
+}

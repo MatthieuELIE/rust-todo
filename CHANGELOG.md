@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - `gx` refuses a value that starts with `-` and opens nothing, so a task file cannot hand an option to the program of `[open]`. See [`[open]`](docs/config.md#open).
+- `yy` copies a task with each character that `todo list` shows as `�` replaced by it, and `gx` refuses a value that holds one, so bidi and zero-width characters do not travel unseen.
 
 ### Added
 

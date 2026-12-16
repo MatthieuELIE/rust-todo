@@ -261,4 +261,4 @@ pub fn run(command: Commands, path: PathBuf, todos: Vec<Todo>, theme: Theme) -> 
     }
 }
 
-mod list;
+pub(crate) mod list;

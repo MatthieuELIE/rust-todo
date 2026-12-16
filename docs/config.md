@@ -85,12 +85,19 @@ It runs without a shell, so a value cannot run a command, and must be executable
 It is detached from the list, which does not wait for it: the list stays open, and the program outlives a popup that closes.
 Its standard input and output are cut off, so what it prints is lost and its exit code is not shown.
 
+The value, `TODO_PROJECTS` and `TODO_CONTEXTS` come from the task file, and `todo` does not validate them: a value of `../../x` or `a/b` reaches the program as it is.
+Do not map a key directly to `open` or `xdg-open`, which would open whatever the file says; point it at a script that checks the value first.
+
 `todo` knows nothing of what the value points to: the program decides.
 This one, made executable with `chmod +x`, opens the pull requests of the task's first project for a task with `@review`, and a note named after the ticket otherwise:
 
 ```sh
 #!/bin/sh
 project=${TODO_PROJECTS%% *}
+
+case "$1$project" in
+  */* | *..*) exit 1 ;;
+esac
 
 case " $TODO_CONTEXTS " in
   *" review "*) exec open "https://github.com/me/$project/pulls" ;;

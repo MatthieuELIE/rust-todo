@@ -17,6 +17,9 @@ impl App {
     /// Leaves to open the program set for a key:value of the task under the cursor, or says there is no task there or no program for it.
     pub(super) fn open_selected(&mut self) {
         match self.selected_task().map(|todo| opening(todo, &self.programs)) {
+            Some(Some(opening)) if opening.value.starts_with('-') => {
+                self.notify(Notice::Refused("cannot open a value that starts with -".to_string()));
+            }
             Some(Some(opening)) => self.open = Some(opening),
             Some(None) => self.notify(Notice::NothingToOpen),
             None => self.notify(Notice::NoTaskUnderCursor),

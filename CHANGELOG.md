@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- `gx` refuses a value that starts with `-` and opens nothing, so a task file cannot hand an option to the program of `[open]`. See [`[open]`](docs/config.md#open).
+
 ### Added
 
 - Each release carries a binary for macOS on Apple Silicon, which `brew install matthieuelie/tap/todo` installs.

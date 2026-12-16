@@ -6,25 +6,25 @@ fn group_headers_sit_above_their_tasks_with_the_cursor_on_the_same_task_in_mocha
     let mut app = app_of(&["c", "(B) b", "(A) a"]);
     app.cursor = 1;
 
-    let buffer = render_in(&app, 55, 11);
+    let buffer = render_in(&app, 70, 11);
 
     assert_eq!(
         list_rows(&buffer)[1..9],
         [
-            format!("   (1)  PRIORITY A  {}", "─".repeat(10)),
+            format!("   (1)  PRIORITY A  {}", "─".repeat(25)),
             "    3   A  a".to_string(),
             String::new(),
-            format!("   (1)  PRIORITY B  {}", "─".repeat(10)),
+            format!("   (1)  PRIORITY B  {}", "─".repeat(25)),
             "→   2   B  b".to_string(),
             String::new(),
-            format!("   (1)  NO PRIORITY  {}", "─".repeat(9)),
+            format!("   (1)  NO PRIORITY  {}", "─".repeat(24)),
             "    1  c".to_string(),
         ]
     );
     assert_eq!(buffer[(34, 5)].bg, MOCHA.selected);
     assert_eq!((buffer[(32, 1)].fg, buffer[(32, 4)].fg), (MOCHA.priorities[0], MOCHA.priorities[1]));
     assert_eq!(
-        (buffer[(32, 7)].fg, buffer[(53, 1)].fg, buffer[(27, 1)].fg),
+        (buffer[(32, 7)].fg, buffer[(68, 1)].fg, buffer[(27, 1)].fg),
         (MOCHA.secondary, MOCHA.structure, MOCHA.tertiary)
     );
 }
@@ -35,16 +35,16 @@ fn a_folded_group_is_its_header_alone_ended_by_a_marker_and_the_cursor_can_stand
     fold_all(&mut app);
     app.cursor = 1;
 
-    let buffer = render_in(&app, 55, 9);
+    let buffer = render_in(&app, 70, 9);
 
     assert_eq!(
         list_rows(&buffer)[1..7],
         [
-            format!("   (2)  PRIORITY A  {} ▸", "─".repeat(8)),
+            format!("   (2)  PRIORITY A  {} ▸", "─".repeat(23)),
             String::new(),
-            format!("→  (1)  PRIORITY B  {} ▸", "─".repeat(8)),
+            format!("→  (1)  PRIORITY B  {} ▸", "─".repeat(23)),
             String::new(),
-            format!("   (1)  NO PRIORITY  {} ▸", "─".repeat(7)),
+            format!("   (1)  NO PRIORITY  {} ▸", "─".repeat(22)),
             String::new(),
         ]
     );
@@ -124,7 +124,7 @@ fn the_list_scrolls_one_row_ahead_of_the_cursor() {
     let mut app = App::new((1..=12).map(|n| Todo::from_line(&format!("task{n:02}"))).collect());
     app.cursor = 6;
 
-    let rows = list_rows(&render_in(&app, 50, 8));
+    let rows = list_rows(&render_in(&app, 70, 8));
 
     assert!(rows.iter().any(|row| row.contains("task08")), "{rows:?}");
     assert!(!rows.iter().any(|row| row.contains("task09")), "{rows:?}");

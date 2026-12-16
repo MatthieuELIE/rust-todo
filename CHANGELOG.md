@@ -15,6 +15,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - In a list card narrower than 64 columns a pending row of the interactive list drops its creation date, then its priority badge under 53 columns, so the text keeps its room; `todo list` is unchanged. See [Interactive list](docs/interactive-list.md#screen).
 - A row of the interactive list wider than its card, a history row included, ends with `…` where it is cut instead of stopping short; a row that fits has none, and `todo list` is unchanged. See [Interactive list](docs/interactive-list.md#screen).
 - In a terminal of fewer than 40 columns or fewer than 10 rows the interactive list shows `terminal too small, 40x10 needed` in place of the whole screen, the status bar included, and `q` or `Ctrl-C` quits from it; at 40×10 the list is drawn. See [Interactive list](docs/interactive-list.md#screen).
+- An empty interactive list says `nothing to do, o adds a task`, so the first key to press is on screen; `no matching task` and `nothing done` are unchanged, and `todo list` still says `nothing to do`. See [Messages](docs/messages.md#interactive-list).
 
 ## [0.9.3] - 2026-12-10
 

@@ -108,7 +108,7 @@ fn an_empty_list_says_nothing_to_do_and_a_search_or_a_filter_that_nothing_matche
     let said = |app: &App| list_rows(&render(app))[1].clone();
     let mut app = app_of(&["Pay rent"]);
 
-    assert_eq!(said(&app_of(&[])), "nothing to do");
+    assert_eq!(said(&app_of(&[])), "nothing to do, o adds a task");
     app.search = "bank".to_string();
     assert_eq!(said(&app), "no matching task");
     app.search.clear();
@@ -117,6 +117,13 @@ fn an_empty_list_says_nothing_to_do_and_a_search_or_a_filter_that_nothing_matche
     app.filter = None;
     app.in_history = true;
     assert_eq!(said(&app), "nothing done");
+}
+
+#[test]
+fn the_empty_list_message_fits_whole_at_the_floor_width() {
+    let buffer = render_in(&app_of(&[]), 40, 10);
+
+    assert!(rows(&buffer)[1].contains("nothing to do, o adds a task"));
 }
 
 #[test]

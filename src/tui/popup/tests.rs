@@ -1,4 +1,4 @@
-use super::super::tests::{TODAY, app, app_of, lines, moved, popup, press, shown, told};
+use super::super::tests::{TODAY, app, app_of, lines, moved, popup, press, said, shown, told};
 use super::super::*;
 
 #[test]
@@ -715,4 +715,29 @@ fn yl_in_an_emptied_popup_copies_nothing_and_keeps_the_cursor() {
     press(&mut app, "yl");
     assert_eq!((app.copy.clone(), told(&app)), (None, Some(Notice::NothingToCopy)));
     assert_eq!((popup(&app).editor.text.as_str(), popup(&app).editor.cursor), ("", 0));
+}
+
+#[test]
+fn p_space_in_the_popup_on_a_line_that_would_read_back_done_is_refused_and_enter_saves_nothing() {
+    let mut app = opened("(A) x ray");
+
+    press(&mut app, "p ");
+
+    assert_eq!(popup(&app).editor.text, "(A) x ray");
+    assert_eq!(said(&app).as_deref(), Some("Cannot remove the priority: its text starts with x"));
+    assert_eq!(told(&app).map(|notice| notice.kind()), Some(crate::toast::Kind::Refusal));
+
+    assert!(!app.handle_key(KeyEvent::from(KeyCode::Enter), TODAY));
+    assert_eq!(shown(&app), ["(A) x ray"]);
+    assert!(moved(&app).is_empty());
+}
+
+#[test]
+fn p_space_in_the_popup_on_a_line_that_would_get_another_priority_is_refused() {
+    let mut app = opened("(A) (B) foo");
+
+    press(&mut app, "p ");
+
+    assert_eq!(popup(&app).editor.text, "(A) (B) foo");
+    assert_eq!(said(&app).as_deref(), Some("Cannot remove the priority: its text starts with (B)"));
 }

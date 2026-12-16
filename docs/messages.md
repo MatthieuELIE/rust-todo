@@ -80,6 +80,7 @@ With `icons = true` ([Configuration](config.md#icons)) a Nerd Font icon comes fi
 | Message | Colour | When |
 | --- | --- | --- |
 | `Priority is a to e, or space` | red | the key after `p` was not a priority |
+| `Cannot remove the priority: its text starts with x`, `Cannot remove the priority: its text starts with (B)` | red | `p Space`, in the list or in the popup, found a text that starts with `x ` or with a priority, the letter being the one found; the line would read back as a done task or with that priority, so it keeps its priority and nothing is written. A new letter is never refused |
 | `Task copied to the clipboard` | green | `yy` put the line of the task under the cursor in the clipboard; the bar does not show the line |
 | `Copied to the clipboard` | green | `y` in the popup put a part of its text in the clipboard |
 | `Nothing to copy` | red | `y` in the popup found an empty range; the clipboard is left as it was |

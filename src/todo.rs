@@ -176,7 +176,7 @@ impl Todo {
             priority: None,
             ..self.clone()
         };
-        if Todo::from_line(&pending.to_line()).done {
+        if pending.reread().done {
             return Err("cannot be reopened: its text starts with x");
         }
 
@@ -186,6 +186,33 @@ impl Todo {
 
         *self = pending;
         Ok(())
+    }
+
+    /// Refuse to drop the priority of a pending task whose line would then read back done or with another priority.
+    pub fn check_priority_drop(&self) -> Result<(), String> {
+        if self.done || self.priority.is_none() {
+            return Ok(());
+        }
+
+        let bare = Todo {
+            priority: None,
+            ..self.clone()
+        }
+        .reread();
+
+        if bare.done {
+            return Err("cannot remove the priority: its text starts with x".to_string());
+        }
+
+        match bare.priority {
+            Some(letter) => Err(format!("cannot remove the priority: its text starts with ({letter})")),
+            None => Ok(()),
+        }
+    }
+
+    /// The task as its own line reads back.
+    fn reread(&self) -> Todo {
+        Todo::from_line(&self.to_line())
     }
 
     /// `+project` names in the description, without the `+`, once each in order of appearance.

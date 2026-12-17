@@ -101,6 +101,31 @@ fn a_file_that_cannot_be_read_is_left_as_it_is() {
 }
 
 #[test]
+fn add_with_a_refused_config_exits_with_1_naming_the_config_and_creates_no_file() {
+    let dir = folder("refused-config");
+    let config = dir.join("config/todo/config.toml");
+    std::fs::create_dir_all(config.parent().unwrap()).unwrap();
+    std::fs::write(&config, "[theme]\nname = \"mauve\"\n").unwrap();
+    let file = dir.join("todo.txt");
+
+    let output = std::process::Command::new(env!("CARGO_BIN_EXE_todo"))
+        .env("XDG_CONFIG_HOME", dir.join("config"))
+        .env("TODO_FILE", &file)
+        .args(["add", "Buy milk"])
+        .output()
+        .unwrap();
+
+    let code = output.status.code();
+    let stderr = String::from_utf8_lossy(&output.stderr).into_owned();
+    let created = file.exists();
+    std::fs::remove_dir_all(&dir).unwrap();
+
+    assert_eq!(code, Some(1));
+    assert!(stderr.starts_with(&config.display().to_string()));
+    assert!(!created);
+}
+
+#[test]
 fn add_stamps_an_undated_task_with_the_day() {
     let dir = folder("stamp");
     let file = dir.join("todo.txt");

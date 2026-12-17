@@ -216,6 +216,19 @@ fn a_turn_reloads_a_file_that_changed_and_ignores_the_key_of_that_turn() {
 }
 
 #[test]
+fn a_turn_that_cannot_read_the_file_ignores_a_key_that_is_not_a_press() {
+    let mut app = app();
+    let mut text = "one\ntwo\nthree\n".to_string();
+    let released = KeyEvent::new_with_kind(KeyCode::Char('x'), KeyModifiers::NONE, KeyEventKind::Release);
+
+    assert!(!app.turn(Err(io::ErrorKind::PermissionDenied.into()), &mut text, Some(Event::Key(released)), TODAY));
+
+    assert_eq!(shown(&app), ["one", "two", "three"]);
+    assert_eq!(said(&app), None);
+    assert_eq!(text, "one\ntwo\nthree\n");
+}
+
+#[test]
 fn a_failed_save_goes_back_to_what_the_file_holds_and_says_so() {
     let mut app = app();
     let mut text = "one\ntwo\nthree\n".to_string();

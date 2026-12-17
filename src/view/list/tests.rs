@@ -249,3 +249,13 @@ fn a_scrolled_list_ends_each_visible_cut_row_with_an_ellipsis_and_nothing_else()
         [true, true, false, true, true, true, true]
     );
 }
+
+#[test]
+fn a_cut_row_just_under_the_list_leaves_the_border_below_it_without_an_ellipsis() {
+    let lines: Vec<String> = (1..=12).map(|i| format!("{}{i}", "w".repeat(60))).collect();
+    let app = app_of(&lines.iter().map(String::as_str).collect::<Vec<_>>());
+
+    let rows = rows(&render_in(&app, 50, 10));
+
+    assert_eq!(rows[8], format!("┗{}┛", "━".repeat(48)));
+}

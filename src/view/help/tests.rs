@@ -345,3 +345,19 @@ fn the_list_section_lists_gx_after_yy() {
 fn no_line_of_help_is_wider_than_a_column() {
     assert!(super::super::HELP.lines().all(|line| line.chars().count() <= 40));
 }
+
+#[test]
+fn the_help_scrollbar_thumb_sits_at_the_top_of_the_track_before_any_scroll_and_one_row_in_from_the_bottom_after() {
+    let thumb = |scroll: u16| {
+        let mut app = help_app(Focus::List);
+        app.focus = Focus::Help(scroll);
+        let buffer = render_in(&app, 109, 19);
+
+        (0..19)
+            .filter(|&y| buffer[(98, y)].symbol() == "▐" && buffer[(98, y)].fg == MOCHA.tertiary)
+            .collect::<Vec<_>>()
+    };
+
+    assert_eq!(thumb(0), [2, 3, 4, 5]);
+    assert_eq!(thumb(u16::MAX), [12, 13, 14, 15]);
+}

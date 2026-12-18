@@ -128,7 +128,7 @@ fn the_empty_list_message_fits_whole_at_the_floor_width() {
 
 #[test]
 fn the_list_scrolls_one_row_ahead_of_the_cursor() {
-    let mut app = App::new((1..=12).map(|n| Todo::from_line(&format!("task{n:02}"))).collect());
+    let mut app = App::new((1..=12).map(|n| Todo::from_line(&format!("task{n:02}"))).collect(), TODAY);
     app.cursor = 6;
 
     let rows = list_rows(&render_in(&app, 70, 10));

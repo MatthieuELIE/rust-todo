@@ -13,7 +13,7 @@ fn status_of(app: &App) -> String {
 
 fn popup_in(mode: Mode, picker: bool) -> App {
     let mut app = app_of(&["Pay +rent"]);
-    app.handle_key(KeyEvent::from(KeyCode::Char('o')), TODAY);
+    app.handle_key(KeyEvent::from(KeyCode::Char('o')));
 
     if let Focus::Popup(popup) = &mut app.focus {
         popup.editor.mode = mode;
@@ -87,7 +87,7 @@ fn the_search_line_stays_drawn_while_a_toast_is_up() {
 fn a_toast_too_long_for_the_bar_is_cut_with_an_ellipsis_before_the_keys_on_the_right() {
     let mut app = app_of(&["Pay +rent"]);
     app.notify(Notice::Refused("x".repeat(200)));
-    app.handle_key(KeyEvent::from(KeyCode::Char('d')), TODAY);
+    app.handle_key(KeyEvent::from(KeyCode::Char('d')));
 
     let status = status_of(&app);
     assert!(status.starts_with(" LIST  Xxx"), "{status}");
@@ -114,7 +114,7 @@ fn the_mode_and_filters_stay_on_the_left_with_no_mode_keys_in_mocha() {
 
 #[test]
 fn the_keys_of_a_command_waiting_for_its_end_show_just_left_of_the_help_hint_in_mocha() {
-    let key = |app: &mut App, code: KeyCode| app.handle_key(KeyEvent::from(code), TODAY);
+    let key = |app: &mut App, code: KeyCode| app.handle_key(KeyEvent::from(code));
     let mut app = app_of(&["Pay +rent"]);
 
     key(&mut app, KeyCode::Char('d'));

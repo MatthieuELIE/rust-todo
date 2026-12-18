@@ -2,7 +2,7 @@ use super::*;
 
 impl App {
     /// Applies a key typed in the list, `pending` being the first key of a two-key command; tells whether to write.
-    pub(super) fn list_key(&mut self, key: KeyEvent, pending: Option<Prefix>, today: Date) -> bool {
+    pub(super) fn list_key(&mut self, key: KeyEvent, pending: Option<Prefix>) -> bool {
         let rows = self.rows();
         let last = rows.len().saturating_sub(1);
         let row = rows.get(self.cursor).copied();
@@ -57,7 +57,7 @@ impl App {
             KeyCode::Char('x') => {
                 if let Some(number) = selected {
                     let mut todo = self.todos.remove(number - 1);
-                    todo.complete(today);
+                    todo.complete(self.today);
                     self.moves.push(Move::Append(todo));
                     self.notify(Notice::Done);
                     write = true;

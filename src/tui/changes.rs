@@ -10,8 +10,8 @@ pub(super) enum Saved {
 
 impl App {
     /// Adds the task typed as `text`, cursor on it, the panel term appended when missing; a rejected text is told in a toast.
-    pub(super) fn add(&mut self, text: &str, today: Date) -> Saved {
-        let mut todo = match Todo::new_from_input(text, today) {
+    pub(super) fn add(&mut self, text: &str) -> Saved {
+        let mut todo = match Todo::new_from_input(text, self.today) {
             Ok(todo) => todo,
             Err(e) => {
                 self.notify(Notice::Refused(e));
@@ -19,7 +19,7 @@ impl App {
             }
         };
 
-        if let Some(word) = missing_word(&todo, self.filter.as_deref(), today) {
+        if let Some(word) = missing_word(&todo, self.filter.as_deref(), self.today) {
             todo.description = format!("{} {word}", todo.description);
         }
 
@@ -34,7 +34,7 @@ impl App {
     }
 
     /// Replaces task `number` with `text`, or moves it to `done.txt`, done on `today`, when its `x` was typed; a task with no text word is refused, an unchanged line told in a toast.
-    pub(super) fn edit(&mut self, number: usize, text: &str, today: Date) -> Saved {
+    pub(super) fn edit(&mut self, number: usize, text: &str) -> Saved {
         let mut todo = match Todo::from_input(text) {
             Ok(todo) => todo,
             Err(e) => {
@@ -48,7 +48,7 @@ impl App {
                 todo.created = todo.completed.take();
             }
 
-            todo.complete(today);
+            todo.complete(self.today);
             self.todos.remove(number - 1);
             self.moves.push(Move::Append(todo));
             self.notify(Notice::Done);

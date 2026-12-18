@@ -3,7 +3,6 @@ use ratatui::layout::{Constraint, Layout, Rect};
 use ratatui::style::{Color, Stylize};
 use ratatui::text::Line;
 use ratatui::widgets::{ListState, Paragraph, Wrap};
-use time::Date;
 
 use crate::theme::Theme;
 use crate::tui::{App, Focus};
@@ -35,8 +34,8 @@ const FLOOR_ROWS: u16 = 10;
 /// What the screen says below the floor size.
 const TOO_SMALL_MESSAGE: &str = "terminal too small, 40x10 needed";
 
-/// Draws the filter panel and the task list above the status bar, due dates against `today`; `scroll` keeps the list's offset between frames.
-pub fn draw(frame: &mut Frame, app: &App, scroll: &mut ListState, today: Date) {
+/// Draws the filter panel and the task list above the status bar, due dates against the day of `app`; `scroll` keeps the list's offset between frames.
+pub fn draw(frame: &mut Frame, app: &App, scroll: &mut ListState) {
     let theme = &app.theme;
 
     if frame.area().width < FLOOR_WIDTH || frame.area().height < FLOOR_ROWS {
@@ -47,17 +46,17 @@ pub fn draw(frame: &mut Frame, app: &App, scroll: &mut ListState, today: Date) {
 
     let [main_area, status_area] = Layout::vertical([Constraint::Fill(1), Constraint::Length(1)]).areas(frame.area());
 
-    draw_main(frame, app, main_area, scroll, today);
+    draw_main(frame, app, main_area, scroll);
     draw_status(frame, app, status_area);
 
     match &app.focus {
         Focus::Help(scroll) => {
             if let Focus::Popup(popup) = &app.under_help {
-                draw_popup(frame, app, popup, main_area, today);
+                draw_popup(frame, app, popup, main_area);
             }
             draw_help(frame, app, *scroll, main_area)
         }
-        Focus::Popup(popup) => draw_popup(frame, app, popup, main_area, today),
+        Focus::Popup(popup) => draw_popup(frame, app, popup, main_area),
         _ => {}
     }
 
@@ -77,13 +76,13 @@ fn fill_theme(frame: &mut Frame, theme: &Theme) {
 }
 
 /// Draws the panel beside the tasks, or below `TWO_COLUMNS_MIN_WIDTH` only one of them: the panel when it has the focus, the tasks otherwise.
-fn draw_main(frame: &mut Frame, app: &App, area: Rect, scroll: &mut ListState, today: Date) {
+fn draw_main(frame: &mut Frame, app: &App, area: Rect, scroll: &mut ListState) {
     if frame.area().width >= TWO_COLUMNS_MIN_WIDTH {
         let [panel_area, tasks_area] = Layout::horizontal([Constraint::Length(PANEL_WIDTH), Constraint::Fill(1)])
             .spacing(1)
             .areas(area);
         draw_panel(frame, app, panel_area);
-        draw_tasks(frame, app, tasks_area, scroll, today);
+        draw_tasks(frame, app, tasks_area, scroll);
         return;
     }
 
@@ -93,21 +92,21 @@ fn draw_main(frame: &mut Frame, app: &App, area: Rect, scroll: &mut ListState, t
         return;
     }
 
-    draw_tasks(frame, app, area, scroll, today);
+    draw_tasks(frame, app, area, scroll);
 }
 
 /// Draws the task list, with the detail card below it from `DETAILS_MIN_SCREEN_ROWS` terminal rows.
-fn draw_tasks(frame: &mut Frame, app: &App, area: Rect, scroll: &mut ListState, today: Date) {
+fn draw_tasks(frame: &mut Frame, app: &App, area: Rect, scroll: &mut ListState) {
     if frame.area().height < DETAILS_MIN_SCREEN_ROWS {
-        draw_list(frame, app, area, scroll, today);
+        draw_list(frame, app, area, scroll);
         return;
     }
 
     let empty = area.height.saturating_sub(lines_height(app) + 2 + 1 + DETAILS_HEIGHT);
-    let height = details_height(&app.theme, app.selected_task(), area.width, empty, today);
+    let height = details_height(&app.theme, app.selected_task(), area.width, empty, app.today);
     let [list_area, details_area] = Layout::vertical([Constraint::Fill(1), Constraint::Length(height)]).spacing(1).areas(area);
-    draw_list(frame, app, list_area, scroll, today);
-    draw_details(frame, &app.theme, app.icons, app.selected_task(), details_area, today);
+    draw_list(frame, app, list_area, scroll);
+    draw_details(frame, &app.theme, app.icons, app.selected_task(), details_area, app.today);
 }
 
 /// Draws an error that stops the list from opening, and how to leave.

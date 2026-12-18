@@ -6,10 +6,7 @@ use time::macros::date;
 pub(super) const TODAY: Date = date!(2026 - 09 - 26);
 
 pub(super) fn app_of(lines: &[&str]) -> App {
-    App {
-        today: Some(TODAY),
-        ..App::new(lines.iter().map(|l| Todo::from_line(l)).collect())
-    }
+    App::new(lines.iter().map(|l| Todo::from_line(l)).collect(), TODAY)
 }
 
 pub(super) fn told(app: &App) -> Option<Notice> {
@@ -26,7 +23,7 @@ pub(super) fn app() -> App {
 
 pub(super) fn press(app: &mut App, keys: &str) -> bool {
     keys.chars()
-        .fold(false, |write, c| app.handle_key(KeyEvent::from(KeyCode::Char(c)), TODAY) | write)
+        .fold(false, |write, c| app.handle_key(KeyEvent::from(KeyCode::Char(c))) | write)
 }
 
 pub(super) fn moved(app: &App) -> Vec<String> {
@@ -58,11 +55,11 @@ fn an_edit_hidden_by_the_search_leaves_the_cursor_where_it_was() {
     let enter = KeyEvent::from(KeyCode::Enter);
 
     press(&mut app, "/t");
-    app.handle_key(enter, TODAY);
+    app.handle_key(enter);
     press(&mut app, "j");
-    app.handle_key(enter, TODAY);
+    app.handle_key(enter);
     press(&mut app, "Cfree");
-    assert!(app.handle_key(enter, TODAY));
+    assert!(app.handle_key(enter));
 
     assert_eq!(shown(&app), ["two"]);
     assert_eq!(app.cursor, 0);
@@ -128,7 +125,7 @@ fn a_priority_that_the_search_hides_names_the_letter_or_says_removed() {
     let mut app = app_of(&["(A) one", "(A) two"]);
 
     press(&mut app, "/(A)");
-    app.handle_key(KeyEvent::from(KeyCode::Enter), TODAY);
+    app.handle_key(KeyEvent::from(KeyCode::Enter));
     press(&mut app, "pb");
     assert_eq!(
         told(&app),
@@ -156,7 +153,7 @@ fn the_cursor_is_a_bar_while_typing_in_the_popup_and_a_block_otherwise() {
     press(&mut app, "o");
     assert_eq!(app.cursor_shape(), SetCursorStyle::SteadyBar);
 
-    app.handle_key(KeyEvent::from(KeyCode::Esc), TODAY);
+    app.handle_key(KeyEvent::from(KeyCode::Esc));
     assert_eq!(app.cursor_shape(), SetCursorStyle::SteadyBlock);
 }
 
@@ -165,7 +162,7 @@ fn the_keys_pending_in_the_popup_are_those_of_its_editor() {
     let mut app = app_of(&["one"]);
 
     press(&mut app, "o");
-    app.handle_key(KeyEvent::from(KeyCode::Esc), TODAY);
+    app.handle_key(KeyEvent::from(KeyCode::Esc));
     press(&mut app, "d");
 
     assert_eq!(app.pending(), "d");
@@ -176,7 +173,7 @@ fn a_reload_cancels_an_edit_but_keeps_an_add_being_typed() {
     let mut app = app();
     let reread = || vec![Todo::from_line("one"), Todo::from_line("two")];
 
-    app.handle_key(KeyEvent::from(KeyCode::Enter), TODAY);
+    app.handle_key(KeyEvent::from(KeyCode::Enter));
     app.reload(reread());
     assert!(!matches!(app.focus, Focus::Popup(_)));
     assert_eq!(told(&app), Some(Notice::ReloadedEditCancelled));
@@ -216,13 +213,13 @@ fn a_reload_under_the_help_drops_the_first_g_so_the_next_g_scrolls_nothing() {
 fn a_reload_under_the_help_cancels_the_edit_it_covers() {
     let mut app = app();
 
-    app.handle_key(KeyEvent::from(KeyCode::Enter), TODAY);
+    app.handle_key(KeyEvent::from(KeyCode::Enter));
     press(&mut app, "?");
     assert!(matches!(app.under_help, Focus::Popup(_)));
     app.reload(vec![Todo::from_line("one"), Todo::from_line("two")]);
 
     assert!(matches!(app.focus, Focus::Help(_)));
-    app.handle_key(KeyEvent::from(KeyCode::Esc), TODAY);
+    app.handle_key(KeyEvent::from(KeyCode::Esc));
     assert!(matches!(app.focus, Focus::List));
     assert_eq!(told(&app), Some(Notice::ReloadedEditCancelled));
 }
@@ -233,9 +230,9 @@ fn a_task_added_under_a_search_it_does_not_match_is_saved_but_said_hidden() {
     let enter = KeyEvent::from(KeyCode::Enter);
 
     press(&mut app, "/t");
-    app.handle_key(enter, TODAY);
+    app.handle_key(enter);
     press(&mut app, "jofour");
-    assert!(app.handle_key(enter, TODAY));
+    assert!(app.handle_key(enter));
 
     assert_eq!(shown(&app), ["two", "three"]);
     assert_eq!(app.cursor, 1);
@@ -265,7 +262,7 @@ fn the_panel_and_the_search_work_on_the_history_and_both_are_kept_across_h() {
     assert_eq!(shown(&app), ["x Paid +rent"]);
 
     press(&mut app, "/mail");
-    app.handle_key(KeyEvent::from(KeyCode::Enter), TODAY);
+    app.handle_key(KeyEvent::from(KeyCode::Enter));
     assert_eq!(shown(&app), ["x Mailed +rent @web"]);
 
     press(&mut app, "H");
@@ -284,7 +281,7 @@ fn the_history_panel_has_no_due_and_no_waiting_entry() {
 }
 
 pub(super) fn key(app: &mut App, code: KeyCode, modifiers: KeyModifiers) {
-    app.handle_key(KeyEvent::new(code, modifiers), TODAY);
+    app.handle_key(KeyEvent::new(code, modifiers));
 }
 
 pub(super) fn names(app: &App) -> Vec<String> {
@@ -292,7 +289,7 @@ pub(super) fn names(app: &App) -> Vec<String> {
 }
 
 pub(super) fn redo(app: &mut App) -> bool {
-    app.handle_key(KeyEvent::new(KeyCode::Char('r'), KeyModifiers::CONTROL), TODAY)
+    app.handle_key(KeyEvent::new(KeyCode::Char('r'), KeyModifiers::CONTROL))
 }
 
 pub(super) fn lines(app: &App) -> Vec<String> {
@@ -345,7 +342,7 @@ fn ctrl_r_after_a_u_whose_line_could_not_leave_done_txt_does_not_add_it_there_ag
     press(&mut app, "u");
     app.save(&file, &mut text);
     let held = (app.refusal_shown(), said(&app).unwrap_or_default());
-    let wrote = app.handle_key(ctrl_r, TODAY);
+    let wrote = app.handle_key(ctrl_r);
     let done = std::fs::read_to_string(locked.join("done.txt")).unwrap();
 
     std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o755)).unwrap();

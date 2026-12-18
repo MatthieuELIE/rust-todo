@@ -26,7 +26,7 @@ pub struct Popup {
 
 impl App {
     /// Applies a key typed in the popup, to the date picker when open, arrows and `Tab` to the completions when shown; tells whether to write.
-    pub(super) fn popup_key(&mut self, key: KeyEvent, today: Date) -> bool {
+    pub(super) fn popup_key(&mut self, key: KeyEvent) -> bool {
         let (names, selected) = self.completions();
         let Focus::Popup(popup) = &mut self.focus else {
             unreachable!("the popup is open");
@@ -77,7 +77,7 @@ impl App {
         let outcome = popup.editor.handle_key(key);
 
         if popup.editor.date_key().is_some() {
-            popup.picker = Some(today);
+            popup.picker = Some(self.today);
         }
 
         match outcome {
@@ -94,7 +94,7 @@ impl App {
                 self.copy = Some(Clip::Part(text));
                 false
             }
-            outcome => self.close_popup(outcome, today),
+            outcome => self.close_popup(outcome),
         }
     }
 
@@ -107,15 +107,15 @@ impl App {
     }
 
     /// Closes the popup, adding or editing the task when its text was submitted, and tells whether the file must be rewritten; a refused line keeps the popup open.
-    fn close_popup(&mut self, outcome: Outcome, today: Date) -> bool {
+    fn close_popup(&mut self, outcome: Outcome) -> bool {
         let Focus::Popup(popup) = std::mem::replace(&mut self.focus, Focus::List) else {
             unreachable!("the popup is open");
         };
         let earlier = self.toast.take();
 
         let saved = match (outcome, &popup.target) {
-            (Outcome::Submit, Target::Add) => self.add(&popup.editor.text, today),
-            (Outcome::Submit, Target::Edit(number)) => self.edit(*number, &popup.editor.text, today),
+            (Outcome::Submit, Target::Add) => self.add(&popup.editor.text),
+            (Outcome::Submit, Target::Edit(number)) => self.edit(*number, &popup.editor.text),
             (Outcome::Cancel, target) if popup.editor.text != self.opening_text(target) => {
                 self.notify(Notice::Discarded);
                 Saved::Unchanged

@@ -38,12 +38,11 @@ fn main() -> ExitCode {
     ) {
         Ok(read) => read,
         Err(message) => {
-            eprintln!("{message}");
-
-            if cli.command.is_none() {
-                let _ = terminal::show_error(&message, &config::choose(no_color, None));
+            if cli.command.is_some() {
+                return fail(&message, None);
             }
-            return ExitCode::FAILURE;
+
+            return fail(&message, Some(&config::choose(no_color, None)));
         }
     };
 
@@ -56,10 +55,7 @@ fn main() -> ExitCode {
             Ok(loaded) => loaded,
             Err(e) => {
                 let message = format!("could not read {}: {e}", path.display());
-                eprintln!("{message}");
-
-                let _ = terminal::show_error(&message, &theme);
-                return ExitCode::FAILURE;
+                return fail(&message, Some(&theme));
             }
         };
 
@@ -73,6 +69,17 @@ fn main() -> ExitCode {
     };
 
     commands::run(command, path, theme)
+}
+
+/// Prints the error, shows it full screen when a theme is given, and returns the failure exit code.
+fn fail(message: &str, screen_theme: Option<&Theme>) -> ExitCode {
+    eprintln!("{message}");
+
+    if let Some(theme) = screen_theme {
+        let _ = terminal::show_error(message, theme);
+    }
+
+    ExitCode::FAILURE
 }
 
 /// Returns the current date in the local timezone, or UTC if local time is unavailable.

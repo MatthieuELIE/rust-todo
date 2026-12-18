@@ -38,21 +38,13 @@ impl App {
 
     /// Replaces task `number` with `text`, or moves it to `done.txt`, done on `today`, when its `x` was typed; a task with no text word is refused, an unchanged line told in a toast.
     pub(super) fn edit(&mut self, number: usize, text: &str) -> Saved {
-        let mut todo = match Todo::from_input(text) {
+        let todo = match Todo::from_input(text) {
             Ok(todo) => todo,
             Err(e) => return self.refuse(e),
         };
 
         if todo.done && !todo.description.is_empty() {
-            if todo.created.is_none() && todo.completed == self.todos[number - 1].created {
-                todo.created = todo.completed.take();
-            }
-
-            todo.complete(self.today);
-            self.todos.remove(number - 1);
-            self.moves.push(Move::Append(todo));
-            self.notify(Notice::Done);
-            return Saved::Written;
+            return self.complete_from_edit(number, todo);
         }
 
         if todo.to_line() == self.opening_text(&Target::Edit(number)) {
@@ -68,6 +60,19 @@ impl App {
         self.drop_gone_filter();
         let hidden = !self.follow(number);
         self.notify(Notice::Updated { hidden });
+        Saved::Written
+    }
+
+    /// Moves the edited task `number`, typed done, to `done.txt`, keeping the creation date the `x` took for the completion date.
+    fn complete_from_edit(&mut self, number: usize, mut todo: Todo) -> Saved {
+        if todo.created.is_none() && todo.completed == self.todos[number - 1].created {
+            todo.created = todo.completed.take();
+        }
+
+        todo.complete(self.today);
+        self.todos.remove(number - 1);
+        self.moves.push(Move::Append(todo));
+        self.notify(Notice::Done);
         Saved::Written
     }
 

@@ -119,10 +119,11 @@ impl Editor {
 
         if self.text == self.rest.0 {
             self.rest.1 = self.cursor;
-        } else {
-            self.undo.push(std::mem::replace(&mut self.rest, (self.text.clone(), self.cursor)));
-            self.redo.clear();
+            return;
         }
+
+        self.undo.push(std::mem::replace(&mut self.rest, (self.text.clone(), self.cursor)));
+        self.redo.clear();
     }
 
     /// Undoes (`back`) or redoes the last change, keeping the current text for the way back, and tells what it did.

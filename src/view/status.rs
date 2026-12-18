@@ -1,10 +1,10 @@
 use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::Stylize;
-use ratatui::text::{Line, Span};
+use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
 
-use super::style::{mode_block, tag_style};
+use super::style::{mode_block, words};
 use super::toast::toast_span;
 use crate::editor::Mode;
 use crate::tui::{App, Focus};
@@ -58,12 +58,7 @@ pub(super) fn draw_status(frame: &mut Frame, app: &App, area: Rect) {
         let room = (area.width as usize).saturating_sub(status.width() + right.width() + 1);
         status.push_span(toast_span(theme, app.icons, toast, room));
     } else {
-        for (i, word) in filters.split(' ').enumerate() {
-            status.extend([
-                if i > 0 { " " } else { "" }.into(),
-                Span::styled(word.to_string(), tag_style(theme, word)),
-            ]);
-        }
+        status.extend(words(theme, &filters, None));
     }
 
     frame.render_widget(Paragraph::new(status), area);

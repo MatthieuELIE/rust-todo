@@ -31,29 +31,34 @@ pub(super) fn draw_list(frame: &mut Frame, app: &App, area: Rect, scroll: &mut L
     let shown = app.shown();
 
     if shown.is_empty() {
-        frame.render_widget(
-            Paragraph::new(if !app.search.is_empty() || app.filter.is_some() {
-                "no matching task"
-            } else if app.in_history {
-                "nothing done"
-            } else {
-                "nothing to do, o adds a task"
-            })
-            .fg(theme.tertiary),
-            area,
-        );
-    } else {
-        let arrow = arrow(theme, focused);
-        let room = (area.width as usize).saturating_sub(arrow.width());
-        let (lines, rows, cut) = list_lines(app, shown, room, columns);
-        let list = List::new(lines)
-            .highlight_symbol(arrow)
-            .highlight_style(highlight(theme, focused))
-            .scroll_padding(1);
-        scroll.select(rows.get(app.cursor).copied());
-        frame.render_stateful_widget(list, area, scroll);
-        end_cut_rows(frame, area, scroll.offset(), &cut);
+        frame.render_widget(Paragraph::new(empty_message(app)).fg(theme.tertiary), area);
+
+        return;
     }
+
+    let arrow = arrow(theme, focused);
+    let room = (area.width as usize).saturating_sub(arrow.width());
+    let (lines, rows, cut) = list_lines(app, shown, room, columns);
+    let list = List::new(lines)
+        .highlight_symbol(arrow)
+        .highlight_style(highlight(theme, focused))
+        .scroll_padding(1);
+    scroll.select(rows.get(app.cursor).copied());
+    frame.render_stateful_widget(list, area, scroll);
+    end_cut_rows(frame, area, scroll.offset(), &cut);
+}
+
+/// What the list says when no task is on screen.
+fn empty_message(app: &App) -> &'static str {
+    if !app.search.is_empty() || app.filter.is_some() {
+        return "no matching task";
+    }
+
+    if app.in_history {
+        return "nothing done";
+    }
+
+    "nothing to do, o adds a task"
 }
 
 /// The list's lines, a blank one before each header but the first; with the indexes of the lines the cursor can stand on, and of the task lines wider than `room`.

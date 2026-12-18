@@ -11,10 +11,11 @@ use ratatui::crossterm::event::{self, DisableBracketedPaste, EnableBracketedPast
 use ratatui::crossterm::execute;
 use ratatui::widgets::ListState;
 
+use crate::repository::{self, Stamp};
 use crate::theme::Theme;
 use crate::todo::Todo;
 use crate::tui::{App, Opening};
-use crate::{repository, today, view};
+use crate::{today, view};
 
 /// Runs the list until the user quits, saving to `path` on each change, reloading when the file no longer matches `text`, and opening a key:value with `programs`.
 pub fn run(todos: Vec<Todo>, mut text: String, path: &Path, theme: Theme, icons: bool, programs: HashMap<String, PathBuf>) -> io::Result<()> {
@@ -25,58 +26,78 @@ pub fn run(todos: Vec<Todo>, mut text: String, path: &Path, theme: Theme, icons:
     let mut scroll = ListState::default();
 
     on_terminal(|terminal| {
-        let looped = (|| {
-            execute!(io::stdout(), EnableBracketedPaste)?;
-
-            let mut last = None;
-            let mut draw = true;
-
-            while !app.quit {
-                if draw {
-                    app.refresh_history(path);
-                    terminal.draw(|frame| view::draw(frame, &app, &mut scroll))?;
-                    execute!(io::stdout(), app.cursor_shape())?;
-                }
-
-                let event = if event::poll(Duration::from_millis(250))? {
-                    Some(event::read()?)
-                } else {
-                    None
-                };
-
-                let toast_shown = app.toast.is_some();
-                app.tick(Instant::now());
-
-                let now = repository::stamp_of(path);
-                let reread = idle::must_read(&last, &now);
-                let read = reread.then(|| {
-                    now.as_ref()
-                        .map_err(|e| io::Error::new(e.kind(), e.to_string()))
-                        .and_then(|_| repository::read(path))
-                });
-                last = idle::remembered(now, read.as_ref().is_some_and(|read| read.is_err()));
-                let day = today();
-
-                draw = idle::must_draw(event.is_some(), reread, toast_shown && app.toast.is_none(), app.today != day);
-
-                if draw && app.turn(read.unwrap_or_else(|| Ok(text.clone())), &mut text, event, day) {
-                    app.save(path, &mut text);
-                }
-
-                if let Some(clip) = app.copy.take() {
-                    app.copied(&clip, pbcopy(clip.text()));
-                }
-
-                if let Some(opening) = app.open.take() {
-                    app.opened(&opening, open(&opening));
-                }
-            }
-
-            Ok(())
-        })();
+        let looped = full_screen(terminal, &mut app, &mut text, path, &mut scroll);
 
         reset_after(&mut io::stdout(), looped)
     })
+}
+
+/// Draws, waits, reloads and applies the effects of `app` until it quits.
+fn full_screen(terminal: &mut DefaultTerminal, app: &mut App, text: &mut String, path: &Path, scroll: &mut ListState) -> io::Result<()> {
+    execute!(io::stdout(), EnableBracketedPaste)?;
+
+    let mut last = None;
+    let mut draw = true;
+
+    while !app.quit {
+        if draw {
+            app.refresh_history(path);
+            terminal.draw(|frame| view::draw(frame, app, scroll))?;
+            execute!(io::stdout(), app.cursor_shape())?;
+        }
+
+        let event = next_event()?;
+
+        let toast_shown = app.toast.is_some();
+        app.tick(Instant::now());
+
+        let (reread, read) = reload(path, &mut last);
+        let day = today();
+
+        draw = idle::must_draw(event.is_some(), reread, toast_shown && app.toast.is_none(), app.today != day);
+
+        if draw && app.turn(read.unwrap_or_else(|| Ok(text.clone())), text, event, day) {
+            app.save(path, text);
+        }
+
+        run_effects(app);
+    }
+
+    Ok(())
+}
+
+/// The next event, waiting at most 250 ms for it.
+fn next_event() -> io::Result<Option<Event>> {
+    if event::poll(Duration::from_millis(250))? {
+        return event::read().map(Some);
+    }
+
+    Ok(None)
+}
+
+/// Whether the file at `path` must be read again since `last`, and what it holds then, `last` updated.
+fn reload(path: &Path, last: &mut Option<Stamp>) -> (bool, Option<io::Result<String>>) {
+    let now = repository::stamp_of(path);
+    let reread = idle::must_read(last, &now);
+    let read = reread.then(|| {
+        now.as_ref()
+            .map_err(|e| io::Error::new(e.kind(), e.to_string()))
+            .and_then(|_| repository::read(path))
+    });
+    *last = idle::remembered(now, read.as_ref().is_some_and(|read| read.is_err()));
+
+    (reread, read)
+}
+
+/// Does the copy and the opening `app` asked for, and tells it how they went.
+fn run_effects(app: &mut App) {
+    if let Some(clip) = app.copy.take() {
+        app.copied(&clip, pbcopy(clip.text()));
+    }
+
+    if let Some(opening) = app.open.take() {
+        app.opened(&opening, open(&opening));
+    }
 }
 
 /// Puts `line` in the clipboard through `pbcopy`, with a UTF-8 locale so accents arrive whole.

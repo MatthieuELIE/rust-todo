@@ -1,6 +1,5 @@
 use super::*;
 
-use super::find::repeated;
 use super::operator::Operator;
 use super::words::{motion, object, run_end};
 use crate::todo::Todo;
@@ -9,59 +8,69 @@ impl Editor {
     /// Applies a key typed in normal mode, a motion moving the cursor, then keeps the cursor on a character if it stays there.
     pub(super) fn normal(&mut self, code: KeyCode) -> Option<String> {
         let chars: Vec<char> = self.text.chars().collect();
-        let (len, at) = (chars.len(), self.cursor);
         let (pending, scope, finding) = (self.pending.take(), self.scope.take(), self.finding.take());
-        let free = scope.is_none() && matches!(pending, None | Some(Operator::Delete | Operator::Change | Operator::Yank));
+        let free = scope.is_none() && pending.is_none_or(Operator::takes_motion);
 
-        let search = match (finding, code) {
-            (Some(kind), KeyCode::Char(c)) => {
-                self.find = Some((kind, c));
-                Some((kind, c, false))
-            }
-            (Some(_), _) => return None,
-            (None, code) if free && Search::from_code(code).is_some() => {
-                (self.pending, self.finding) = (pending, Search::from_code(code));
-                return None;
-            }
-            (None, KeyCode::Char(r @ (';' | ','))) if free => self.find.map(|last| {
-                let (kind, c) = repeated(r, last);
-                (kind, c, true)
-            }),
-            _ => None,
-        };
-
-        if let Some((kind, c, repeat)) = search {
-            return self.seek(&chars, pending, kind, c, repeat);
+        if let Some(kind) = finding {
+            return self.seek_typed(&chars, pending, kind, code);
         }
 
-        let mut copy = None;
+        if free && let Some(kind) = Search::from_code(code) {
+            (self.pending, self.finding) = (pending, Some(kind));
+            return None;
+        }
+
+        if free && let KeyCode::Char(key @ (';' | ',')) = code {
+            return self.seek_again(&chars, pending, key);
+        }
+
+        let copy = self.act(&chars, pending, scope, code);
+
+        if self.mode == Mode::Normal {
+            self.clamp_cursor();
+        }
+
+        copy
+    }
+
+    /// Applies `code` as the next key of the operator `pending`, or as a command when none waits for a motion.
+    fn act(&mut self, chars: &[char], pending: Option<Operator>, scope: Option<Scope>, code: KeyCode) -> Option<String> {
+        let Some(op) = pending.filter(|op| op.takes_motion()) else {
+            self.command(chars, pending, code);
+            return None;
+        };
+
+        if scope.is_none()
+            && let Some(scope) = Scope::from_code(code)
+        {
+            (self.pending, self.scope) = (pending, Some(scope));
+            return None;
+        }
+
+        let range = operator_range(chars, self.cursor, code, op, scope)?;
+
+        self.operate(chars, op, range)
+    }
+
+    /// Applies a key that is no part of an operator's motion: a priority after `p`, an operator, an insertion, a deletion or a motion.
+    fn command(&mut self, chars: &[char], pending: Option<Operator>, code: KeyCode) {
+        let (len, at) = (chars.len(), self.cursor);
+
+        if pending == Some(Operator::Priority)
+            && let KeyCode::Char(c @ ('a'..='e' | ' ')) = code
+        {
+            self.set_priority(c);
+            return;
+        }
+
+        if let KeyCode::Char(key) = code
+            && let Some(op) = Operator::from_key(key)
+        {
+            self.pending = Some(op);
+            return;
+        }
 
         match code {
-            code if matches!(pending, Some(Operator::Delete | Operator::Change | Operator::Yank))
-                && scope.is_none()
-                && Scope::from_code(code).is_some() =>
-            {
-                self.pending = pending;
-                self.scope = Scope::from_code(code);
-            }
-            _ if matches!(pending, Some(Operator::Delete | Operator::Change | Operator::Yank)) => {
-                let range = match code {
-                    KeyCode::Char(w @ ('w' | 'W')) if scope.is_some() => Some(object(&chars, at, w == 'W', scope == Some(Scope::Around))),
-                    _ if scope.is_some() => None,
-                    KeyCode::Char(c) if pending.map(Operator::key) == Some(c) => Some(0..len),
-                    KeyCode::Char(w @ ('w' | 'W')) if pending == Some(Operator::Change) && chars.get(at).is_some_and(|c| !c.is_whitespace()) => {
-                        Some(at..run_end(&chars, at, w == 'W') + 1)
-                    }
-                    KeyCode::Char('e' | 'E') => motion(&chars, at, code).map(|end| at..(end + 1).min(len)),
-                    code => motion(&chars, at, code).map(|to| at.min(to)..at.max(to)),
-                };
-
-                if let (Some(range), Some(op)) = (range, pending) {
-                    copy = self.operate(&chars, op, range);
-                }
-            }
-            KeyCode::Char(c @ ('a'..='e' | ' ')) if pending == Some(Operator::Priority) => self.set_priority(c),
-            KeyCode::Char(key) if Operator::from_key(key).is_some() => self.pending = Operator::from_key(key),
             KeyCode::Char('v') => {
                 self.anchor = at;
                 self.mode = Mode::Visual;
@@ -85,14 +94,8 @@ impl Editor {
                 self.cursor = len;
                 self.mode = Mode::Insert;
             }
-            code => self.cursor = motion(&chars, at, code).unwrap_or(at),
+            code => self.cursor = motion(chars, at, code).unwrap_or(at),
         }
-
-        if self.mode == Mode::Normal {
-            self.clamp_cursor();
-        }
-
-        copy
     }
 
     /// Applies `d`, `c` or `y` (`op`) to `range`, and returns what `y` copies.
@@ -162,6 +165,36 @@ impl Editor {
             self.cursor - old + new.len()
         };
     }
+}
+
+/// What the key `code` covers after `op`, from the cursor at `at`, or the object of `scope` once `i` or `a` was typed; `None` when it covers nothing.
+fn operator_range(chars: &[char], at: usize, code: KeyCode, op: Operator, scope: Option<Scope>) -> Option<std::ops::Range<usize>> {
+    let len = chars.len();
+
+    if let Some(scope) = scope {
+        let KeyCode::Char(w @ ('w' | 'W')) = code else {
+            return None;
+        };
+
+        return Some(object(chars, at, w == 'W', scope == Scope::Around));
+    }
+
+    if code == KeyCode::Char(op.key()) {
+        return Some(0..len);
+    }
+
+    if let KeyCode::Char(w @ ('w' | 'W')) = code
+        && op == Operator::Change
+        && chars.get(at).is_some_and(|c| !c.is_whitespace())
+    {
+        return Some(at..run_end(chars, at, w == 'W') + 1);
+    }
+
+    if let KeyCode::Char('e' | 'E') = code {
+        return motion(chars, at, code).map(|end| at..(end + 1).min(len));
+    }
+
+    motion(chars, at, code).map(|to| at.min(to)..at.max(to))
 }
 
 #[cfg(test)]

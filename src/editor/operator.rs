@@ -23,6 +23,11 @@ impl Operator {
         }
     }
 
+    /// Whether the operator waits for a motion or an object, which `p` does not.
+    pub(super) const fn takes_motion(self) -> bool {
+        matches!(self, Self::Delete | Self::Change | Self::Yank)
+    }
+
     /// The key that types the operator.
     pub(super) const fn key(self) -> char {
         match self {

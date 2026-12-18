@@ -24,6 +24,18 @@ pub struct Popup {
     pub picker: Option<Date>,
 }
 
+impl Popup {
+    /// A popup opened on `editor`, the first completion and no picker.
+    pub fn new(editor: Editor, target: Target) -> Self {
+        Self {
+            editor,
+            target,
+            selected: 0,
+            picker: None,
+        }
+    }
+}
+
 impl App {
     /// Applies a key typed in the popup, to the date picker when open, arrows and `Tab` to the completions when shown; tells whether to write.
     pub(super) fn popup_key(&mut self, key: KeyEvent) -> bool {

@@ -16,6 +16,11 @@ impl App {
         self.listed(&terms).iter().any(|(_, todo)| shows(todo, Some(DUE_NOW), self.today))
     }
 
+    /// Whether the panel lists the `Due` entry.
+    pub(super) fn has_due_entry(&self) -> bool {
+        self.filters().iter().any(|(term, _)| term == DUE_NOW)
+    }
+
     /// Panel entries with their counts, search left out: `All tasks`, `Due`, `Waiting` and `Sleeping` if any task is and not in the history, then `+projects` and `@contexts`.
     pub fn filters(&self) -> Vec<(String, usize)> {
         let (shown, sleeping): (Vec<_>, Vec<_>) = self.listed(&[]).into_iter().partition(|(_, todo)| shows(todo, None, self.today));

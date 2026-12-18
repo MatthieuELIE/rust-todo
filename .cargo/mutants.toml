@@ -15,7 +15,7 @@ exclude_re = [
     # CONTROL and ALT are disjoint flags: `^` gives the same set as `|`.
     'src/tui\.rs:249:63: replace \| with \^ in App::apply',
     'src/tui/help\.rs:18:65: replace \| with \^ in App::help_key',
-    'src/tui/popup\.rs:(35:64|45:69): replace \| with \^ in App::popup_key',
+    'src/tui/popup\.rs:(47:64|57:69): replace \| with \^ in App::popup_key',
     # The help has 44 lines in two columns and 77 in one, always above HELP_MAX_HEIGHT - 4, so the height is always capped and there is always something to scroll.
     'src/view/help\.rs:125:25: replace \+ with [-*] in draw_help',
     'src/view/help\.rs:(128:23|145:12): replace > with >= in draw_help',

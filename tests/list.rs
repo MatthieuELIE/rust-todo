@@ -1,17 +1,6 @@
 mod common;
 
-use std::process::{Command, Output};
-
-fn todo_list(terms: &[&str]) -> Output {
-    let missing = std::env::temp_dir().join(format!("todo-{}-missing.txt", std::process::id()));
-    Command::new(env!("CARGO_BIN_EXE_todo"))
-        .env("XDG_CONFIG_HOME", "/nonexistent")
-        .arg("list")
-        .args(terms)
-        .env("TODO_FILE", missing)
-        .output()
-        .unwrap()
-}
+use std::process::Command;
 
 #[test]
 fn a_file_over_ten_mebibytes_is_refused_with_its_limit_and_left_unchanged() {
@@ -30,7 +19,8 @@ fn a_file_over_ten_mebibytes_is_refused_with_its_limit_and_left_unchanged() {
 
 #[test]
 fn an_empty_list_says_so_on_stderr_and_still_succeeds() {
-    let output = todo_list(&[]);
+    let folder = common::folder("empty");
+    let output = common::todo(&folder.join("todo.txt"), &["list"]);
 
     assert!(output.status.success());
     assert!(output.stdout.is_empty());
@@ -39,7 +29,8 @@ fn an_empty_list_says_so_on_stderr_and_still_succeeds() {
 
 #[test]
 fn an_empty_filtered_list_says_nothing_matched() {
-    let output = todo_list(&["+work"]);
+    let folder = common::folder("empty-filtered");
+    let output = common::todo(&folder.join("todo.txt"), &["list", "+work"]);
 
     assert!(output.status.success());
     assert_eq!(String::from_utf8_lossy(&output.stderr), "no matching task\n");
@@ -68,12 +59,7 @@ fn a_piped_listing_carries_no_colour_codes_nor_the_done_tasks() {
     let file = dir.join("todo.txt");
     std::fs::write(&file, "(A) Call the bank\nx 2026-09-03 Buy milk\n").unwrap();
 
-    let output = Command::new(env!("CARGO_BIN_EXE_todo"))
-        .env("XDG_CONFIG_HOME", "/nonexistent")
-        .arg("list")
-        .env("TODO_FILE", &file)
-        .output()
-        .unwrap();
+    let output = common::todo(&file, &["list"]);
     std::fs::remove_file(&file).unwrap();
 
     assert_eq!(String::from_utf8_lossy(&output.stdout), "  1  (A) Call the bank\n");
@@ -85,12 +71,7 @@ fn a_listing_replaces_the_control_characters_of_the_file() {
     let file = dir.join("todo.txt");
     std::fs::write(&file, "Call \u{1b}]0;title\u{7}\u{1b}[2Jthe bank\n").unwrap();
 
-    let output = Command::new(env!("CARGO_BIN_EXE_todo"))
-        .env("XDG_CONFIG_HOME", "/nonexistent")
-        .arg("list")
-        .env("TODO_FILE", &file)
-        .output()
-        .unwrap();
+    let output = common::todo(&file, &["list"]);
     std::fs::remove_file(&file).unwrap();
 
     assert_eq!(
@@ -105,12 +86,7 @@ fn a_listing_replaces_the_paragraph_separator_of_the_file() {
     let file = dir.join("todo.txt");
     std::fs::write(&file, "Call\u{2029}the bank\n").unwrap();
 
-    let output = Command::new(env!("CARGO_BIN_EXE_todo"))
-        .env("XDG_CONFIG_HOME", "/nonexistent")
-        .arg("list")
-        .env("TODO_FILE", &file)
-        .output()
-        .unwrap();
+    let output = common::todo(&file, &["list"]);
     std::fs::remove_file(&file).unwrap();
 
     assert_eq!(String::from_utf8_lossy(&output.stdout), "  1  Call\u{fffd}the bank\n");
@@ -123,21 +99,12 @@ fn due_keeps_the_pending_tasks_due_today_or_before() {
     let lines =
         "Pay rent due:2020-01-01\nBuy milk due:2999-01-01\nx 2020-01-02 Call the bank due:2020-01-01\n(A) Fix the roof +house due:2020-06-01\n";
     std::fs::write(&file, lines).unwrap();
-    let list = |args: &[&str]| {
-        Command::new(env!("CARGO_BIN_EXE_todo"))
-            .env("XDG_CONFIG_HOME", "/nonexistent")
-            .arg("list")
-            .args(args)
-            .env("TODO_FILE", &file)
-            .output()
-            .unwrap()
-    };
 
-    let due = list(&["--due"]);
-    let narrowed = list(&["--due", "+house"]);
-    let none = list(&["--due", "+garden"]);
+    let due = common::todo(&file, &["list", "--due"]);
+    let narrowed = common::todo(&file, &["list", "--due", "+house"]);
+    let none = common::todo(&file, &["list", "--due", "+garden"]);
     std::fs::write(&file, "Buy milk due:2999-01-01\n").unwrap();
-    let later = list(&["--due"]);
+    let later = common::todo(&file, &["list", "--due"]);
 
     std::fs::remove_file(&file).unwrap();
     assert!(later.status.success());
@@ -289,17 +256,13 @@ fn done_lists_done_txt_alone_in_file_order_numbered_by_position() {
     std::fs::write(folder.join("todo.txt"), "Buy milk +home\n").unwrap();
     let history = "x 2026-09-01 Pay rent +home\nx 2026-09-02 Call the bank\n(A) Stray line +home\n";
     std::fs::write(folder.join("done.txt"), history).unwrap();
-    let list = |args: &[&str]| {
-        Command::new(env!("CARGO_BIN_EXE_todo"))
-            .env("XDG_CONFIG_HOME", "/nonexistent")
-            .arg("list")
-            .args(args)
-            .env("TODO_FILE", folder.join("todo.txt"))
-            .output()
-            .unwrap()
-    };
+    let file = folder.join("todo.txt");
 
-    let (all, narrowed, none) = (list(&["--done"]), list(&["--done", "+home"]), list(&["--done", "+garden"]));
+    let (all, narrowed, none) = (
+        common::todo(&file, &["list", "--done"]),
+        common::todo(&file, &["list", "--done", "+home"]),
+        common::todo(&file, &["list", "--done", "+garden"]),
+    );
 
     std::fs::remove_dir_all(&folder).unwrap();
     assert_eq!(
@@ -319,12 +282,7 @@ fn done_without_a_done_txt_is_an_empty_list() {
     let folder = common::folder("list-done-absent");
     std::fs::write(folder.join("todo.txt"), "Buy milk\n").unwrap();
 
-    let output = Command::new(env!("CARGO_BIN_EXE_todo"))
-        .env("XDG_CONFIG_HOME", "/nonexistent")
-        .args(["list", "--done"])
-        .env("TODO_FILE", folder.join("todo.txt"))
-        .output()
-        .unwrap();
+    let output = common::todo(&folder.join("todo.txt"), &["list", "--done"]);
 
     std::fs::remove_dir_all(&folder).unwrap();
     assert!(output.status.success());
@@ -337,18 +295,11 @@ fn done_reads_done_txt_only_and_fails_when_it_cannot_be_read() {
     let folder = common::folder("list-done-unreadable");
     std::fs::write(folder.join("todo.txt"), b"\xff\n").unwrap();
     std::fs::write(folder.join("done.txt"), "x 2026-09-01 Pay rent\n").unwrap();
-    let list = || {
-        Command::new(env!("CARGO_BIN_EXE_todo"))
-            .env("XDG_CONFIG_HOME", "/nonexistent")
-            .args(["list", "--done"])
-            .env("TODO_FILE", folder.join("todo.txt"))
-            .output()
-            .unwrap()
-    };
+    let file = folder.join("todo.txt");
 
-    let listed = list();
+    let listed = common::todo(&file, &["list", "--done"]);
     std::fs::write(folder.join("done.txt"), b"\xff\n").unwrap();
-    let refused = list();
+    let refused = common::todo(&file, &["list", "--done"]);
 
     std::fs::remove_dir_all(&folder).unwrap();
     assert_eq!(String::from_utf8_lossy(&listed.stdout), "  1  x 2026-09-01 Pay rent\n");
@@ -363,16 +314,8 @@ fn the_former_all_flag_is_refused_rather_than_read_as_a_term() {
     let dir = common::folder("all");
     let file = dir.join("todo.txt");
     std::fs::write(&file, "Call the bank\n").unwrap();
-    let list = |flag: &str| {
-        Command::new(env!("CARGO_BIN_EXE_todo"))
-            .env("XDG_CONFIG_HOME", "/nonexistent")
-            .args(["list", flag])
-            .env("TODO_FILE", &file)
-            .output()
-            .unwrap()
-    };
 
-    let outputs = [list("--all"), list("-a")];
+    let outputs = [common::todo(&file, &["list", "--all"]), common::todo(&file, &["list", "-a"])];
 
     std::fs::remove_file(&file).unwrap();
 

@@ -90,7 +90,7 @@ pub(super) fn highlight(theme: &Theme, focused: bool) -> Style {
 
 /// Colour of a priority, `A` to `E`.
 pub(super) fn priority(theme: &Theme, letter: char) -> Color {
-    theme.priorities[(letter as usize).saturating_sub('A' as usize).min(theme.priorities.len() - 1)]
+    theme.priorities[letter as usize - 'A' as usize]
 }
 
 /// A priority as a badge: its letter bold in its colour between two spaces, on a dark background.

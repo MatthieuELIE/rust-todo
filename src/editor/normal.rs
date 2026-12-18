@@ -62,7 +62,7 @@ impl Editor {
             }
             KeyCode::Char(c @ ('a'..='e' | ' ')) if pending == Some(Operator::Priority) => self.set_priority(c),
             KeyCode::Char(key) if Operator::from_key(key).is_some() => self.pending = Operator::from_key(key),
-            KeyCode::Char('v') if pending.is_none() => {
+            KeyCode::Char('v') => {
                 self.anchor = at;
                 self.mode = Mode::Visual;
             }

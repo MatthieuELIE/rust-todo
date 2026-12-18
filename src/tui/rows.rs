@@ -18,10 +18,14 @@ impl App {
         tasks
     }
 
+    /// The words of the search.
+    pub(super) fn search_terms(&self) -> Vec<String> {
+        self.search.split_whitespace().map(String::from).collect()
+    }
+
     /// Tasks on screen, numbered and in display order.
     pub fn tasks(&self) -> Vec<(usize, &Todo)> {
-        let terms: Vec<String> = self.search.split_whitespace().map(String::from).collect();
-        let mut tasks = self.listed(&terms);
+        let mut tasks = self.listed(&self.search_terms());
         tasks.retain(|(_, todo)| shows(todo, self.filter.as_deref(), self.today));
         tasks
     }

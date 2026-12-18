@@ -9,7 +9,7 @@ use ratatui::crossterm::cursor::SetCursorStyle;
 use ratatui::crossterm::event::{Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 use time::Date;
 
-use crate::editor::{Editor, Mode, Outcome};
+use crate::editor::{Editor, Mode, Outcome, modified};
 use crate::filter::list;
 use crate::repository;
 use crate::theme::Theme;
@@ -246,7 +246,7 @@ impl App {
         }
 
         if matches!(self.focus, Focus::List | Focus::Panel)
-            && key.modifiers.intersects(KeyModifiers::CONTROL | KeyModifiers::ALT)
+            && modified(&key)
             && key.code != KeyCode::Char('r')
         {
             if pending == Some(Prefix::P) {
@@ -296,8 +296,13 @@ impl App {
 
     /// Whether the toast shown tells of a refusal.
     fn refusal_shown(&self) -> bool {
-        self.toast.as_ref().is_some_and(|toast| toast.notice.kind() == Kind::Refusal)
+        is_refusal(self.toast.as_ref())
     }
+}
+
+/// Whether `toast` tells of a refusal.
+fn is_refusal(toast: Option<&Toast>) -> bool {
+    toast.is_some_and(|toast| toast.notice.kind() == Kind::Refusal)
 }
 
 mod changes;

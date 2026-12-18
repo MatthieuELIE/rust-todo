@@ -139,7 +139,7 @@ impl App {
             self.focus = Focus::Popup(popup);
         }
 
-        let earlier_refusal = earlier.as_ref().is_some_and(|toast| toast.notice.kind() == Kind::Refusal);
+        let earlier_refusal = is_refusal(earlier.as_ref());
 
         if self.toast.is_none() && !earlier_refusal {
             self.toast = earlier;

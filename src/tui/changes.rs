@@ -9,14 +9,17 @@ pub(super) enum Saved {
 }
 
 impl App {
+    /// Tells `reason` in a toast and answers that the text was refused.
+    fn refuse(&mut self, reason: String) -> Saved {
+        self.notify(Notice::Refused(reason));
+        Saved::Refused
+    }
+
     /// Adds the task typed as `text`, cursor on it, the panel term appended when missing; a rejected text is told in a toast.
     pub(super) fn add(&mut self, text: &str) -> Saved {
         let mut todo = match Todo::new_from_input(text, self.today) {
             Ok(todo) => todo,
-            Err(e) => {
-                self.notify(Notice::Refused(e));
-                return Saved::Refused;
-            }
+            Err(e) => return self.refuse(e),
         };
 
         if let Some(word) = missing_word(&todo, self.filter.as_deref(), self.today) {
@@ -37,10 +40,7 @@ impl App {
     pub(super) fn edit(&mut self, number: usize, text: &str) -> Saved {
         let mut todo = match Todo::from_input(text) {
             Ok(todo) => todo,
-            Err(e) => {
-                self.notify(Notice::Refused(e));
-                return Saved::Refused;
-            }
+            Err(e) => return self.refuse(e),
         };
 
         if todo.done && !todo.description.is_empty() {
@@ -61,8 +61,7 @@ impl App {
         }
 
         if let Err(e) = todo.check_text() {
-            self.notify(Notice::Refused(e));
-            return Saved::Refused;
+            return self.refuse(e);
         }
 
         self.todos[number - 1] = todo;

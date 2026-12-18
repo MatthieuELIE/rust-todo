@@ -6,7 +6,7 @@ mod common;
 use std::io::{Read, Write};
 use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
-use std::process::{Child, ChildStdin, Command, ExitStatus, Stdio};
+use std::process::{Child, ChildStdin, ChildStdout, Command, ExitStatus, Stdio};
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
@@ -56,6 +56,26 @@ fn script(command: &[String]) -> Command {
     script
 }
 
+fn gather(mut stdout: ChildStdout, output: Arc<Mutex<Vec<u8>>>) -> JoinHandle<()> {
+    std::thread::spawn(move || {
+        let mut chunk = [0; 4096];
+        while let Ok(read) = stdout.read(&mut chunk)
+            && read > 0
+        {
+            output.lock().unwrap().extend_from_slice(&chunk[..read]);
+        }
+    })
+}
+
+fn wait_until(done: impl Fn() -> bool, timeout_message: impl Fn() -> String) {
+    let start = Instant::now();
+
+    while !done() {
+        assert!(start.elapsed() < DEADLINE, "{}", timeout_message());
+        std::thread::sleep(Duration::from_millis(20));
+    }
+}
+
 impl Pty {
     fn open(dir: &Path, args: &[&str], no_color: bool) -> Pty {
         let mut command = script(&sized_command(args));
@@ -79,17 +99,8 @@ impl Pty {
             .spawn()
             .unwrap();
         let stdin = child.stdin.take().unwrap();
-        let mut stdout = child.stdout.take().unwrap();
         let output = Arc::new(Mutex::new(Vec::new()));
-        let filled = Arc::clone(&output);
-        let reader = std::thread::spawn(move || {
-            let mut chunk = [0; 4096];
-            while let Ok(read) = stdout.read(&mut chunk)
-                && read > 0
-            {
-                filled.lock().unwrap().extend_from_slice(&chunk[..read]);
-            }
-        });
+        let reader = gather(child.stdout.take().unwrap(), Arc::clone(&output));
 
         Pty {
             child,
@@ -104,12 +115,10 @@ impl Pty {
     }
 
     fn wait_for(&self, text: &str) {
-        let start = Instant::now();
-
-        while !self.screen().contains(text) {
-            assert!(start.elapsed() < DEADLINE, "{text:?} never showed in {:?}", self.screen());
-            std::thread::sleep(Duration::from_millis(20));
-        }
+        wait_until(
+            || self.screen().contains(text),
+            || format!("{text:?} never showed in {:?}", self.screen()),
+        );
     }
 
     fn press(&mut self, keys: &str) {
@@ -192,12 +201,7 @@ fn yy_hands_the_task_line_to_pbcopy_and_says_it_was_copied() {
 }
 
 fn wait_for_file(path: &Path) {
-    let start = Instant::now();
-
-    while !path.exists() {
-        assert!(start.elapsed() < DEADLINE, "{} never showed", path.display());
-        std::thread::sleep(Duration::from_millis(20));
-    }
+    wait_until(|| path.exists(), || format!("{} never showed", path.display()));
 }
 
 #[test]

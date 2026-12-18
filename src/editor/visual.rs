@@ -1,4 +1,3 @@
-use super::find::repeated;
 use super::words::motion;
 use super::*;
 
@@ -21,18 +20,11 @@ impl Editor {
             }
             (Some(_), _) => {}
             (None, KeyCode::Char('y')) => {
-                if let Some(range) = self.selection() {
-                    copy = Some(self.yank(&chars, range));
-                }
+                copy = self.selection().map(|range| self.yank(&chars, range));
                 self.mode = Mode::Normal;
             }
             (None, code) if Search::from_code(code).is_some() => self.finding = Search::from_code(code),
-            (None, KeyCode::Char(r @ (';' | ','))) => {
-                if let Some(last) = self.find {
-                    let (kind, c) = repeated(r, last);
-                    self.seek(&chars, None, kind, c, true);
-                }
-            }
+            (None, KeyCode::Char(r @ (';' | ','))) => self.seek_again(&chars, r),
             (None, code) => self.cursor = motion(&chars, self.cursor, code).unwrap_or(self.cursor),
         }
 

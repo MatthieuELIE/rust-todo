@@ -70,6 +70,16 @@ fn find(chars: &[char], at: usize, kind: Search, target: char, repeat: bool) -> 
 }
 
 impl Editor {
+    /// Moves the cursor as `;` or `,` (`key`) says, to where the last search leads; nothing happens when there was none.
+    pub(super) fn seek_again(&mut self, chars: &[char], key: char) {
+        let Some(last) = self.find else {
+            return;
+        };
+
+        let (kind, target) = repeated(key, last);
+        self.seek(chars, None, kind, target, true);
+    }
+
     /// Moves the cursor to the character `target` found as `kind` says, or after `d`, `c` or `y` (`pending`) acts up to it; nothing happens when it is absent.
     pub(super) fn seek(&mut self, chars: &[char], pending: Option<Operator>, kind: Search, target: char, repeat: bool) -> Option<String> {
         let at = self.cursor;

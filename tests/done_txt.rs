@@ -24,7 +24,6 @@ fn reopen_moves_a_task_of_done_txt_to_the_end_of_the_task_file_without_its_compl
     let reopened = todo(&file, &["reopen", "1"]);
 
     let (text, left) = (std::fs::read_to_string(&file).unwrap(), std::fs::read_to_string(&done).unwrap());
-    std::fs::remove_dir_all(&folder).unwrap();
 
     for (output, error) in refused {
         assert!(!output.status.success());
@@ -48,7 +47,6 @@ fn reopen_drops_the_priority_of_a_line_written_with_one() {
     let reopened = todo(&file, &["reopen", "1"]);
 
     let text = std::fs::read_to_string(&file).unwrap();
-    std::fs::remove_dir_all(&folder).unwrap();
     assert!(reopened.status.success());
     assert_eq!(text, "Pay rent\n");
 }
@@ -88,7 +86,6 @@ fn archive_moves_the_done_tasks_to_the_end_of_done_txt_in_file_order() {
     let output = todo(&file, &["archive"]);
 
     let (text, archived) = (std::fs::read_to_string(&file).unwrap(), std::fs::read_to_string(&done).unwrap());
-    std::fs::remove_dir_all(&folder).unwrap();
     assert!(output.status.success());
     assert_eq!(String::from_utf8_lossy(&output.stdout), "2 tasks archived\n");
     assert_eq!(text, "Buy milk\n");
@@ -105,7 +102,6 @@ fn archive_with_no_done_task_says_so_and_writes_no_file() {
 
     let text = std::fs::read_to_string(&file).unwrap();
     let created = folder.join("done.txt").exists();
-    std::fs::remove_dir_all(&folder).unwrap();
     assert!(output.status.success());
     assert!(output.stdout.is_empty());
     assert_eq!(String::from_utf8_lossy(&output.stderr), "nothing to archive\n");
@@ -124,7 +120,6 @@ fn archive_creates_a_missing_done_txt_readable_by_its_owner_only() {
 
     let (text, archived) = (std::fs::read_to_string(&file).unwrap(), std::fs::read_to_string(&done).unwrap());
     let mode = std::fs::metadata(&done).unwrap().permissions().mode() & 0o777;
-    std::fs::remove_dir_all(&folder).unwrap();
     assert_eq!(String::from_utf8_lossy(&output.stdout), "1 task archived\n");
     assert_eq!(text, "Buy milk\n");
     assert_eq!(archived, "x 2026-09-03 Pay rent\n");
@@ -140,7 +135,6 @@ fn archive_reopen_and_do_refuse_a_task_file_that_is_done_txt_itself() {
     let outputs = [todo(&file, &["archive"]), todo(&file, &["reopen", "1"]), todo(&file, &["do", "2"])];
 
     let text = std::fs::read_to_string(&file).unwrap();
-    std::fs::remove_dir_all(&folder).unwrap();
 
     for output in outputs {
         assert!(!output.status.success());
@@ -164,7 +158,6 @@ fn archive_adds_no_blank_line_after_a_done_txt_ending_with_a_line_break() {
     assert!(todo(&file, &["archive"]).status.success());
 
     let archived = std::fs::read_to_string(&done).unwrap();
-    std::fs::remove_dir_all(&folder).unwrap();
     assert_eq!(archived, "x 2026-09-01 Water plants\nx 2026-09-03 Pay rent\n");
 }
 
@@ -180,7 +173,6 @@ fn archive_leaves_the_task_file_alone_when_done_txt_cannot_be_written() {
     let output = todo(&file, &["archive"]);
 
     let text = std::fs::read_to_string(&file).unwrap();
-    std::fs::remove_dir_all(&folder).unwrap();
     assert!(!output.status.success());
     assert!(output.stdout.is_empty());
     assert!(String::from_utf8_lossy(&output.stderr).starts_with("could not save "));
@@ -197,7 +189,6 @@ fn archive_does_not_announce_a_count_when_the_task_file_cannot_be_saved() {
 
     let output = todo(&file, &["archive"]);
 
-    std::fs::remove_dir_all(&folder).unwrap();
     assert!(!output.status.success());
     assert!(output.stdout.is_empty());
     assert!(String::from_utf8_lossy(&output.stderr).starts_with("could not save "));
@@ -215,7 +206,6 @@ fn reopen_leaves_done_txt_alone_when_the_task_file_cannot_be_saved() {
     let output = todo(&file, &["reopen", "1"]);
 
     let left = std::fs::read_to_string(&done).unwrap();
-    std::fs::remove_dir_all(&folder).unwrap();
     assert!(!output.status.success());
     assert!(String::from_utf8_lossy(&output.stderr).starts_with("could not save "));
     assert_eq!(left, "x 2026-09-03 Pay rent\n");
@@ -233,7 +223,6 @@ fn reopen_writes_nothing_when_done_txt_cannot_be_written() {
     let output = todo(&file, &["reopen", "1"]);
 
     let (text, left) = (std::fs::read_to_string(&file).unwrap(), std::fs::read_to_string(&done).unwrap());
-    std::fs::remove_dir_all(&folder).unwrap();
     assert!(!output.status.success());
     assert!(String::from_utf8_lossy(&output.stderr).starts_with("could not save "));
     assert_eq!(text, "Buy milk\n");
@@ -252,7 +241,6 @@ fn do_leaves_the_task_file_alone_when_done_txt_cannot_be_written() {
     let output = todo(&file, &["do", "1"]);
 
     let text = std::fs::read_to_string(&file).unwrap();
-    std::fs::remove_dir_all(&folder).unwrap();
     assert!(!output.status.success());
     assert!(String::from_utf8_lossy(&output.stderr).starts_with("could not save "));
     assert_eq!(text, "Pay rent\nBuy milk\n");
@@ -268,7 +256,6 @@ fn reopen_keeps_the_other_lines_of_done_txt_as_written() {
     let output = todo(&file, &["reopen", "2"]);
 
     let kept = std::fs::read_to_string(&done).unwrap();
-    std::fs::remove_dir_all(&folder).unwrap();
     assert!(output.status.success());
     assert_eq!(kept, "x  2026-09-01   Water   plants\n\nx 2026-09-04 Call  home");
 }
@@ -284,7 +271,6 @@ fn do_writes_nothing_when_the_task_file_cannot_be_written() {
     let output = todo(&file, &["do", "1"]);
 
     let created = folder.join("done.txt").exists();
-    std::fs::remove_dir_all(&folder).unwrap();
     assert!(!output.status.success());
     assert!(String::from_utf8_lossy(&output.stderr).starts_with("could not save "));
     assert!(!created);

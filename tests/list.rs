@@ -14,7 +14,6 @@ fn a_file_over_ten_mebibytes_is_refused_with_its_limit_and_left_unchanged() {
     let message = format!("could not read {}: larger than 10 MiB\n", file.display());
     assert_eq!(String::from_utf8_lossy(&output.stderr), message);
     assert_eq!(std::fs::metadata(&file).unwrap().len(), 10 * 1024 * 1024 + 1);
-    std::fs::remove_dir_all(&folder).unwrap();
 }
 
 #[test]
@@ -48,7 +47,6 @@ fn without_todo_file_the_list_is_todo_txt_in_the_home_folder() {
         .env("HOME", &*home)
         .output()
         .unwrap();
-    std::fs::remove_dir_all(&home).unwrap();
 
     assert_eq!(String::from_utf8_lossy(&output.stdout), "  1  Call the bank\n");
 }
@@ -60,7 +58,6 @@ fn a_piped_listing_carries_no_colour_codes_nor_the_done_tasks() {
     std::fs::write(&file, "(A) Call the bank\nx 2026-09-03 Buy milk\n").unwrap();
 
     let output = common::todo(&file, &["list"]);
-    std::fs::remove_file(&file).unwrap();
 
     assert_eq!(String::from_utf8_lossy(&output.stdout), "  1  (A) Call the bank\n");
 }
@@ -72,7 +69,6 @@ fn a_listing_replaces_the_control_characters_of_the_file() {
     std::fs::write(&file, "Call \u{1b}]0;title\u{7}\u{1b}[2Jthe bank\n").unwrap();
 
     let output = common::todo(&file, &["list"]);
-    std::fs::remove_file(&file).unwrap();
 
     assert_eq!(
         String::from_utf8_lossy(&output.stdout),
@@ -87,7 +83,6 @@ fn a_listing_replaces_the_paragraph_separator_of_the_file() {
     std::fs::write(&file, "Call\u{2029}the bank\n").unwrap();
 
     let output = common::todo(&file, &["list"]);
-    std::fs::remove_file(&file).unwrap();
 
     assert_eq!(String::from_utf8_lossy(&output.stdout), "  1  Call\u{fffd}the bank\n");
 }
@@ -106,7 +101,6 @@ fn due_keeps_the_pending_tasks_due_today_or_before() {
     std::fs::write(&file, "Buy milk due:2999-01-01\n").unwrap();
     let later = common::todo(&file, &["list", "--due"]);
 
-    std::fs::remove_file(&file).unwrap();
     assert!(later.status.success());
     assert!(later.stdout.is_empty());
     assert_eq!(String::from_utf8_lossy(&later.stderr), "nothing due\n");
@@ -264,7 +258,6 @@ fn done_lists_done_txt_alone_in_file_order_numbered_by_position() {
         common::todo(&file, &["list", "--done", "+garden"]),
     );
 
-    std::fs::remove_dir_all(&folder).unwrap();
     assert_eq!(
         String::from_utf8_lossy(&all.stdout),
         "  1  x 2026-09-01 Pay rent +home\n  2  x 2026-09-02 Call the bank\n  3  (A) Stray line +home\n"
@@ -284,7 +277,6 @@ fn done_without_a_done_txt_is_an_empty_list() {
 
     let output = common::todo(&folder.join("todo.txt"), &["list", "--done"]);
 
-    std::fs::remove_dir_all(&folder).unwrap();
     assert!(output.status.success());
     assert!(output.stdout.is_empty());
     assert_eq!(String::from_utf8_lossy(&output.stderr), "nothing done\n");
@@ -301,7 +293,6 @@ fn done_reads_done_txt_only_and_fails_when_it_cannot_be_read() {
     std::fs::write(folder.join("done.txt"), b"\xff\n").unwrap();
     let refused = common::todo(&file, &["list", "--done"]);
 
-    std::fs::remove_dir_all(&folder).unwrap();
     assert_eq!(String::from_utf8_lossy(&listed.stdout), "  1  x 2026-09-01 Pay rent\n");
     let error = String::from_utf8_lossy(&refused.stderr);
     assert!(!refused.status.success());
@@ -316,8 +307,6 @@ fn the_former_all_flag_is_refused_rather_than_read_as_a_term() {
     std::fs::write(&file, "Call the bank\n").unwrap();
 
     let outputs = [common::todo(&file, &["list", "--all"]), common::todo(&file, &["list", "-a"])];
-
-    std::fs::remove_file(&file).unwrap();
 
     for output in outputs {
         assert_eq!(output.status.code(), Some(2));

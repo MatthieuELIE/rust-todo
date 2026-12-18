@@ -24,7 +24,6 @@ fn save_writes_done_txt_then_the_task_file_and_u_takes_the_line_back_out() {
     app.save(&file, &mut text);
     let missing = (read(&file), read(&done), told(&app), app.refusal_shown());
 
-    std::fs::remove_dir_all(&folder).unwrap();
     let history = "x 2026-09-01 zero\nx 2026-09-26 two\n";
     assert_eq!(completed, ("one\n".into(), format!("{history}x 2026-09-26 two\n"), "one\n".into()));
     assert_eq!(undone, ("one\n(A) two\n".into(), history.into(), Some(Notice::ChangeUndone)));
@@ -53,7 +52,6 @@ fn save_leaves_both_files_alone_when_the_move_cannot_be_written() {
     app.save(&itself.join("done.txt"), &mut text);
     let kept = std::fs::read_to_string(itself.join("done.txt")).unwrap();
 
-    std::fs::remove_dir_all(&folder).unwrap();
     assert_eq!(refused, (vec!["one".to_string(), "two".to_string()], true, "one\ntwo\n".to_string()));
     assert_eq!(kept, "one\ntwo\n");
     assert_eq!(
@@ -117,7 +115,6 @@ fn done_txt_is_read_when_the_list_opens_at_each_h_and_at_a_reload_and_not_in_bet
     app.refresh_history(&file);
     let reloaded = shown(&app);
 
-    std::fs::remove_dir_all(&folder).unwrap();
     assert_eq!(opened, 1);
     assert_eq!(first, ["x first"]);
     assert_eq!(unwatched, ["x first"]);
@@ -146,7 +143,6 @@ fn done_txt_is_read_again_after_a_save_that_moved_a_task_so_its_names_still_comp
     app.refresh_history(&file);
     let undone = app.history.len();
 
-    std::fs::remove_dir_all(&folder).unwrap();
     assert_eq!(completed, ["+bank 1", "+books 0"]);
     assert_eq!(undone, 0);
 }
@@ -167,7 +163,6 @@ fn reading_done_txt_again_after_a_save_keeps_the_refusal_that_save_left() {
     app.save(&file, &mut text);
     app.refresh_history(&file);
 
-    std::fs::remove_dir_all(&folder).unwrap();
     assert!(app.history.is_empty());
     assert!(app.refusal_shown());
     assert!(said(&app).unwrap().starts_with("Undone, but done.txt still holds the task: "));
@@ -387,7 +382,6 @@ fn a_save_failing_after_the_move_says_done_txt_holds_the_task() {
 
     std::fs::set_permissions(&folder, std::fs::Permissions::from_mode(0o755)).unwrap();
     let history = std::fs::read_to_string(&done).unwrap();
-    std::fs::remove_dir_all(&folder).unwrap();
     assert_eq!(lines(&app), ["one", "two"]);
     assert_eq!(history, "x 2026-09-26 one\n");
     assert!(app.refusal_shown());
@@ -420,7 +414,6 @@ fn save_takes_the_reopened_line_out_of_done_txt_among_lines_reading_the_same_and
     app.save(&file, &mut text);
     let redone = (read(&file), read(&done), told(&app));
 
-    std::fs::remove_dir_all(&folder).unwrap();
     let left = "x 2026-09-20 dup\r\n\nx 2026-09-21 other\nx 2026-09-20 dup\r\n";
     let listed = ["x 2026-09-20 dup", "x 2026-09-21 other", "x 2026-09-20 dup"].map(String::from).to_vec();
     assert_eq!(reopened, ("one\ndup\n".into(), left.into(), listed, 2, Some(Notice::Reopened)));
@@ -445,7 +438,6 @@ fn a_reopen_writes_nothing_when_done_txt_cannot_be_written() {
     app.save(&file, &mut text);
     let refused = (lines(&app), read(&file), read(&done), app.refusal_shown(), said(&app).unwrap_or_default());
 
-    std::fs::remove_dir_all(&folder).unwrap();
     let message = refused.4.clone();
     assert!(
         message.starts_with("Could not save: ") && message.ends_with(" (file left unchanged)"),
@@ -476,7 +468,6 @@ fn a_reopened_line_ending_in_stray_carriage_returns_leaves_done_txt_and_comes_ba
     app.save(&file, &mut text);
     let first = (read(&file), read(&done), told(&app));
 
-    std::fs::remove_dir_all(&folder).unwrap();
     assert_eq!(last, ("one\nnew\n".into(), "x 2026-09-20 old\r\r\n".into(), Some(Notice::Reopened)));
     assert_eq!(first, ("one\nnew\nold\n".into(), String::new(), Some(Notice::Reopened)));
 }
@@ -496,7 +487,6 @@ fn a_reopened_line_gone_from_done_txt_since_it_was_read_is_kept_and_said_so() {
     app.save(&file, &mut text);
     let files = (std::fs::read_to_string(&file).unwrap(), std::fs::read_to_string(&done).unwrap());
 
-    std::fs::remove_dir_all(&folder).unwrap();
     assert_eq!(files, ("one\nnew\n".to_string(), "x 2026-09-20 old\n".to_string()));
     assert_eq!((told(&app), app.refusal_shown()), (Some(Notice::GoneFromDone { reopened: true }), false));
 }
@@ -531,7 +521,6 @@ fn a_refusal_to_take_a_line_out_of_done_txt_is_not_replaced_by_a_later_removal_o
     app.save(&file, &mut text);
 
     std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o755)).unwrap();
-    std::fs::remove_dir_all(&folder).unwrap();
     assert!(saves);
     assert!(app.refusal_shown());
     assert!(said(&app).unwrap().starts_with("Undone, but done.txt still holds the task: "));
@@ -561,7 +550,6 @@ fn a_second_refusal_to_take_a_line_out_of_done_txt_in_the_same_save_does_not_rep
     app.save(&file, &mut text);
 
     std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o755)).unwrap();
-    std::fs::remove_dir_all(&folder).unwrap();
     assert!(saves);
     assert!(said(&app).unwrap().starts_with("Undone, but done.txt still holds the task: "));
 }
@@ -591,7 +579,6 @@ fn move_to_done_writes_neither_file_when_the_task_file_is_read_only_and_names_it
     let moved = move_to_done(&path, &done, &[Todo::from_line("two")], &[Todo::from_line("x one")], false, false);
 
     let (text, created) = (std::fs::read_to_string(&path).unwrap(), done.exists());
-    std::fs::remove_dir_all(&folder).unwrap();
     assert!(matches!(moved, Err(MoveError::Failed { path: at, moved: false, .. }) if at == path));
     assert_eq!(text, "one\ntwo\n");
     assert!(!created);
@@ -624,7 +611,6 @@ fn save_rewrites_a_task_file_named_done_txt_when_the_change_moves_nothing() {
     app.save(&file, &mut text);
     let saved = std::fs::read_to_string(&file).unwrap();
 
-    std::fs::remove_dir_all(&folder).unwrap();
     assert_eq!((saved, app.refusal_shown()), ("two\n".to_string(), false));
 }
 
@@ -641,7 +627,6 @@ fn a_reopen_is_refused_when_the_task_file_is_done_txt_itself() {
     app.save(&file, &mut text);
     let kept = std::fs::read_to_string(&file).unwrap();
 
-    std::fs::remove_dir_all(&folder).unwrap();
     assert_eq!(kept, "x 2026-09-20 old\n");
     assert_eq!(
         said(&app).as_deref(),

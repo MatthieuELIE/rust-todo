@@ -320,7 +320,6 @@ fn u_after_a_reopen_whose_line_could_not_leave_done_txt_has_nothing_to_undo() {
     let wrote = press(&mut app, "Hu");
 
     std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o755)).unwrap();
-    std::fs::remove_dir_all(&folder).unwrap();
     assert!(held.2.starts_with("Reopened, but done.txt still holds the task: "), "{}", held.2);
     assert_eq!((held.0, held.1), ("one\nold\n".to_string(), true));
     assert!(!wrote);
@@ -350,7 +349,6 @@ fn ctrl_r_after_a_u_whose_line_could_not_leave_done_txt_does_not_add_it_there_ag
     let done = std::fs::read_to_string(locked.join("done.txt")).unwrap();
 
     std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o755)).unwrap();
-    std::fs::remove_dir_all(&folder).unwrap();
     assert!(held.1.starts_with("Undone, but done.txt still holds the task: "), "{}", held.1);
     assert!(held.0);
     assert!(!wrote);

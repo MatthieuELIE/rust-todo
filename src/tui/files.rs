@@ -56,50 +56,34 @@ impl App {
     /// The save `turn` asked for, destination first: the tasks completed go to the end of `done.txt`, the list is saved to `path`, then the tasks `u` or `r` brought back leave `done.txt`.
     pub fn save(&mut self, path: &Path, text: &mut String) {
         let done_path = repository::done_path(path);
-        let (mut gone, mut back) = (Vec::new(), Vec::new());
-
-        for moved in std::mem::take(&mut self.moves) {
-            match moved {
-                Move::Append(todo) => gone.push(todo),
-                Move::Remove(todo, number) => back.push((todo, number)),
-            }
-        }
+        let (gone, back) = sort_moves(std::mem::take(&mut self.moves));
 
         self.history_read &= gone.is_empty() && back.is_empty();
 
         let reopens = back.iter().any(|(_, number)| number.is_some());
         let written = repository::move_to_done(path, &done_path, &self.todos, &gone, !back.is_empty(), reopens);
-        let moved = matches!(written, Err(repository::MoveError::Failed { moved: true, .. }));
+        let half_done = half_done_notice(&written);
+        let saved = written.is_ok();
         let written = written.map_err(|e| io::Error::other(e.to_string()));
-        let failed = written.as_ref().err().map(|e| e.to_string());
-        let saved = failed.is_none();
         self.saved(written, text, repository::read(path));
 
-        if let Some(e) = failed
-            && moved
-        {
-            self.notify(Notice::Refused(format!("could not save: {e} (done.txt already holds the task)")));
+        if let Some(notice) = half_done {
+            self.notify(notice);
         }
 
-        let mut held = false;
+        if !saved {
+            return;
+        }
 
-        for (todo, number) in back.iter().filter(|_| saved) {
-            let verb = if number.is_some() { "reopened" } else { "undone" };
+        let removals = remove_returned(&done_path, &back);
 
-            match repository::remove_task(&done_path, *number, &todo.to_line()) {
-                Ok(true) => {}
-                Ok(false) if !held => self.notify(Notice::GoneFromDone { reopened: number.is_some() }),
-                Ok(false) => {}
-                Err(e) => {
-                    self.undo.clear();
-                    self.redo.clear();
+        if removals.iter().any(|(_, removed)| removed.is_err()) {
+            self.undo.clear();
+            self.redo.clear();
+        }
 
-                    if !held {
-                        self.notify(Notice::Refused(format!("{verb}, but done.txt still holds the task: {e}")));
-                    }
-                    held = true;
-                }
-            }
+        if let Some(notice) = removal_notice(&removals) {
+            self.notify(notice);
         }
     }
 
@@ -160,3 +144,64 @@ impl App {
 
 #[cfg(test)]
 mod tests;
+
+type Returned = Vec<(Todo, Option<usize>)>;
+
+type Removals = Vec<(bool, io::Result<bool>)>;
+
+/// Splits the moves into the tasks to append to `done.txt` and the tasks to remove from it, with their number.
+fn sort_moves(moves: Vec<Move>) -> (Vec<Todo>, Returned) {
+    let (mut gone, mut back) = (Vec::new(), Vec::new());
+
+    for moved in moves {
+        match moved {
+            Move::Append(todo) => gone.push(todo),
+            Move::Remove(todo, number) => back.push((todo, number)),
+        }
+    }
+
+    (gone, back)
+}
+
+/// The notice of a move that failed once `done.txt` already held the task.
+fn half_done_notice(written: &Result<String, repository::MoveError>) -> Option<Notice> {
+    match written {
+        Err(e @ repository::MoveError::Failed { moved: true, .. }) => {
+            Some(Notice::Refused(format!("could not save: {e} (done.txt already holds the task)")))
+        }
+        _ => None,
+    }
+}
+
+/// Removes each returned task from `done.txt`, telling for each whether it was a reopening and whether a line went.
+fn remove_returned(done_path: &Path, back: &Returned) -> Removals {
+    back.iter()
+        .map(|(todo, number)| (number.is_some(), repository::remove_task(done_path, *number, &todo.to_line())))
+        .collect()
+}
+
+/// The notice of the first failed removal, else of the last task missing from `done.txt`.
+fn removal_notice(removals: &Removals) -> Option<Notice> {
+    let failed = removals.iter().find_map(|(reopened, removed)| match removed {
+        Err(e) => Some(Notice::Refused(format!("{}, but done.txt still holds the task: {e}", verb(*reopened)))),
+        Ok(_) => None,
+    });
+
+    if failed.is_some() {
+        return failed;
+    }
+
+    removals
+        .iter()
+        .rfind(|(_, removed)| matches!(removed, Ok(false)))
+        .map(|(reopened, _)| Notice::GoneFromDone { reopened: *reopened })
+}
+
+/// Returns "reopened" for a reopened task, "undone" otherwise.
+fn verb(reopened: bool) -> &'static str {
+    if reopened {
+        return "reopened";
+    }
+
+    "undone"
+}

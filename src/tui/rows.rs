@@ -145,13 +145,19 @@ impl App {
             }
             Some(Row::Group(group)) => {
                 self.folded.retain(|folded| *folded != group);
-
-                if let Some(first) = self.first_task(group) {
-                    self.select(first);
-                }
+                self.select_first_task(group);
             }
             _ => {}
         }
+    }
+
+    /// Puts the cursor on the first task of `group`, when it has one.
+    fn select_first_task(&mut self, group: Group) {
+        let Some(first) = self.first_task(group) else {
+            return;
+        };
+
+        self.select(first);
     }
 
     /// Keeps the cursor on a row, on the last one when it was past the end.

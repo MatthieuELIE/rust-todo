@@ -145,6 +145,16 @@ fn za_folds_the_group_of_the_task_onto_its_header_and_unfolds_it_onto_its_first_
 }
 
 #[test]
+fn unfolding_a_header_puts_the_cursor_on_the_first_task_of_its_group() {
+    let mut app = grouped();
+
+    press(&mut app, "zM");
+    app.toggle_fold(Some(Row::Group(Group::Priority('B'))));
+
+    assert_eq!(app.rows()[app.cursor], Row::Task(3));
+}
+
+#[test]
 fn za_without_groups_does_nothing() {
     let mut app = app_of(&["one", "two"]);
 

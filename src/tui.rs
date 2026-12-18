@@ -210,13 +210,19 @@ impl App {
         self.forget_gone_folds();
 
         if write && history == (self.undo.len(), self.redo.len()) {
-            if self.undo.len() == MAX_UNDO {
-                self.undo.remove(0);
-            }
-            self.undo.push((before, self.moves.get(queued).cloned()));
-            self.redo.clear();
+            self.remember(before, queued);
         }
         write
+    }
+
+    /// Pushes `before` on the undo stack, with the move queued since `queued`, and empties the redo stack.
+    fn remember(&mut self, before: Vec<Todo>, queued: usize) {
+        if self.undo.len() == MAX_UNDO {
+            self.undo.remove(0);
+        }
+
+        self.undo.push((before, self.moves.get(queued).cloned()));
+        self.redo.clear();
     }
 
     /// Types pasted `text` as one line into the popup or the search, and drops it elsewhere so it never acts as keys.
@@ -236,6 +242,15 @@ impl App {
         self.forget_gone_folds();
     }
 
+    /// Tells that a modified key is no priority letter when `p` was pending.
+    fn refuse_modified(&mut self, pending: Option<Prefix>) {
+        if pending != Some(Prefix::P) {
+            return;
+        }
+
+        self.notify(Notice::NotPriority);
+    }
+
     /// Applies one key press to the state and tells whether the file must be rewritten.
     fn apply(&mut self, key: KeyEvent) -> bool {
         let pending = self.pending.take();
@@ -245,13 +260,8 @@ impl App {
             return false;
         }
 
-        if matches!(self.focus, Focus::List | Focus::Panel)
-            && modified(&key)
-            && key.code != KeyCode::Char('r')
-        {
-            if pending == Some(Prefix::P) {
-                self.notify(Notice::NotPriority);
-            }
+        if matches!(self.focus, Focus::List | Focus::Panel) && modified(&key) && key.code != KeyCode::Char('r') {
+            self.refuse_modified(pending);
             return false;
         }
 

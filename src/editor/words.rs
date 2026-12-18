@@ -56,15 +56,20 @@ pub(super) fn object(chars: &[char], at: usize, big: bool, around: bool) -> Rang
         start -= 1;
     }
 
-    let mut end = run_end(chars, at, big) + 1;
+    let end = run_end(chars, at, big) + 1;
 
-    if around && end < chars.len() && (chars[end].is_whitespace() || chars[at].is_whitespace()) {
-        end = run_end(chars, end, big) + 1;
-    } else if around {
-        while start > 0 && chars[start - 1].is_whitespace() {
-            start -= 1;
-        }
+    if !around {
+        return start..end;
     }
+
+    if end < chars.len() && (chars[end].is_whitespace() || chars[at].is_whitespace()) {
+        return start..run_end(chars, end, big) + 1;
+    }
+
+    while start > 0 && chars[start - 1].is_whitespace() {
+        start -= 1;
+    }
+
     start..end
 }
 

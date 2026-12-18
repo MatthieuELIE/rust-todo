@@ -12,8 +12,9 @@ pub const SLEEPING: &str = "Sleeping";
 impl App {
     /// Whether a task due is left by the search, whatever the filter.
     pub(super) fn tasks_due_in_search(&self) -> bool {
-        let terms: Vec<String> = self.search.split_whitespace().map(String::from).collect();
-        self.listed(&terms).iter().any(|(_, todo)| shows(todo, Some(DUE_NOW), self.today))
+        self.listed(&self.search_terms())
+            .iter()
+            .any(|(_, todo)| shows(todo, Some(DUE_NOW), self.today))
     }
 
     /// Whether the panel lists the `Due` entry.
@@ -35,27 +36,29 @@ impl App {
             terms
         };
         let mut filters = vec![("All tasks".to_string(), shown.len())];
-        let due = shown.iter().filter(|(_, todo)| shows(todo, Some(DUE_NOW), self.today)).count();
-
-        if due > 0 && !self.in_history {
-            filters.push((DUE_NOW.to_string(), due));
-        }
-
-        let waiting = shown.iter().filter(|(_, todo)| todo.is_waiting()).count();
-
-        if waiting > 0 && !self.in_history {
-            filters.push((WAITING.to_string(), waiting));
-        }
-
-        if !sleeping.is_empty() && !self.in_history {
-            filters.push((SLEEPING.to_string(), sleeping.len()));
-        }
+        filters.extend(self.state_filters(&shown, sleeping.len()));
 
         for term in terms('+', Todo::projects).into_iter().chain(terms('@', Todo::contexts)) {
             let count = shown.iter().filter(|(_, todo)| has_word(todo, &term)).count();
             filters.push((term, count));
         }
         filters
+    }
+
+    /// The `Due`, `Waiting` and `Sleeping` entries with their counts, those with a task only, none in the history.
+    fn state_filters(&self, shown: &[(usize, &Todo)], sleeping: usize) -> Vec<(String, usize)> {
+        if self.in_history {
+            return Vec::new();
+        }
+
+        let due = shown.iter().filter(|(_, todo)| shows(todo, Some(DUE_NOW), self.today)).count();
+        let waiting = shown.iter().filter(|(_, todo)| todo.is_waiting()).count();
+
+        [(DUE_NOW, due), (WAITING, waiting), (SLEEPING, sleeping)]
+            .into_iter()
+            .filter(|(_, count)| *count > 0)
+            .map(|(name, count)| (name.to_string(), count))
+            .collect()
     }
 
     /// Row of the active filter among the panel `filters`, `None` when it is not among them.

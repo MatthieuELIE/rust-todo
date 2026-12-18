@@ -27,6 +27,11 @@ pub enum Outcome {
     Copy(String),
 }
 
+/// Whether Ctrl or Alt is held with `key`.
+pub(crate) fn modified(key: &KeyEvent) -> bool {
+    key.modifiers.intersects(KeyModifiers::CONTROL | KeyModifiers::ALT)
+}
+
 /// How keys act on the text, as in vim.
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
 pub enum Mode {
@@ -79,8 +84,8 @@ impl Editor {
 
     /// Applies one key press to the text and tells whether editing goes on.
     pub fn handle_key(&mut self, key: KeyEvent) -> Outcome {
-        let modified = key.modifiers.intersects(KeyModifiers::CONTROL | KeyModifiers::ALT);
-        if self.pending == Some(Operator::Priority) && (modified || !matches!(key.code, KeyCode::Char('a'..='e' | ' '))) {
+        let held = modified(&key);
+        if self.pending == Some(Operator::Priority) && (held || !matches!(key.code, KeyCode::Char('a'..='e' | ' '))) {
             self.pending = None;
             return Outcome::Notice(Notice::NotPriority);
         }
@@ -93,12 +98,12 @@ impl Editor {
         let mut copy = None;
 
         match (self.mode, key.code) {
-            (Mode::Normal, KeyCode::Enter | KeyCode::Esc) if busy => (self.pending, self.scope, self.finding) = (None, None, None),
+            (Mode::Normal, KeyCode::Enter | KeyCode::Esc) if busy => self.drop_command(),
             (_, KeyCode::Enter) => return Outcome::Submit,
             (Mode::Visual, _) => copy = self.visual(key),
             (Mode::Normal, KeyCode::Esc) => return Outcome::Cancel,
             (Mode::Normal, KeyCode::Char('r')) if !busy && key.modifiers.contains(KeyModifiers::CONTROL) => return self.step(false),
-            (Mode::Normal, _) if modified => (self.pending, self.scope, self.finding) = (None, None, None),
+            (Mode::Normal, _) if held => self.drop_command(),
             (Mode::Normal, KeyCode::Char('u')) if !busy => return self.step(true),
             (Mode::Insert, _) => self.insert(key),
             (Mode::Normal, code) => copy = self.normal(code),
@@ -109,6 +114,11 @@ impl Editor {
             Some(text) => Outcome::Copy(text),
             None => Outcome::Continue,
         }
+    }
+
+    /// Forgets the keys typed so far of a command still waiting for its end.
+    fn drop_command(&mut self) {
+        (self.pending, self.scope, self.finding) = (None, None, None);
     }
 
     /// Keeps the text before a change for `u`, once normal mode has no command under way: typing up to `Esc` is one change.

@@ -7,7 +7,7 @@ impl Editor {
     pub(super) fn visual(&mut self, key: KeyEvent) -> Option<String> {
         let chars: Vec<char> = self.text.chars().collect();
         let finding = self.finding.take();
-        if key.modifiers.intersects(KeyModifiers::CONTROL | KeyModifiers::ALT) {
+        if modified(&key) {
             return None;
         }
 

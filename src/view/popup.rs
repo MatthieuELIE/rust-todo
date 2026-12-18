@@ -15,60 +15,94 @@ use crate::tui::{App, Focus, Popup, SLEEPING, Target, WAITING};
 
 /// Draws the popup centred in `bounds`, titled by the task edited or the term an add gets, the terminal's cursor read back from where the text wraps, with the tag's completions or the date picker.
 pub(super) fn draw_popup(frame: &mut Frame, app: &App, popup: &Popup, bounds: Rect) {
-    let theme = &app.theme;
-
-    let title = match (&popup.target, app.filter.as_deref()) {
-        (Target::Edit(number), _) => Line::from(format!(" EDIT {number} ")),
-        (Target::Add, Some(term)) if term != WAITING && term != SLEEPING => {
-            Line::from_iter([" ADD (".into(), Span::styled(term.to_string(), tag_style(theme, term)), ") ".into()])
-        }
-        (Target::Add, _) => Line::from(" ADD "),
-    };
-
-    let field = Paragraph::new(field(theme, &popup.editor, app.today)).wrap(Wrap { trim: false }).block(
-        floating(theme, popup.picker.is_none() && !matches!(app.focus, Focus::Help(_)))
-            .title(title)
-            .padding(Padding::right(1)),
-    );
-    let width = bounds.width * 4 / 5;
-    let height = field.line_count(width.saturating_sub(3)) as u16;
-    let area = bounds.centered(Constraint::Length(width), Constraint::Length(height));
+    let focused = popup_focused(app, popup);
+    let (field, area) = sized_field(app, popup, focused, bounds);
     frame.render_widget(Clear, area);
     frame.render_widget(field, area);
-    let marked = |frame: &mut Frame, mark| area.positions().filter(|&cell| frame.buffer_mut()[cell].modifier.contains(mark)).last();
-    let after = marked(frame, Modifier::HIDDEN).map(|cell| {
-        let width = Span::raw(frame.buffer_mut()[cell].symbol()).width() as u16;
-        Position::new(cell.x + width, cell.y)
-    });
-    let cursor = marked(frame, Modifier::RAPID_BLINK).or(after);
+    let cursor = cursor_of(frame, area);
+    clear_marks(frame, area);
+    place_cursor(frame, cursor, focused);
+    draw_tag_completions(frame, app, popup, cursor, bounds);
+    draw_date_picker(frame, app, popup, cursor, bounds);
+}
 
-    for cell in area.positions() {
-        frame.buffer_mut()[cell].modifier.remove(Modifier::RAPID_BLINK | Modifier::HIDDEN);
-    }
+/// The popup's text field and the area it takes, centred in `bounds`.
+fn sized_field<'a>(app: &App, popup: &Popup, focused: bool, bounds: Rect) -> (Paragraph<'a>, Rect) {
+    let field = Paragraph::new(field(&app.theme, &popup.editor, app.today))
+        .wrap(Wrap { trim: false })
+        .block(floating(&app.theme, focused).title(title(app, popup)).padding(Padding::right(1)));
+    let width = bounds.width * 4 / 5;
+    let height = field.line_count(width.saturating_sub(3)) as u16;
 
+    (field, bounds.centered(Constraint::Length(width), Constraint::Length(height)))
+}
+
+/// Puts the terminal's cursor at `cursor` when the popup holds the focus.
+fn place_cursor(frame: &mut Frame, cursor: Option<Position>, focused: bool) {
     if let Some(cursor) = cursor
-        && popup.picker.is_none()
-        && !matches!(app.focus, Focus::Help(_))
+        && focused
     {
         frame.set_cursor_position(cursor);
     }
+}
 
-    if let (Some(tag), Some(cursor)) = (popup.editor.tag(), cursor) {
-        let (names, selected) = app.completions();
-        let start = Position::new(cursor.x.saturating_sub(tag.chars().count() as u16), cursor.y);
-        draw_completions(frame, theme, &names, selected, start, bounds);
-    }
+/// Whether the popup holds the focus: no date picker over it and no help.
+fn popup_focused(app: &App, popup: &Popup) -> bool {
+    popup.picker.is_none() && !matches!(app.focus, Focus::Help(_))
+}
 
-    if let (Some(date), Some(cursor), Some(key)) = (popup.picker, cursor, popup.editor.date_key()) {
-        draw_picker(
-            frame,
-            theme,
-            date,
-            app.today,
-            Position::new(cursor.x.saturating_sub(key.len() as u16), cursor.y),
-            bounds,
-        );
+/// The popup's title: the task edited, or the term an add gets.
+fn title(app: &App, popup: &Popup) -> Line<'static> {
+    match (&popup.target, app.filter.as_deref()) {
+        (Target::Edit(number), _) => Line::from(format!(" EDIT {number} ")),
+        (Target::Add, Some(term)) if term != WAITING && term != SLEEPING => {
+            Line::from_iter([" ADD (".into(), Span::styled(term.to_string(), tag_style(&app.theme, term)), ") ".into()])
+        }
+        (Target::Add, _) => Line::from(" ADD "),
     }
+}
+
+/// The last cell of `area` carrying `mark`.
+fn marked(frame: &mut Frame, area: Rect, mark: Modifier) -> Option<Position> {
+    area.positions().filter(|&cell| frame.buffer_mut()[cell].modifier.contains(mark)).last()
+}
+
+/// Where the cursor goes: the cell marked blinking, else the one after the last hidden.
+fn cursor_of(frame: &mut Frame, area: Rect) -> Option<Position> {
+    let after = marked(frame, area, Modifier::HIDDEN).map(|cell| {
+        let width = Span::raw(frame.buffer_mut()[cell].symbol()).width() as u16;
+        Position::new(cell.x + width, cell.y)
+    });
+
+    marked(frame, area, Modifier::RAPID_BLINK).or(after)
+}
+
+/// Removes the marks `field` set on the cells of `area`.
+fn clear_marks(frame: &mut Frame, area: Rect) {
+    for cell in area.positions() {
+        frame.buffer_mut()[cell].modifier.remove(Modifier::RAPID_BLINK | Modifier::HIDDEN);
+    }
+}
+
+/// Draws the completions of the tag being typed under `cursor`.
+fn draw_tag_completions(frame: &mut Frame, app: &App, popup: &Popup, cursor: Option<Position>, bounds: Rect) {
+    let (Some(tag), Some(cursor)) = (popup.editor.tag(), cursor) else {
+        return;
+    };
+
+    let (names, selected) = app.completions();
+    let start = Position::new(cursor.x.saturating_sub(tag.chars().count() as u16), cursor.y);
+    draw_completions(frame, &app.theme, &names, selected, start, bounds);
+}
+
+/// Draws the date picker under the date key being typed at `cursor`.
+fn draw_date_picker(frame: &mut Frame, app: &App, popup: &Popup, cursor: Option<Position>, bounds: Rect) {
+    let (Some(date), Some(cursor), Some(key)) = (popup.picker, cursor, popup.editor.date_key()) else {
+        return;
+    };
+
+    let word = Position::new(cursor.x.saturating_sub(key.len() as u16), cursor.y);
+    draw_picker(frame, &app.theme, date, app.today, word, bounds);
 }
 
 /// Draws the date picker under the word at `word`: `date`'s month from Monday, `date` in the accent, `today` yellow, past days greyed.

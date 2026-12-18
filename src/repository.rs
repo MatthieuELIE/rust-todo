@@ -59,21 +59,24 @@ pub fn write(path: &Path, body: String) -> io::Result<String> {
         Err(e) => return Err(e),
     };
 
-    let written = (|| {
-        let mut file = fs::OpenOptions::new().write(true).create_new(true).mode(0o600).open(&tmp)?;
-
-        if let Some(permissions) = permissions {
-            file.set_permissions(fs::Permissions::from_mode(permissions.mode() & 0o700))?;
-        }
-
-        file.write_all(body.as_bytes())?;
-        file.sync_all()?;
-        fs::rename(&tmp, &path)
-    })();
+    let written = write_tmp(&tmp, &path, &body, permissions);
     if written.is_err() {
         let _ = fs::remove_file(&tmp);
     }
     written.map(|()| body)
+}
+
+/// Writes `body` to the new file `tmp`, with the owner bits of `permissions` when there are some, and renames it over `path`.
+fn write_tmp(tmp: &Path, path: &Path, body: &str, permissions: Option<fs::Permissions>) -> io::Result<()> {
+    let mut file = fs::OpenOptions::new().write(true).create_new(true).mode(0o600).open(tmp)?;
+
+    if let Some(permissions) = permissions {
+        file.set_permissions(fs::Permissions::from_mode(permissions.mode() & 0o700))?;
+    }
+
+    file.write_all(body.as_bytes())?;
+    file.sync_all()?;
+    fs::rename(tmp, path)
 }
 
 /// Add the tasks to the end of a file, created if it is missing, without rewriting what it holds.

@@ -5,10 +5,10 @@ use ratatui::text::{Line, Span};
 use ratatui::widgets::{List, ListState, Paragraph};
 use time::Date;
 
-use super::style::{arrow, badge, card, highlight, priority, words};
+use super::style::{arrow, badge, card, highlight, is_late, priority, words};
 use super::{ROW_BADGE_MIN_CARD_WIDTH, ROW_DATE_MIN_CARD_WIDTH};
 use crate::theme::Theme;
-use crate::todo::{DUE, Todo, parse_date};
+use crate::todo::{DUE, Todo};
 use crate::tui::{App, Focus, Group, Shown};
 
 /// Draws the tasks on screen under their group headers, or says there is none; `scroll` keeps the offset between frames.
@@ -139,7 +139,7 @@ fn row(theme: &Theme, number: usize, todo: &Todo, today: Date, columns: Columns)
         spans.extend([created.to_string().fg(theme.tertiary), " ".into()]);
     }
     spans.extend(words(theme, &todo.description, Some(today)).into_iter().map(|span| {
-        let late = span.content.strip_prefix(DUE).and_then(parse_date).is_some_and(|due| due < today);
+        let late = span.content.strip_prefix(DUE).is_some_and(|value| is_late(value, today));
         if late { span.bold() } else { span }
     }));
     Line::from(spans)

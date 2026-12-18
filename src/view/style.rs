@@ -27,6 +27,11 @@ pub(super) fn words(theme: &Theme, text: &str, today: Option<Date>) -> Vec<Span<
     spans
 }
 
+/// Whether `value` is a date before `today`.
+pub(super) fn is_late(value: &str, today: Date) -> bool {
+    parse_date(value).is_some_and(|due| due < today)
+}
+
 /// Style of a due date: red once past `today`, yellow and underlined on the day, none when later, not a date, or with no `today`.
 pub(super) fn due_style(theme: &Theme, value: &str, today: Option<Date>) -> Option<Style> {
     let (due, today) = (parse_date(value)?, today?);

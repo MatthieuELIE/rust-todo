@@ -242,3 +242,10 @@ fn yl_dl_and_cl_on_a_text_act_on_the_character_under_the_cursor() {
     keys(&mut ed, "cl");
     assert_eq!((state(&ed), ed.mode), (("ac", 1), Mode::Insert));
 }
+
+#[test]
+fn a_space_with_no_p_before_it_does_nothing_on_a_text_whose_priority_cannot_be_dropped() {
+    let mut ed = normal("(A) x foo", 0);
+    let outcome = ed.handle_key(KeyEvent::from(KeyCode::Char(' ')));
+    assert_eq!((outcome, state(&ed)), (Outcome::Continue, ("(A) x foo", 0)));
+}

@@ -93,6 +93,16 @@ fn in_range(todos: &[Todo], number: usize) -> Result<(), Stop> {
     Ok(())
 }
 
+/// Fails unless `number` names a pending task; a done one fails as "task {number} is {done_state}".
+fn pending_numbered(todos: &[Todo], number: usize, done_state: &str) -> Result<(), Stop> {
+    in_range(todos, number)?;
+    if todos[number - 1].done {
+        return Err(Stop::fail(format!("task {number} is {done_state}")));
+    }
+
+    Ok(())
+}
+
 fn add(mut todos: Vec<Todo>, text: &str) -> Step {
     let todo = Todo::new_from_input(text, today()).map_err(Stop::fail)?;
     todos.push(todo);
@@ -112,10 +122,7 @@ fn remove(mut todos: Vec<Todo>, number: usize) -> Step {
 }
 
 fn do_task(mut todos: Vec<Todo>, number: usize) -> Step {
-    in_range(&todos, number)?;
-    if todos[number - 1].done {
-        return Err(Stop::fail(format!("task {number} is already done")));
-    }
+    pending_numbered(&todos, number, "already done")?;
 
     let mut todo = todos.remove(number - 1);
     let confirmed = Some(("done", todo.clone()));
@@ -132,10 +139,7 @@ fn do_task(mut todos: Vec<Todo>, number: usize) -> Step {
 fn edit(mut todos: Vec<Todo>, task: Task, text: &str) -> Step {
     let number = match task {
         Task::Number(number) => {
-            in_range(&todos, number)?;
-            if todos[number - 1].done {
-                return Err(Stop::fail(format!("task {number} is done")));
-            }
+            pending_numbered(&todos, number, "done")?;
 
             number
         }

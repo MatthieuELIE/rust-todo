@@ -16,7 +16,7 @@ exclude_re = [
     # `today` only changes the colours of the words, not their width, so the text wraps onto as many rows.
     'src/view/details\.rs:21:31: delete ! in details_height',
     # A priority is a letter from A to E, so the index is at most 4 and the bound never applies.
-    'src/view/style\.rs:88:96: replace - with [+/] in priority',
+    'src/view/style\.rs:93:96: replace - with [+/] in priority',
     # The binary has no panic entry point (ADR 0011), so nothing in the tests reaches the hook: the pty check by hand covers it.
     'src/terminal\.rs:\d+:\d+: replace restore_modes_on_panic with \(\)',
     # CONTROL and ALT are disjoint flags: `^` gives the same set as `|`.

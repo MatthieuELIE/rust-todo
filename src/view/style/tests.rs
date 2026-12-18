@@ -39,3 +39,11 @@ fn a_late_due_date_is_bold_in_every_theme_one_due_today_is_underlined_and_a_late
         assert!(style_of("due:2026-09-27").add_modifier.is_empty());
     }
 }
+
+#[test]
+fn a_due_date_is_late_only_when_a_date_before_today() {
+    assert!(is_late("2026-09-25", TODAY));
+    assert!(!is_late("2026-09-26", TODAY));
+    assert!(!is_late("2026-09-27", TODAY));
+    assert!(!is_late("someday", TODAY));
+}

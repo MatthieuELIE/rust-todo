@@ -5,9 +5,9 @@ use ratatui::text::{Line, Span};
 use ratatui::widgets::{Paragraph, Wrap};
 use time::Date;
 
-use super::style::{badge, card, due_style, icon, words};
+use super::style::{badge, card, due_style, icon, is_late, words};
 use crate::theme::Theme;
-use crate::todo::{DUE, Todo, parse_date};
+use crate::todo::{DUE, Todo};
 
 const DETAILS_ICON: char = '\u{f05a}';
 
@@ -53,7 +53,7 @@ pub(super) fn draw_details(frame: &mut Frame, theme: &Theme, icons: bool, todo: 
     let key_values: Vec<&str> = todo.description.split_whitespace().filter(|word| Todo::is_key_value(word)).collect();
     let due = key_values.iter().find_map(|word| word.strip_prefix(DUE)).map(|value| {
         let span = Span::styled(value.to_string(), due_style(theme, value, today).unwrap_or_default());
-        let late = parse_date(value).zip(today).is_some_and(|(due, today)| due < today);
+        let late = today.is_some_and(|today| is_late(value, today));
         if late { span.bold() } else { span }
     });
     let mut others = Line::from(" ");

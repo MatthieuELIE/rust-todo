@@ -42,47 +42,83 @@ pub(super) fn draw_details(frame: &mut Frame, theme: &Theme, icons: bool, todo: 
     let [created_area, due_area] = Layout::horizontal([Constraint::Fill(1); 2]).areas(dates_row);
     let [projects_area, contexts_area] = Layout::horizontal([Constraint::Fill(1); 2]).areas(tags_row);
     let today = (!todo.done).then_some(today);
-    let tags = |sigil: char, names: Vec<&str>| {
-        words(
-            theme,
-            &names.iter().map(|name| format!("{sigil}{name}")).collect::<Vec<_>>().join(" "),
-            today,
-        )
-    };
-    let date = |date: Option<Date>| date.map(|date| date.to_string().into()).into_iter().collect();
-    let key_values: Vec<&str> = todo.description.split_whitespace().filter(|word| Todo::is_key_value(word)).collect();
-    let due = key_values.iter().find_map(|word| word.strip_prefix(DUE)).map(|value| {
-        let span = Span::styled(value.to_string(), due_style(theme, value, today).unwrap_or_default());
-        let late = today.is_some_and(|today| is_late(value, today));
-        if late { span.bold() } else { span }
-    });
+    let key_values = key_values(todo);
+
+    draw_first_row(frame, theme, todo, first_row);
+    draw_text(frame, theme, text_of(theme, todo, today), text_row);
+    detail(frame, theme, "Created", date_spans(todo.created), created_area);
+
+    if let Some(due) = due_span(theme, &key_values, today) {
+        detail(frame, theme, "Due", vec![due], due_area);
+    }
+
+    detail(frame, theme, "Projects", tag_spans(theme, '+', todo.projects(), today), projects_area);
+    detail(frame, theme, "Contexts", tag_spans(theme, '@', todo.contexts(), today), contexts_area);
+    draw_cut(frame, others_line(theme, &key_values), key_values_row);
+}
+
+/// Draws the completion date of a done `todo`, else its priority when it has one.
+fn draw_first_row(frame: &mut Frame, theme: &Theme, todo: &Todo, area: Rect) {
+    if todo.done {
+        detail(frame, theme, "Done", date_spans(todo.completed), area);
+        return;
+    }
+
+    if let Some(letter) = todo.priority {
+        detail(frame, theme, "Priority", vec![badge(theme, letter)], area);
+    }
+}
+
+/// The `date` as a span, none without one.
+fn date_spans(date: Option<Date>) -> Vec<Span<'static>> {
+    date.map(|date| date.to_string().into()).into_iter().collect()
+}
+
+/// The `names` prefixed by `sigil`, styled as words of a task.
+fn tag_spans(theme: &Theme, sigil: char, names: Vec<&str>, today: Option<Date>) -> Vec<Span<'static>> {
+    words(
+        theme,
+        &names.iter().map(|name| format!("{sigil}{name}")).collect::<Vec<_>>().join(" "),
+        today,
+    )
+}
+
+/// The key:value words of the description of `todo`.
+fn key_values(todo: &Todo) -> Vec<&str> {
+    todo.description.split_whitespace().filter(|word| Todo::is_key_value(word)).collect()
+}
+
+/// The value of the `due:` word among `key_values`, styled by its date, bold when late.
+fn due_span(theme: &Theme, key_values: &[&str], today: Option<Date>) -> Option<Span<'static>> {
+    let value = key_values.iter().find_map(|word| word.strip_prefix(DUE))?;
+    let span = Span::styled(value.to_string(), due_style(theme, value, today).unwrap_or_default());
+
+    if today.is_some_and(|today| is_late(value, today)) {
+        return Some(span.bold());
+    }
+
+    Some(span)
+}
+
+/// The key:values of `key_values` but the due, two spaces apart.
+fn others_line(theme: &Theme, key_values: &[&str]) -> Line<'static> {
     let mut others = Line::from(" ");
 
     for (i, word) in key_values.iter().filter(|word| !word.starts_with(DUE)).enumerate() {
         let (key, value) = word.split_once(':').unwrap_or_default();
-        others.extend([
-            if i > 0 { "  " } else { "" }.into(),
-            format!("{key}:").fg(theme.tertiary),
-            value.to_string().into(),
-        ]);
+        others.extend([separator(i).into(), format!("{key}:").fg(theme.tertiary), value.to_string().into()]);
     }
 
-    if todo.done {
-        detail(frame, theme, "Done", date(todo.completed), first_row);
-    } else if let Some(letter) = todo.priority {
-        detail(frame, theme, "Priority", vec![badge(theme, letter)], first_row);
+    others
+}
+
+/// The gap before the `i`th key:value.
+fn separator(i: usize) -> &'static str {
+    if i > 0 {
+        return "  ";
     }
 
-    draw_text(frame, theme, text_of(theme, todo, today), text_row);
-    detail(frame, theme, "Created", date(todo.created), created_area);
-
-    if let Some(due) = due {
-        detail(frame, theme, "Due", vec![due], due_area);
-    }
-
-    detail(frame, theme, "Projects", tags('+', todo.projects()), projects_area);
-    detail(frame, theme, "Contexts", tags('@', todo.contexts()), contexts_area);
-    draw_cut(frame, others, key_values_row);
+    ""
 }
 
 /// Draws a row of the detail zone, its `label` dimmed then its `value`.

@@ -110,52 +110,75 @@ Enter/Esc    pick, close";
 /// Draws the key help in a rounded box, centred in `area`: two columns of sections when the width allows, else one, scrolling when the height falls short, and tells the app how far it can scroll.
 pub(super) fn draw_help(frame: &mut Frame, app: &App, scroll: u16, area: Rect) {
     let theme = &app.theme;
-    let lit = mode_name(&app.under_help);
-    let sections = sections();
-
-    let columns: Vec<Vec<Line<'static>>> = if area.width >= TWO_COLUMNS_WIDTH {
-        let (left, right) = sections.split_at(LEFT_SECTIONS);
-        vec![column_lines(theme, left, lit), column_lines(theme, right, lit)]
-    } else {
-        vec![column_lines(theme, &sections, lit)]
-    };
-
+    let columns = columns(app, area.width);
     let lines = columns.iter().map(Vec::len).max().unwrap_or_default() as u16;
     let width = columns.len() as u16 * COLUMN_WIDTH + (columns.len() as u16 - 1) * COLUMN_GAP + BOX_MARGIN;
     let height = (lines + 4).min(HELP_MAX_HEIGHT).min(area.height);
     let area = area.centered(Constraint::Length(width), Constraint::Length(height));
     let max = lines.saturating_sub(height.saturating_sub(4));
-    let hint = if max > 0 { " j/k scroll · esc close " } else { " esc close " };
     let block = floating(theme, true)
         .title(" HELP ")
-        .title_bottom(Line::from(hint.fg(theme.tertiary)).right_aligned())
+        .title_bottom(Line::from(hint(max).fg(theme.tertiary)).right_aligned())
         .padding(Padding::new(3, 3, 1, 1));
     let inner = block.inner(area);
     app.help_max.set(max);
     frame.render_widget(Clear, area);
     frame.render_widget(block, area);
+    draw_columns(frame, columns, inner, scroll.min(max));
+
+    if max > 0 {
+        draw_scrollbar(frame, theme, area, inner, max, scroll.min(max));
+    }
+}
+
+/// The columns of lines of the help: two of sections when `width` holds them, else one.
+fn columns(app: &App, width: u16) -> Vec<Vec<Line<'static>>> {
+    let theme = &app.theme;
+    let lit = mode_name(&app.under_help);
+    let sections = sections();
+
+    if width >= TWO_COLUMNS_WIDTH {
+        let (left, right) = sections.split_at(LEFT_SECTIONS);
+        return vec![column_lines(theme, left, lit), column_lines(theme, right, lit)];
+    }
+
+    vec![column_lines(theme, &sections, lit)]
+}
+
+/// The hint under the box: `j/k scroll` when `max` leaves something to scroll.
+fn hint(max: u16) -> &'static str {
+    if max > 0 {
+        return " j/k scroll · esc close ";
+    }
+
+    " esc close "
+}
+
+/// Draws each of `columns` in its slot of `inner`, scrolled by `scroll`.
+fn draw_columns(frame: &mut Frame, columns: Vec<Vec<Line<'static>>>, inner: Rect, scroll: u16) {
     let slots = Layout::horizontal(vec![Constraint::Length(COLUMN_WIDTH); columns.len()])
         .spacing(COLUMN_GAP)
         .split(inner);
 
     for (column, slot) in columns.into_iter().zip(slots.iter()) {
-        frame.render_widget(Paragraph::new(column).scroll((scroll.min(max), 0)), *slot);
+        frame.render_widget(Paragraph::new(column).scroll((scroll, 0)), *slot);
     }
+}
 
-    if max > 0 {
-        let bar = Rect::new(area.right().saturating_sub(3), inner.y, 1, inner.height);
-        let scrollbar = Scrollbar::new(ScrollbarOrientation::VerticalRight)
-            .track_symbol(Some("▐"))
-            .thumb_symbol("▐")
-            .begin_symbol(None)
-            .end_symbol(None)
-            .track_style(Style::new().fg(theme.separator))
-            .thumb_style(Style::new().fg(theme.tertiary));
-        let mut state = ScrollbarState::new(max as usize + 1)
-            .viewport_content_length(inner.height as usize)
-            .position(scroll.min(max) as usize);
-        frame.render_stateful_widget(scrollbar, bar, &mut state);
-    }
+/// Draws the scrollbar on the right edge of the box `area`, its thumb at `scroll` of `max`.
+fn draw_scrollbar(frame: &mut Frame, theme: &Theme, area: Rect, inner: Rect, max: u16, scroll: u16) {
+    let bar = Rect::new(area.right().saturating_sub(3), inner.y, 1, inner.height);
+    let scrollbar = Scrollbar::new(ScrollbarOrientation::VerticalRight)
+        .track_symbol(Some("▐"))
+        .thumb_symbol("▐")
+        .begin_symbol(None)
+        .end_symbol(None)
+        .track_style(Style::new().fg(theme.separator))
+        .thumb_style(Style::new().fg(theme.tertiary));
+    let mut state = ScrollbarState::new(max as usize + 1)
+        .viewport_content_length(inner.height as usize)
+        .position(scroll as usize);
+    frame.render_stateful_widget(scrollbar, bar, &mut state);
 }
 
 /// `HELP` cut into its sections, in order, each a name line then its key lines.

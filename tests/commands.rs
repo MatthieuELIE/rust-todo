@@ -29,7 +29,6 @@ fn add_do_and_remove_rewrite_the_file_and_a_refused_command_leaves_it_alone() {
     ];
 
     let (text, history) = (std::fs::read_to_string(&file).unwrap(), std::fs::read_to_string(&done).unwrap());
-    std::fs::remove_dir_all(&folder).unwrap();
 
     for (output, confirmation) in said {
         assert!(output.status.success());
@@ -59,7 +58,6 @@ fn edit_refuses_a_text_holding_a_line_separator_and_leaves_the_file_alone() {
     let output = todo(&file, &["edit", "1", "Pay\u{2028}rent"]);
 
     let text = std::fs::read_to_string(&file).unwrap();
-    std::fs::remove_dir_all(&folder).unwrap();
     assert_eq!(output.status.code(), Some(1));
     assert_eq!(
         String::from_utf8_lossy(&output.stderr),
@@ -76,7 +74,6 @@ fn add_refuses_a_text_holding_a_line_separator() {
     let output = todo(&file, &["add", "Pay\u{2028}rent"]);
 
     let exists = file.exists();
-    std::fs::remove_dir_all(&folder).unwrap();
     assert_eq!(output.status.code(), Some(1));
     assert_eq!(
         String::from_utf8_lossy(&output.stderr),
@@ -94,7 +91,6 @@ fn a_file_that_cannot_be_read_is_left_as_it_is() {
     let output = todo(&file, &["add", "Buy milk"]);
 
     let bytes = std::fs::read(&file).unwrap();
-    std::fs::remove_file(&file).unwrap();
     assert!(!output.status.success());
     assert!(String::from_utf8_lossy(&output.stderr).starts_with("could not read "));
     assert_eq!(bytes, b"Pay rent\n\xff\n");
@@ -118,7 +114,6 @@ fn add_with_a_refused_config_exits_with_1_naming_the_config_and_creates_no_file(
     let code = output.status.code();
     let stderr = String::from_utf8_lossy(&output.stderr).into_owned();
     let created = file.exists();
-    std::fs::remove_dir_all(&dir).unwrap();
 
     assert_eq!(code, Some(1));
     assert!(stderr.starts_with(&config.display().to_string()));
@@ -129,12 +124,10 @@ fn add_with_a_refused_config_exits_with_1_naming_the_config_and_creates_no_file(
 fn add_stamps_an_undated_task_with_the_day() {
     let dir = folder("stamp");
     let file = dir.join("todo.txt");
-    let _ = std::fs::remove_file(&file);
 
     assert!(todo(&file, &["add", "Buy bread"]).status.success());
 
     let text = std::fs::read_to_string(&file).unwrap();
-    std::fs::remove_file(&file).unwrap();
     let (date, rest) = text.split_at(10);
     assert_eq!(rest, " Buy bread\n");
     let dated = date
@@ -154,7 +147,6 @@ fn add_leaves_a_done_line_that_carries_a_priority_as_it_is() {
     assert!(todo(&file, &["add", "new task"]).status.success());
 
     let text = std::fs::read_to_string(&file).unwrap();
-    std::fs::remove_dir_all(&folder).unwrap();
     assert!(text.starts_with(lines), "{text}");
 }
 
@@ -163,14 +155,12 @@ fn a_file_that_cannot_be_saved_is_left_as_it_is() {
     use std::os::unix::fs::PermissionsExt;
     let dir = folder("unsaved");
     let file = dir.join("todo.txt");
-    let _ = std::fs::remove_file(&file);
     std::fs::write(&file, "Pay rent\n").unwrap();
     std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o444)).unwrap();
 
     let output = todo(&file, &["add", "Buy milk"]);
 
     let text = std::fs::read_to_string(&file).unwrap();
-    std::fs::remove_file(&file).unwrap();
     let error = String::from_utf8_lossy(&output.stderr);
     assert!(!output.status.success());
     assert!(
@@ -202,7 +192,6 @@ fn edit_replaces_a_pending_task_and_keeps_its_creation_date() {
     assert!(todo(&file, &["edit", "4", "2026-10-01 Water the plants"]).status.success());
 
     let text = std::fs::read_to_string(&file).unwrap();
-    std::fs::remove_file(&file).unwrap();
 
     for (output, error) in refused {
         assert!(!output.status.success());
@@ -227,7 +216,6 @@ fn edit_by_a_term_replaces_the_one_pending_task_it_matches_and_keeps_its_creatio
     let output = todo(&file, &["edit", "TICKET:demo/02", "(A) Pay the rent ticket:demo/02"]);
 
     let text = std::fs::read_to_string(&file).unwrap();
-    std::fs::remove_file(&file).unwrap();
     assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
     assert_eq!(
         text,
@@ -255,7 +243,6 @@ fn edit_by_a_term_matching_no_pending_task_or_several_writes_nothing() {
     ];
 
     let text = std::fs::read_to_string(&file).unwrap();
-    std::fs::remove_file(&file).unwrap();
 
     for (output, error) in refused {
         assert!(!output.status.success());
@@ -321,7 +308,6 @@ fn edit_refuses_a_term_starting_with_a_dash_and_writes_nothing() {
     ];
 
     let text = std::fs::read_to_string(&file).unwrap();
-    std::fs::remove_file(&file).unwrap();
 
     for (output, error) in refused {
         assert!(!output.status.success());

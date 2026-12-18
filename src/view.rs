@@ -43,18 +43,29 @@ pub fn draw(frame: &mut Frame, app: &App, scroll: &mut ListState) {
     draw_main(frame, app, main_area, scroll);
     draw_status(frame, app, status_area);
 
-    match &app.focus {
-        Focus::Help(scroll) => {
-            if let Focus::Popup(popup) = &app.under_help {
-                draw_popup(frame, app, popup, main_area);
-            }
-            draw_help(frame, app, *scroll, main_area)
-        }
-        Focus::Popup(popup) => draw_popup(frame, app, popup, main_area),
-        _ => {}
-    }
+    draw_overlays(frame, app, main_area);
 
     fill_theme(frame, theme);
+}
+
+/// Draws the popup or the help over the main area, the help over the popup it was opened from.
+fn draw_overlays(frame: &mut Frame, app: &App, main_area: Rect) {
+    let Focus::Help(scroll) = &app.focus else {
+        draw_popup_of(frame, app, &app.focus, main_area);
+        return;
+    };
+
+    draw_popup_of(frame, app, &app.under_help, main_area);
+    draw_help(frame, app, *scroll, main_area);
+}
+
+/// Draws the popup `focus` holds, nothing when it holds another focus.
+fn draw_popup_of(frame: &mut Frame, app: &App, focus: &Focus, main_area: Rect) {
+    let Focus::Popup(popup) = focus else {
+        return;
+    };
+
+    draw_popup(frame, app, popup, main_area);
 }
 
 /// Gives the cells that still have the terminal's colours the theme's.

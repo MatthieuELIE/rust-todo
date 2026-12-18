@@ -6,10 +6,15 @@ use ratatui::widgets::{List, ListState, Paragraph};
 use time::Date;
 
 use super::style::{arrow, badge, card, highlight, is_late, priority, words};
-use super::{ROW_BADGE_MIN_CARD_WIDTH, ROW_DATE_MIN_CARD_WIDTH};
 use crate::theme::Theme;
 use crate::todo::{DUE, Todo};
 use crate::tui::{App, Focus, Group, Shown};
+
+/// Fewest columns of a list card, borders included, that keep the creation date on a pending row.
+const ROW_DATE_MIN_CARD_WIDTH: u16 = 64;
+
+/// Fewest columns of a list card, borders included, that keep the priority badge on a pending row.
+const ROW_BADGE_MIN_CARD_WIDTH: u16 = 53;
 
 /// Draws the tasks on screen under their group headers, or says there is none; `scroll` keeps the offset between frames.
 pub(super) fn draw_list(frame: &mut Frame, app: &App, area: Rect, scroll: &mut ListState) {

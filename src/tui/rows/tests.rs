@@ -1,4 +1,4 @@
-use super::super::tests::{TODAY, app_of, press, shown};
+use super::super::tests::{app_of, press, shown};
 use super::super::*;
 
 #[test]
@@ -31,7 +31,7 @@ fn there_are_no_groups_when_no_task_on_screen_has_a_priority() {
     let mut app = app_of(&["one", "x 2026-09-20 two", "(A) three +work"]);
 
     press(&mut app, "H/-work");
-    app.handle_key(KeyEvent::from(KeyCode::Enter), TODAY);
+    app.handle_key(KeyEvent::from(KeyCode::Enter));
 
     assert_eq!(app.groups(), []);
 }
@@ -67,7 +67,7 @@ fn a_folded_header_ignores_the_task_keys() {
 
     press(&mut app, "zM");
     assert!(!press(&mut app, "xddpb"));
-    app.handle_key(KeyEvent::from(KeyCode::Enter), TODAY);
+    app.handle_key(KeyEvent::from(KeyCode::Enter));
 
     assert!(!matches!(app.focus, Focus::Popup(_)));
     assert_eq!(shown(&app), ["(A) a", "(A) b", "(B) c", "d"]);
@@ -117,8 +117,8 @@ fn a_filter_keeps_the_folds_but_a_group_that_leaves_the_screen_comes_back_unfold
 
     press(&mut app, "zM/a");
     assert_eq!(app.rows(), [Row::Group(Group::Priority('A'))]);
-    app.handle_key(enter, TODAY);
-    app.handle_key(KeyEvent::from(KeyCode::Esc), TODAY);
+    app.handle_key(enter);
+    app.handle_key(KeyEvent::from(KeyCode::Esc));
 
     assert_eq!(app.rows(), [Row::Group(Group::Priority('A')), Row::Task(3), Row::Task(4)]);
 }

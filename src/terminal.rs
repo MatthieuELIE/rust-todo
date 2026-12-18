@@ -18,11 +18,10 @@ use crate::{repository, today, view};
 
 /// Runs the list until the user quits, saving to `path` on each change, reloading when the file no longer matches `text`, and opening a key:value with `programs`.
 pub fn run(todos: Vec<Todo>, mut text: String, path: &Path, theme: Theme, icons: bool, programs: HashMap<String, PathBuf>) -> io::Result<()> {
-    let mut app = App::new(todos);
+    let mut app = App::new(todos, today());
     app.theme = theme;
     app.icons = icons;
     app.programs = programs;
-    app.today = Some(today());
     let mut scroll = ListState::default();
 
     on_terminal(|terminal| {
@@ -35,7 +34,7 @@ pub fn run(todos: Vec<Todo>, mut text: String, path: &Path, theme: Theme, icons:
             while !app.quit {
                 if draw {
                     app.refresh_history(path);
-                    terminal.draw(|frame| view::draw(frame, &app, &mut scroll, today()))?;
+                    terminal.draw(|frame| view::draw(frame, &app, &mut scroll))?;
                     execute!(io::stdout(), app.cursor_shape())?;
                 }
 
@@ -58,7 +57,7 @@ pub fn run(todos: Vec<Todo>, mut text: String, path: &Path, theme: Theme, icons:
                 last = idle::remembered(now, read.as_ref().is_some_and(|read| read.is_err()));
                 let day = today();
 
-                draw = idle::must_draw(event.is_some(), reread, toast_shown && app.toast.is_none(), app.today != Some(day));
+                draw = idle::must_draw(event.is_some(), reread, toast_shown && app.toast.is_none(), app.today != day);
 
                 if draw && app.turn(read.unwrap_or_else(|| Ok(text.clone())), &mut text, event, day) {
                     app.save(path, &mut text);

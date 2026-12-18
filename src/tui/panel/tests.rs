@@ -19,16 +19,16 @@ fn in_the_panel_j_and_k_filter_the_list_from_the_top_and_tab_goes_back_keeping_t
     let tab = KeyEvent::from(KeyCode::Tab);
 
     press(&mut app, "j");
-    app.handle_key(tab, TODAY);
+    app.handle_key(tab);
     press(&mut app, "jj");
     assert_eq!(app.filter.as_deref(), Some("+rent"));
     assert_eq!(shown(&app), ["Pay +rent", "Buy milk +rent"]);
     assert_eq!(app.cursor, 0);
 
-    app.handle_key(tab, TODAY);
+    app.handle_key(tab);
     press(&mut app, "j");
     assert_eq!(app.cursor, 1);
-    app.handle_key(tab, TODAY);
+    app.handle_key(tab);
     press(&mut app, "k");
     assert_eq!(app.filter.as_deref(), Some("+bank"));
     assert_eq!(app.cursor, 0);
@@ -67,17 +67,17 @@ fn esc_in_the_panel_goes_back_to_all_and_esc_in_the_list_drops_filter_and_search
     let mut app = app_of(&["Pay +rent", "Call +bank"]);
     let (tab, esc) = (KeyEvent::from(KeyCode::Tab), KeyEvent::from(KeyCode::Esc));
 
-    app.handle_key(tab, TODAY);
+    app.handle_key(tab);
     press(&mut app, "j");
-    app.handle_key(esc, TODAY);
+    app.handle_key(esc);
     assert_eq!(app.filter, None);
     assert!(matches!(app.focus, Focus::Panel));
 
     press(&mut app, "j");
-    app.handle_key(tab, TODAY);
+    app.handle_key(tab);
     press(&mut app, "/pay");
-    app.handle_key(KeyEvent::from(KeyCode::Enter), TODAY);
-    app.handle_key(esc, TODAY);
+    app.handle_key(KeyEvent::from(KeyCode::Enter));
+    app.handle_key(esc);
     assert_eq!(shown(&app), ["Pay +rent", "Call +bank"]);
 }
 
@@ -88,13 +88,13 @@ fn a_task_added_under_a_panel_filter_gets_its_term_unless_it_has_that_exact_word
     app.filter = Some("+rent".to_string());
 
     press(&mut app, "o(A) Call landlord");
-    app.handle_key(enter, TODAY);
+    app.handle_key(enter);
     press(&mut app, "oFix +rental form");
-    app.handle_key(enter, TODAY);
+    app.handle_key(enter);
     press(&mut app, "oPay +rent again");
-    app.handle_key(enter, TODAY);
+    app.handle_key(enter);
     press(&mut app, "o");
-    app.handle_key(enter, TODAY);
+    app.handle_key(enter);
 
     let lines: Vec<String> = app.todos.iter().map(Todo::to_line).collect();
     let added = [
@@ -198,7 +198,7 @@ fn shift_d_is_refused_in_the_history() {
 
 #[test]
 fn a_turn_brings_the_day_the_due_entry_is_counted_against() {
-    let mut app = App::new(vec![Todo::from_line("Pay rent due:2026-09-27")]);
+    let mut app = App::new(vec![Todo::from_line("Pay rent due:2026-09-27")], TODAY);
     let mut text = String::new();
     let due = |app: &App| app.filters().iter().any(|(term, _)| term == DUE_NOW);
 
@@ -215,13 +215,13 @@ fn a_task_added_under_due_is_due_today_unless_it_carries_a_due_date() {
     app.filter = Some(DUE_NOW.to_string());
 
     press(&mut app, "oCall landlord");
-    app.handle_key(enter, TODAY);
+    app.handle_key(enter);
     press(&mut app, "oMail due:");
-    app.handle_key(KeyEvent::from(KeyCode::Esc), TODAY);
-    app.handle_key(enter, TODAY);
+    app.handle_key(KeyEvent::from(KeyCode::Esc));
+    app.handle_key(enter);
     press(&mut app, "oFile taxes due:LLL");
-    app.handle_key(enter, TODAY);
-    app.handle_key(enter, TODAY);
+    app.handle_key(enter);
+    app.handle_key(enter);
 
     assert_eq!(app.todos[1].to_line(), "2026-09-26 Call landlord due:2026-09-26");
     assert_eq!(app.todos[2].to_line(), "2026-09-26 Mail due: due:2026-09-26");
@@ -263,9 +263,9 @@ fn an_x_typed_in_the_popup_on_the_last_task_of_a_project_brings_the_panel_back_t
     let enter = KeyEvent::from(KeyCode::Enter);
     app.filter = Some("+home".to_string());
 
-    app.handle_key(enter, TODAY);
+    app.handle_key(enter);
     press(&mut app, "Ix ");
-    assert!(app.handle_key(enter, TODAY));
+    assert!(app.handle_key(enter));
 
     assert_eq!((app.filter.as_deref(), app.cursor), (None, 0));
     assert_eq!(shown(&app), ["Pay rent"]);
@@ -277,7 +277,7 @@ fn u_taking_back_the_last_task_of_a_project_brings_the_panel_back_to_all_tasks()
     let mut app = app_of(&["Pay rent"]);
 
     press(&mut app, "oNote +home");
-    app.handle_key(KeyEvent::from(KeyCode::Enter), TODAY);
+    app.handle_key(KeyEvent::from(KeyCode::Enter));
     app.filter = Some("+home".to_string());
     assert!(press(&mut app, "u"));
 
@@ -297,7 +297,7 @@ fn u_bringing_back_the_last_task_of_a_project_leaves_the_panel_on_all_tasks_and_
     );
 
     app.filter = Some("+home".to_string());
-    assert!(app.handle_key(KeyEvent::new(KeyCode::Char('r'), KeyModifiers::CONTROL), TODAY));
+    assert!(app.handle_key(KeyEvent::new(KeyCode::Char('r'), KeyModifiers::CONTROL)));
 
     assert_eq!((app.filter.as_deref(), app.cursor), (None, 0));
     assert_eq!(told(&app), Some(Notice::ChangeRedone));
@@ -321,7 +321,7 @@ fn a_search_finding_nothing_under_an_entry_with_tasks_keeps_the_filter() {
     app.filter = Some("+home".to_string());
 
     press(&mut app, "/zzz");
-    app.handle_key(KeyEvent::from(KeyCode::Enter), TODAY);
+    app.handle_key(KeyEvent::from(KeyCode::Enter));
 
     assert_eq!(app.filter.as_deref(), Some("+home"));
     assert!(shown(&app).is_empty());
@@ -333,9 +333,9 @@ fn an_edit_that_takes_the_last_task_out_of_the_panel_filter_shows_it_under_all_t
     let enter = KeyEvent::from(KeyCode::Enter);
     app.filter = Some("+home".to_string());
 
-    app.handle_key(enter, TODAY);
+    app.handle_key(enter);
     press(&mut app, "Cfree");
-    assert!(app.handle_key(enter, TODAY));
+    assert!(app.handle_key(enter));
 
     assert_eq!(app.todos[1].to_line(), "free");
     assert_eq!(app.filter, None);
@@ -349,9 +349,9 @@ fn an_edit_that_takes_a_task_out_of_a_panel_filter_keeping_others_is_said_hidden
     let enter = KeyEvent::from(KeyCode::Enter);
     app.filter = Some("+home".to_string());
 
-    app.handle_key(enter, TODAY);
+    app.handle_key(enter);
     press(&mut app, "Cfree");
-    assert!(app.handle_key(enter, TODAY));
+    assert!(app.handle_key(enter));
 
     assert_eq!((app.filter.as_deref(), shown(&app)), (Some("+home"), vec!["Mop +home".to_string()]));
     assert_eq!(told(&app), Some(Notice::Updated { hidden: true }));
@@ -375,7 +375,7 @@ fn a_task_added_under_waiting_gets_nothing_and_brings_back_all_tasks_with_the_cu
     app.filter = Some(WAITING.to_string());
 
     press(&mut app, "oCall landlord");
-    assert!(app.handle_key(KeyEvent::from(KeyCode::Enter), TODAY));
+    assert!(app.handle_key(KeyEvent::from(KeyCode::Enter)));
 
     assert_eq!(app.todos[2].to_line(), "2026-09-26 Call landlord");
     assert_eq!(app.filter, None);
@@ -478,9 +478,9 @@ fn x_dd_and_an_edit_act_on_the_tasks_shown_under_sleeping() {
 
     assert!(press(&mut app, "x"));
     assert!(press(&mut app, "dd"));
-    app.handle_key(enter, TODAY);
+    app.handle_key(enter);
     press(&mut app, "A now");
-    assert!(app.handle_key(enter, TODAY));
+    assert!(app.handle_key(enter));
 
     let lines: Vec<String> = app.todos.iter().map(Todo::to_line).collect();
     assert_eq!(lines, ["Pay rent", "Book taxi t:2026-10-03 now"]);
@@ -494,7 +494,7 @@ fn a_task_added_under_sleeping_gets_nothing_and_brings_back_all_tasks_with_the_c
     app.filter = Some(SLEEPING.to_string());
 
     press(&mut app, "oCall landlord");
-    assert!(app.handle_key(KeyEvent::from(KeyCode::Enter), TODAY));
+    assert!(app.handle_key(KeyEvent::from(KeyCode::Enter)));
 
     assert_eq!(app.todos[2].to_line(), "2026-09-26 Call landlord");
     assert_eq!((app.filter.as_deref(), app.cursor), (None, 1));

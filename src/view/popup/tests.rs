@@ -301,7 +301,7 @@ fn the_popup_of_an_add_under_due_names_the_entry() {
     use ratatui::crossterm::event::{KeyCode, KeyEvent};
     let mut app = app_of(&["Pay rent due:2026-09-26"]);
     app.filter = Some(DUE_NOW.to_string());
-    app.handle_key(KeyEvent::from(KeyCode::Char('o')), TODAY);
+    app.handle_key(KeyEvent::from(KeyCode::Char('o')));
 
     let rows = rows(&render(&app));
 

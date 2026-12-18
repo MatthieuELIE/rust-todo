@@ -14,7 +14,7 @@ use crate::todo::{Todo, parse_date};
 use crate::tui::{App, Focus, Popup, SLEEPING, Target, WAITING};
 
 /// Draws the popup centred in `bounds`, titled by the task edited or the term an add gets, the terminal's cursor read back from where the text wraps, with the tag's completions or the date picker.
-pub(super) fn draw_popup(frame: &mut Frame, app: &App, popup: &Popup, bounds: Rect, today: Date) {
+pub(super) fn draw_popup(frame: &mut Frame, app: &App, popup: &Popup, bounds: Rect) {
     let theme = &app.theme;
 
     let title = match (&popup.target, app.filter.as_deref()) {
@@ -25,7 +25,7 @@ pub(super) fn draw_popup(frame: &mut Frame, app: &App, popup: &Popup, bounds: Re
         (Target::Add, _) => Line::from(" ADD "),
     };
 
-    let field = Paragraph::new(field(theme, &popup.editor, today)).wrap(Wrap { trim: false }).block(
+    let field = Paragraph::new(field(theme, &popup.editor, app.today)).wrap(Wrap { trim: false }).block(
         floating(theme, popup.picker.is_none() && !matches!(app.focus, Focus::Help(_)))
             .title(title)
             .padding(Padding::right(1)),
@@ -64,7 +64,7 @@ pub(super) fn draw_popup(frame: &mut Frame, app: &App, popup: &Popup, bounds: Re
             frame,
             theme,
             date,
-            today,
+            app.today,
             Position::new(cursor.x.saturating_sub(key.len() as u16), cursor.y),
             bounds,
         );

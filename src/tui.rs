@@ -98,12 +98,11 @@ pub enum Shown<'a> {
 }
 
 /// State of the interactive list: the tasks and where the user stands in them.
-#[derive(Default)]
 pub struct App {
     /// Tasks in file order; a task's number is its index plus one.
     pub todos: Vec<Todo>,
-    /// The day the due dates are read against, brought by each turn of the loop; no task is due without it.
-    pub today: Option<Date>,
+    /// The day the due dates are read against, brought by each turn of the loop and kept for the drawing.
+    pub today: Date,
     /// Position of the selected row among the tasks on screen.
     pub cursor: usize,
     /// First key of a two-key command (`gg`, `gx`, `dd`, `yy`, `p` and a letter, `zM`, `zR`, `za`) waiting for its second key.
@@ -152,8 +151,33 @@ pub struct App {
 
 impl App {
     /// Opens the list on its first row.
-    pub fn new(todos: Vec<Todo>) -> Self {
-        App { todos, ..App::default() }
+    pub fn new(todos: Vec<Todo>, today: Date) -> Self {
+        App {
+            todos,
+            today,
+            cursor: 0,
+            pending: None,
+            quit: false,
+            now: None,
+            toast: None,
+            copy: None,
+            programs: HashMap::new(),
+            open: None,
+            focus: Focus::default(),
+            under_help: Focus::default(),
+            help_max: Cell::new(0),
+            search: String::new(),
+            filter: None,
+            folded: Vec::new(),
+            undo: Vec::new(),
+            redo: Vec::new(),
+            moves: Vec::new(),
+            history: Vec::new(),
+            history_read: false,
+            in_history: false,
+            theme: Theme::default(),
+            icons: false,
+        }
     }
 
     /// Keys typed so far of a command still waiting for its end, in the popup or the list.
@@ -172,12 +196,12 @@ impl App {
         }
     }
 
-    /// Applies one key dated `today`, keeping the tasks before a change for `u`; tells whether the file must be rewritten.
-    pub fn handle_key(&mut self, key: KeyEvent, today: Date) -> bool {
+    /// Applies one key, keeping the tasks before a change for `u`; tells whether the file must be rewritten.
+    pub fn handle_key(&mut self, key: KeyEvent) -> bool {
         let before = self.todos.clone();
         let history = (self.undo.len(), self.redo.len());
         let queued = self.moves.len();
-        let write = self.apply(key, today);
+        let write = self.apply(key);
 
         if write {
             self.drop_gone_filter();
@@ -212,8 +236,8 @@ impl App {
         self.forget_gone_folds();
     }
 
-    /// Applies one key press to the state, dated `today`, and tells whether the file must be rewritten.
-    fn apply(&mut self, key: KeyEvent, today: Date) -> bool {
+    /// Applies one key press to the state and tells whether the file must be rewritten.
+    fn apply(&mut self, key: KeyEvent) -> bool {
         let pending = self.pending.take();
 
         if key.code == KeyCode::Char('c') && key.modifiers == KeyModifiers::CONTROL {
@@ -236,7 +260,7 @@ impl App {
                 self.help_key(key, pending);
                 false
             }
-            Focus::Popup(_) => self.popup_key(key, today),
+            Focus::Popup(_) => self.popup_key(key),
             Focus::Search => {
                 self.search_key(key);
                 false
@@ -245,7 +269,7 @@ impl App {
                 self.panel_key(key);
                 false
             }
-            Focus::List => self.list_key(key, pending, today),
+            Focus::List => self.list_key(key, pending),
         };
 
         self.clamp_cursor();

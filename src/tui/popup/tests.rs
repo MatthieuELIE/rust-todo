@@ -1,4 +1,4 @@
-use super::super::tests::{TODAY, app, app_of, lines, moved, popup, press, said, shown, told};
+use super::super::tests::{app, app_of, lines, moved, popup, press, said, shown, told};
 use super::super::*;
 
 #[test]
@@ -6,7 +6,7 @@ fn o_types_a_task_that_enter_adds_with_the_cursor_on_it() {
     let mut app = app();
 
     assert!(!press(&mut app, "jjo(A) Ask for a quote"));
-    assert!(app.handle_key(KeyEvent::from(KeyCode::Enter), TODAY));
+    assert!(app.handle_key(KeyEvent::from(KeyCode::Enter)));
 
     assert_eq!(shown(&app), ["(A) 2026-09-26 Ask for a quote", "one", "two", "three"]);
     assert_eq!(app.cursor, 0);
@@ -20,13 +20,13 @@ fn backspace_edits_the_input_and_esc_twice_drops_it() {
     let esc = KeyEvent::from(KeyCode::Esc);
 
     press(&mut app, "oab");
-    app.handle_key(KeyEvent::from(KeyCode::Backspace), TODAY);
+    app.handle_key(KeyEvent::from(KeyCode::Backspace));
     press(&mut app, "c");
     assert_eq!(popup(&app).editor.text, "ac");
 
-    assert!(!app.handle_key(esc, TODAY));
+    assert!(!app.handle_key(esc));
     assert_eq!(popup(&app).editor.mode, Mode::Normal);
-    assert!(!app.handle_key(esc, TODAY));
+    assert!(!app.handle_key(esc));
     assert!(!matches!(app.focus, Focus::Popup(_)));
     assert_eq!(shown(&app), ["one", "two", "three"]);
 }
@@ -36,11 +36,11 @@ fn enter_in_normal_mode_adds_the_task_too() {
     let mut app = app();
 
     press(&mut app, "oCall bank");
-    app.handle_key(KeyEvent::from(KeyCode::Esc), TODAY);
+    app.handle_key(KeyEvent::from(KeyCode::Esc));
     press(&mut app, "bithe ");
-    app.handle_key(KeyEvent::from(KeyCode::Esc), TODAY);
+    app.handle_key(KeyEvent::from(KeyCode::Esc));
 
-    assert!(app.handle_key(KeyEvent::from(KeyCode::Enter), TODAY));
+    assert!(app.handle_key(KeyEvent::from(KeyCode::Enter)));
     assert_eq!(app.todos[3].to_line(), "2026-09-26 Call the bank");
 }
 
@@ -51,7 +51,7 @@ fn list_keys_typed_in_the_popup_are_text() {
     assert!(!press(&mut app, "oqxdd"));
     assert!(!app.quit);
     assert_eq!(shown(&app), ["one", "two", "three"]);
-    assert!(app.handle_key(KeyEvent::from(KeyCode::Enter), TODAY));
+    assert!(app.handle_key(KeyEvent::from(KeyCode::Enter)));
 
     assert_eq!(app.todos[3].to_line(), "2026-09-26 qxdd");
 }
@@ -62,12 +62,12 @@ fn enter_opens_the_task_line_in_normal_mode_and_the_cursor_follows_the_edited_ta
     let enter = KeyEvent::from(KeyCode::Enter);
 
     assert!(!press(&mut app, "jj"));
-    app.handle_key(enter, TODAY);
+    app.handle_key(enter);
     let editor = &popup(&app).editor;
     assert_eq!((editor.text.as_str(), editor.cursor, editor.mode), ("three", 0, Mode::Normal));
 
     press(&mut app, "i(A) ");
-    assert!(app.handle_key(enter, TODAY));
+    assert!(app.handle_key(enter));
 
     assert_eq!(shown(&app), ["(A) three", "one", "two"]);
     assert_eq!(app.cursor, 0);
@@ -80,9 +80,9 @@ fn a_completion_date_typed_with_the_x_is_the_one_the_task_moves_to_done_txt_with
     let enter = KeyEvent::from(KeyCode::Enter);
 
     press(&mut app, "j");
-    app.handle_key(enter, TODAY);
+    app.handle_key(enter);
     press(&mut app, "ix 2026-09-20 ");
-    assert!(app.handle_key(enter, TODAY));
+    assert!(app.handle_key(enter));
 
     assert_eq!(lines(&app), ["one"]);
     assert_eq!(moved(&app), ["+x 2026-09-20 two"]);
@@ -92,10 +92,10 @@ fn a_completion_date_typed_with_the_x_is_the_one_the_task_moves_to_done_txt_with
 #[test]
 fn a_line_holding_a_control_character_opens_for_edit_with_a_space_in_its_place() {
     let mut app = app_of(&["Call\tthe bank"]);
-    app.handle_key(KeyEvent::from(KeyCode::Enter), TODAY);
+    app.handle_key(KeyEvent::from(KeyCode::Enter));
     press(&mut app, "A!");
 
-    assert!(app.handle_key(KeyEvent::from(KeyCode::Enter), TODAY));
+    assert!(app.handle_key(KeyEvent::from(KeyCode::Enter)));
 
     assert_eq!(app.todos[0].to_line(), "Call the bank!");
 }
@@ -105,14 +105,14 @@ fn an_edit_emptied_or_left_unchanged_writes_nothing() {
     let mut app = app_of(&["(A) one"]);
     let enter = KeyEvent::from(KeyCode::Enter);
 
-    app.handle_key(enter, TODAY);
-    assert!(!app.handle_key(enter, TODAY));
+    app.handle_key(enter);
+    assert!(!app.handle_key(enter));
     assert_eq!(told(&app), Some(Notice::NoChanges));
 
-    app.handle_key(enter, TODAY);
+    app.handle_key(enter);
     press(&mut app, "WD");
     assert_eq!(popup(&app).editor.text, "(A) ");
-    assert!(!app.handle_key(enter, TODAY));
+    assert!(!app.handle_key(enter));
     assert_eq!(
         told(&app),
         Some(Notice::Refused("a task needs more than +projects, @contexts and key: words".to_string()))
@@ -127,16 +127,16 @@ fn a_trailing_space_is_dropped_on_add_and_edit() {
     let enter = KeyEvent::from(KeyCode::Enter);
 
     press(&mut app, "oShip ");
-    assert!(app.handle_key(enter, TODAY));
+    assert!(app.handle_key(enter));
     assert_eq!(shown(&app), ["one", "2026-09-26 Ship"]);
 
-    app.handle_key(enter, TODAY);
+    app.handle_key(enter);
     press(&mut app, "A ");
-    assert!(!app.handle_key(enter, TODAY));
+    assert!(!app.handle_key(enter));
 
-    app.handle_key(enter, TODAY);
+    app.handle_key(enter);
     press(&mut app, "A it ");
-    assert!(app.handle_key(enter, TODAY));
+    assert!(app.handle_key(enter));
     assert_eq!(shown(&app), ["one", "2026-09-26 Ship it"]);
 }
 
@@ -145,7 +145,7 @@ fn a_rejected_input_adds_nothing_and_says_why() {
     let mut app = app();
 
     press(&mut app, "o");
-    assert!(!app.handle_key(KeyEvent::from(KeyCode::Enter), TODAY));
+    assert!(!app.handle_key(KeyEvent::from(KeyCode::Enter)));
 
     assert_eq!(
         told(&app),
@@ -161,7 +161,7 @@ fn a_refused_line_keeps_the_popup_open_with_its_text_and_esc_closes_it_writing_n
     let esc = KeyEvent::from(KeyCode::Esc);
 
     press(&mut app, "o");
-    assert!(!app.handle_key(enter, TODAY));
+    assert!(!app.handle_key(enter));
     assert_eq!(
         told(&app),
         Some(Notice::Refused("a task needs more than +projects, @contexts and key: words".to_string()))
@@ -169,12 +169,12 @@ fn a_refused_line_keeps_the_popup_open_with_its_text_and_esc_closes_it_writing_n
     assert_eq!(popup(&app).editor.text, "");
 
     press(&mut app, "x Lorem");
-    assert!(!app.handle_key(enter, TODAY));
+    assert!(!app.handle_key(enter));
     assert_eq!(told(&app), Some(Notice::Refused("cannot add a task that is already done".to_string())));
     assert_eq!(popup(&app).editor.text, "x Lorem");
 
-    app.handle_key(esc, TODAY);
-    assert!(!app.handle_key(esc, TODAY));
+    app.handle_key(esc);
+    assert!(!app.handle_key(esc));
     assert!(!matches!(app.focus, Focus::Popup(_)));
     assert_eq!(shown(&app), ["one", "two", "three"]);
 }
@@ -185,7 +185,7 @@ fn an_accepted_add_closes_the_popup() {
 
     press(&mut app, "oLorem");
 
-    assert!(app.handle_key(KeyEvent::from(KeyCode::Enter), TODAY));
+    assert!(app.handle_key(KeyEvent::from(KeyCode::Enter)));
     assert!(!matches!(app.focus, Focus::Popup(_)));
 }
 
@@ -195,11 +195,11 @@ fn an_add_fixed_after_a_refusal_does_not_bring_the_refusal_back() {
     let enter = KeyEvent::from(KeyCode::Enter);
 
     press(&mut app, "o");
-    assert!(!app.handle_key(enter, TODAY));
+    assert!(!app.handle_key(enter));
     assert!(app.refusal_shown());
 
     press(&mut app, "Lorem");
-    assert!(app.handle_key(enter, TODAY));
+    assert!(app.handle_key(enter));
     assert!(!matches!(app.focus, Focus::Popup(_)));
     assert_eq!(told(&app), Some(Notice::Added { hidden: false }));
 }
@@ -210,7 +210,7 @@ fn a_toast_shown_before_an_accepted_add_is_replaced_by_the_add_s() {
     app.notify(Notice::Copied);
 
     press(&mut app, "oLorem");
-    assert!(app.handle_key(KeyEvent::from(KeyCode::Enter), TODAY));
+    assert!(app.handle_key(KeyEvent::from(KeyCode::Enter)));
 
     assert_eq!(told(&app), Some(Notice::Added { hidden: false }));
 }
@@ -221,7 +221,7 @@ fn a_toast_shown_before_a_popup_closed_with_nothing_to_say_is_still_there_after_
     app.notify(Notice::Copied);
 
     press(&mut app, "o");
-    app.handle_key(KeyEvent::from(KeyCode::Esc), TODAY);
+    app.handle_key(KeyEvent::from(KeyCode::Esc));
 
     assert_eq!(told(&app), Some(Notice::Copied));
 }
@@ -232,10 +232,10 @@ fn a_refusal_shown_before_a_popup_closed_with_nothing_to_say_is_taken_down_with_
     let esc = KeyEvent::from(KeyCode::Esc);
 
     press(&mut app, "o");
-    app.handle_key(KeyEvent::from(KeyCode::Enter), TODAY);
+    app.handle_key(KeyEvent::from(KeyCode::Enter));
     assert!(app.refusal_shown());
-    app.handle_key(esc, TODAY);
-    app.handle_key(esc, TODAY);
+    app.handle_key(esc);
+    app.handle_key(esc);
 
     assert!(!matches!(app.focus, Focus::Popup(_)));
     assert_eq!(told(&app), None);
@@ -247,16 +247,16 @@ fn esc_on_an_add_or_an_edit_whose_text_changed_says_the_changes_are_discarded() 
     let esc = KeyEvent::from(KeyCode::Esc);
 
     press(&mut app, "oLorem");
-    app.handle_key(esc, TODAY);
-    assert!(!app.handle_key(esc, TODAY));
+    app.handle_key(esc);
+    assert!(!app.handle_key(esc));
     assert_eq!(told(&app), Some(Notice::Discarded));
     assert_eq!(Notice::Discarded.kind(), Kind::Info);
 
     app.toast = None;
-    app.handle_key(KeyEvent::from(KeyCode::Enter), TODAY);
+    app.handle_key(KeyEvent::from(KeyCode::Enter));
     press(&mut app, "ix");
-    app.handle_key(esc, TODAY);
-    assert!(!app.handle_key(esc, TODAY));
+    app.handle_key(esc);
+    assert!(!app.handle_key(esc));
     assert_eq!(told(&app), Some(Notice::Discarded));
 }
 
@@ -265,7 +265,7 @@ fn esc_in_insert_on_a_changed_popup_only_leaves_insert_and_says_nothing() {
     let mut app = app_of(&["one"]);
 
     press(&mut app, "oLorem");
-    assert!(!app.handle_key(KeyEvent::from(KeyCode::Esc), TODAY));
+    assert!(!app.handle_key(KeyEvent::from(KeyCode::Esc)));
 
     assert_eq!((popup(&app).editor.mode, popup(&app).editor.text.as_str()), (Mode::Normal, "Lorem"));
     assert_eq!(told(&app), None);
@@ -277,15 +277,15 @@ fn esc_on_an_empty_add_or_an_edit_without_change_leaves_no_toast() {
     let esc = KeyEvent::from(KeyCode::Esc);
 
     press(&mut app, "o");
-    app.handle_key(esc, TODAY);
+    app.handle_key(esc);
     assert!(matches!(app.focus, Focus::Popup(_)));
-    assert!(!app.handle_key(esc, TODAY));
+    assert!(!app.handle_key(esc));
     assert!(!matches!(app.focus, Focus::Popup(_)));
     assert_eq!(told(&app), None);
 
-    app.handle_key(KeyEvent::from(KeyCode::Enter), TODAY);
+    app.handle_key(KeyEvent::from(KeyCode::Enter));
     assert!(matches!(popup(&app).target, Target::Edit(1)));
-    assert!(!app.handle_key(esc, TODAY));
+    assert!(!app.handle_key(esc));
     assert!(!matches!(app.focus, Focus::Popup(_)));
     assert_eq!(told(&app), None);
 }
@@ -294,8 +294,8 @@ fn esc_on_an_empty_add_or_an_edit_without_change_leaves_no_toast() {
 fn enter_on_an_unchanged_line_says_there_is_nothing_to_save() {
     let mut app = app_of(&["one"]);
 
-    app.handle_key(KeyEvent::from(KeyCode::Enter), TODAY);
-    assert!(!app.handle_key(KeyEvent::from(KeyCode::Enter), TODAY));
+    app.handle_key(KeyEvent::from(KeyCode::Enter));
+    assert!(!app.handle_key(KeyEvent::from(KeyCode::Enter)));
 
     assert_eq!(told(&app), Some(Notice::NoChanges));
     assert_eq!(Notice::NoChanges.kind(), Kind::Info);
@@ -306,14 +306,14 @@ fn enter_on_a_line_with_a_tab_leaves_it_as_written_until_a_real_change() {
     let mut app = app_of(&["alpha\tbeta +p"]);
     key(&mut app, KeyCode::Enter);
 
-    assert!(!app.handle_key(KeyEvent::from(KeyCode::Enter), TODAY));
+    assert!(!app.handle_key(KeyEvent::from(KeyCode::Enter)));
     assert_eq!(told(&app), Some(Notice::NoChanges));
     assert_eq!(app.todos[0].to_line(), "alpha\tbeta +p");
 
     key(&mut app, KeyCode::Enter);
     press(&mut app, "A!");
 
-    assert!(app.handle_key(KeyEvent::from(KeyCode::Enter), TODAY));
+    assert!(app.handle_key(KeyEvent::from(KeyCode::Enter)));
     assert_eq!(told(&app), Some(Notice::Updated { hidden: false }));
     assert_eq!(app.todos[0].to_line(), "alpha beta +p!");
 }
@@ -323,15 +323,15 @@ fn a_saved_edit_says_updated_and_a_line_starting_with_x_says_done() {
     let mut app = app_of(&["one", "two"]);
     let enter = KeyEvent::from(KeyCode::Enter);
 
-    app.handle_key(enter, TODAY);
+    app.handle_key(enter);
     press(&mut app, "Atwo");
-    assert!(app.handle_key(enter, TODAY));
+    assert!(app.handle_key(enter));
     assert_eq!(told(&app), Some(Notice::Updated { hidden: false }));
     assert_eq!(Notice::Updated { hidden: false }.kind(), Kind::Success);
 
-    app.handle_key(enter, TODAY);
+    app.handle_key(enter);
     press(&mut app, "ix ");
-    assert!(app.handle_key(enter, TODAY));
+    assert!(app.handle_key(enter));
     assert_eq!(told(&app), Some(Notice::Done));
 }
 
@@ -351,8 +351,8 @@ fn a_paste_types_its_lines_as_one_into_the_popup_or_the_search_and_does_nothing_
     app.paste(" at\tnoon\u{1b}");
     assert_eq!(popup(&app).editor.text, "Call the bank on Monday at noon");
 
-    app.handle_key(KeyEvent::from(KeyCode::Esc), TODAY);
-    app.handle_key(KeyEvent::from(KeyCode::Esc), TODAY);
+    app.handle_key(KeyEvent::from(KeyCode::Esc));
+    app.handle_key(KeyEvent::from(KeyCode::Esc));
     press(&mut app, "/");
     app.paste("tw\no");
     assert_eq!(app.search, "tw o");
@@ -361,10 +361,10 @@ fn a_paste_types_its_lines_as_one_into_the_popup_or_the_search_and_does_nothing_
 #[test]
 fn an_x_typed_in_front_of_a_task_moves_it_to_done_txt_completed_today_and_u_brings_it_back() {
     let mut app = app_of(&["(A) 2026-08-01 one", "two"]);
-    app.handle_key(KeyEvent::from(KeyCode::Enter), TODAY);
+    app.handle_key(KeyEvent::from(KeyCode::Enter));
     press(&mut app, "ix ");
 
-    assert!(app.handle_key(KeyEvent::from(KeyCode::Enter), TODAY));
+    assert!(app.handle_key(KeyEvent::from(KeyCode::Enter)));
 
     assert_eq!(lines(&app), ["two"]);
     assert_eq!(moved(&app), ["+x 2026-09-26 2026-08-01 one"]);
@@ -376,10 +376,10 @@ fn an_x_typed_in_front_of_a_task_moves_it_to_done_txt_completed_today_and_u_brin
 #[test]
 fn an_x_typed_in_front_of_a_dated_task_keeps_its_creation_date() {
     let mut app = app_of(&["2026-08-01 one"]);
-    app.handle_key(KeyEvent::from(KeyCode::Enter), TODAY);
+    app.handle_key(KeyEvent::from(KeyCode::Enter));
     press(&mut app, "ix ");
 
-    assert!(app.handle_key(KeyEvent::from(KeyCode::Enter), TODAY));
+    assert!(app.handle_key(KeyEvent::from(KeyCode::Enter)));
 
     assert_eq!(moved(&app), ["+x 2026-09-26 2026-08-01 one"]);
 }
@@ -388,7 +388,7 @@ fn an_x_typed_in_front_of_a_dated_task_keeps_its_creation_date() {
 fn u_in_the_popup_undoes_the_typed_text_and_says_so_without_touching_the_list() {
     let mut app = app();
     press(&mut app, "ofour");
-    app.handle_key(KeyEvent::from(KeyCode::Esc), TODAY);
+    app.handle_key(KeyEvent::from(KeyCode::Esc));
 
     assert!(!press(&mut app, "u"));
     assert_eq!(popup(&app).editor.text, "");
@@ -404,13 +404,13 @@ fn a_line_of_only_tags_is_refused_unchanged_ignored_and_ended_by_a_typed_x() {
     let enter = KeyEvent::from(KeyCode::Enter);
     let mut app = app_of(&["+work"]);
 
-    app.handle_key(enter, TODAY);
-    assert!(!app.handle_key(enter, TODAY));
+    app.handle_key(enter);
+    assert!(!app.handle_key(enter));
     assert_eq!(told(&app), Some(Notice::NoChanges));
 
-    app.handle_key(enter, TODAY);
+    app.handle_key(enter);
     press(&mut app, "A wait:a");
-    assert!(!app.handle_key(enter, TODAY));
+    assert!(!app.handle_key(enter));
     assert_eq!(
         told(&app),
         Some(Notice::Refused("a task needs more than +projects, @contexts and key: words".to_string()))
@@ -418,10 +418,10 @@ fn a_line_of_only_tags_is_refused_unchanged_ignored_and_ended_by_a_typed_x() {
     assert_eq!(shown(&app), ["+work"]);
 
     let mut app = app_of(&["+work"]);
-    app.handle_key(enter, TODAY);
+    app.handle_key(enter);
     press(&mut app, "Ix ");
     assert_eq!(popup(&app).editor.text, "x +work");
-    assert!(app.handle_key(enter, TODAY));
+    assert!(app.handle_key(enter));
     assert_eq!(moved(&app), ["+x 2026-09-26 +work"]);
 }
 
@@ -429,11 +429,11 @@ fn a_line_of_only_tags_is_refused_unchanged_ignored_and_ended_by_a_typed_x() {
 fn a_line_replaced_by_a_lone_x_is_refused() {
     let enter = KeyEvent::from(KeyCode::Enter);
     let mut app = app_of(&["one"]);
-    app.handle_key(enter, TODAY);
+    app.handle_key(enter);
     press(&mut app, "0Dix ");
     assert_eq!(popup(&app).editor.text, "x ");
 
-    assert!(!app.handle_key(enter, TODAY));
+    assert!(!app.handle_key(enter));
     assert_eq!(
         told(&app),
         Some(Notice::Refused("a task needs more than +projects, @contexts and key: words".to_string()))
@@ -445,9 +445,9 @@ fn a_line_replaced_by_a_lone_x_is_refused() {
 #[test]
 fn a_paste_and_an_edit_treat_a_bidi_character_like_a_control_character() {
     let mut app = app_of(&["Call\u{202e}the\u{200b}bank"]);
-    app.handle_key(KeyEvent::from(KeyCode::Enter), TODAY);
+    app.handle_key(KeyEvent::from(KeyCode::Enter));
     press(&mut app, "A!");
-    app.handle_key(KeyEvent::from(KeyCode::Enter), TODAY);
+    app.handle_key(KeyEvent::from(KeyCode::Enter));
     assert_eq!(app.todos[0].to_line(), "Call the bank!");
 
     press(&mut app, "/");
@@ -459,7 +459,7 @@ const COPIED: &str = "(A) 2026-11-02 Call the bank about the loan +finance due:2
 
 fn opened(line: &str) -> App {
     let mut app = app_of(&[line]);
-    app.handle_key(KeyEvent::from(KeyCode::Enter), TODAY);
+    app.handle_key(KeyEvent::from(KeyCode::Enter));
     app
 }
 
@@ -539,7 +539,7 @@ fn an_empty_range_copies_nothing_and_says_so() {
 fn esc_drops_a_pending_y_and_keeps_the_popup_open() {
     let mut app = opened(COPIED);
     press(&mut app, "y");
-    app.handle_key(KeyEvent::from(KeyCode::Esc), TODAY);
+    app.handle_key(KeyEvent::from(KeyCode::Esc));
 
     assert!(matches!(app.focus, Focus::Popup(_)));
     assert_eq!((popup(&app).editor.pending().as_str(), app.copy), ("", None));
@@ -561,14 +561,14 @@ fn deleting_leaves_nothing_to_copy_and_p_still_sets_the_priority() {
 fn y_copies_the_text_as_it_is_on_screen_unsaved_changes_included() {
     let mut app = opened("one");
     press(&mut app, "Atwo");
-    app.handle_key(KeyEvent::from(KeyCode::Esc), TODAY);
+    app.handle_key(KeyEvent::from(KeyCode::Esc));
     press(&mut app, "yy");
 
     assert_eq!(app.copy.as_ref().map(Clip::text), Some("onetwo"));
 }
 
 fn key(app: &mut App, code: KeyCode) {
-    app.handle_key(KeyEvent::from(code), TODAY);
+    app.handle_key(KeyEvent::from(code));
 }
 
 #[test]
@@ -661,7 +661,7 @@ fn any_other_key_in_visual_mode_changes_nothing_and_the_selection_stays() {
     let before = (popup(&app).editor.text.clone(), popup(&app).editor.cursor);
 
     press(&mut app, "dcxpiauoIADCuYV");
-    app.handle_key(KeyEvent::new(KeyCode::Char('r'), KeyModifiers::CONTROL), TODAY);
+    app.handle_key(KeyEvent::new(KeyCode::Char('r'), KeyModifiers::CONTROL));
     app.paste("zz");
 
     assert_eq!((popup(&app).editor.text.clone(), popup(&app).editor.cursor), before);
@@ -677,7 +677,7 @@ fn y_with_ctrl_or_alt_in_visual_mode_copies_nothing_and_the_selection_stays() {
     press(&mut app, "fCve");
 
     for modifiers in [KeyModifiers::CONTROL, KeyModifiers::ALT] {
-        app.handle_key(KeyEvent::new(KeyCode::Char('y'), modifiers), TODAY);
+        app.handle_key(KeyEvent::new(KeyCode::Char('y'), modifiers));
     }
 
     assert_eq!((popup(&app).editor.mode, app.copy.clone()), (Mode::Visual, None));
@@ -711,7 +711,7 @@ fn yl_in_an_emptied_popup_copies_nothing_and_keeps_the_cursor() {
 
     let mut app = app();
     press(&mut app, "o");
-    app.handle_key(KeyEvent::from(KeyCode::Esc), TODAY);
+    app.handle_key(KeyEvent::from(KeyCode::Esc));
     press(&mut app, "yl");
     assert_eq!((app.copy.clone(), told(&app)), (None, Some(Notice::NothingToCopy)));
     assert_eq!((popup(&app).editor.text.as_str(), popup(&app).editor.cursor), ("", 0));
@@ -727,7 +727,7 @@ fn p_space_in_the_popup_on_a_line_that_would_read_back_done_is_refused_and_enter
     assert_eq!(said(&app).as_deref(), Some("Cannot remove the priority: its text starts with x"));
     assert_eq!(told(&app).map(|notice| notice.kind()), Some(crate::toast::Kind::Refusal));
 
-    assert!(!app.handle_key(KeyEvent::from(KeyCode::Enter), TODAY));
+    assert!(!app.handle_key(KeyEvent::from(KeyCode::Enter)));
     assert_eq!(shown(&app), ["(A) x ray"]);
     assert!(moved(&app).is_empty());
 }

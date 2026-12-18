@@ -12,14 +12,14 @@ impl App {
 
     /// One turn of the loop: reloads when the file, `read` just now, no longer matches `text`, else applies `event`; tells whether to save.
     pub fn turn(&mut self, read: io::Result<String>, text: &mut String, event: Option<Event>, today: Date) -> bool {
-        self.today = Some(today);
+        self.today = today;
 
         match (read, event) {
             (Ok(current), _) if current != *text => {
                 self.reload(repository::parse(&current));
                 *text = current;
             }
-            (Ok(_), Some(Event::Key(key))) if key.kind == KeyEventKind::Press => return self.handle_key(key, today),
+            (Ok(_), Some(Event::Key(key))) if key.kind == KeyEventKind::Press => return self.handle_key(key),
             (Err(e), Some(Event::Key(key))) if key.kind == KeyEventKind::Press => {
                 let popup = self.open_popup();
                 let before = (
@@ -30,7 +30,7 @@ impl App {
                     self.history.clone(),
                 );
 
-                if self.handle_key(key, today) {
+                if self.handle_key(key) {
                     (self.todos, self.undo, self.redo, self.moves, self.history) = before;
                     if let Some(popup) = popup {
                         self.focus = Focus::Popup(popup);

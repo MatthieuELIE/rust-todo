@@ -20,7 +20,7 @@ exclude_re = [
     # The binary has no panic entry point (ADR 0011), so nothing in the tests reaches the hook: the pty check by hand covers it.
     'src/terminal\.rs:\d+:\d+: replace restore_modes_on_panic with \(\)',
     # CONTROL and ALT are disjoint flags: `^` gives the same set as `|`.
-    'src/tui\.rs:225:63: replace \| with \^ in App::apply',
+    'src/tui\.rs:249:63: replace \| with \^ in App::apply',
     'src/tui/help\.rs:18:65: replace \| with \^ in App::help_key',
     'src/tui/popup\.rs:(35:64|45:69): replace \| with \^ in App::popup_key',
     # The help has 44 lines in two columns and 77 in one, always above HELP_MAX_HEIGHT - 4, so the height is always capped and there is always something to scroll.

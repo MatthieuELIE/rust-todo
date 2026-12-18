@@ -3,7 +3,6 @@ use ratatui::layout::Rect;
 use ratatui::style::{Style, Stylize};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{List, ListState};
-use time::Date;
 
 use super::style::{arrow, card, highlight, icon, tag_style};
 use crate::tui::{App, DUE_NOW, Focus, SLEEPING, WAITING};
@@ -45,10 +44,7 @@ fn panel(app: &App) -> (Vec<Line<'static>>, Option<usize>) {
         };
 
         let style = if term == DUE_NOW {
-            let late = app
-                .today
-                .and_then(Date::previous_day)
-                .is_some_and(|eve| app.todos.iter().any(|todo| todo.is_due(eve)));
+            let late = app.today.previous_day().is_some_and(|eve| app.todos.iter().any(|todo| todo.is_due(eve)));
             Style::new().bold().fg(if late { theme.alert } else { theme.due_today })
         } else if header.is_empty() {
             Style::new().bold()

@@ -7,14 +7,14 @@ use ratatui::backend::TestBackend;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Position;
 use ratatui::style::{Modifier, Style};
+use time::Date;
 use time::macros::date;
 
 pub(super) const TODAY: Date = date!(2026 - 09 - 26);
 pub(super) const MOCHA: Theme = Theme::MOCHA;
 
 pub(super) fn app_of(lines: &[&str]) -> App {
-    let mut app = App::new(lines.iter().map(|l| Todo::from_line(l)).collect());
-    app.today = Some(TODAY);
+    let mut app = App::new(lines.iter().map(|l| Todo::from_line(l)).collect(), TODAY);
     app.theme = MOCHA;
     app
 }
@@ -23,7 +23,7 @@ pub(super) fn fold_all(app: &mut App) {
     use ratatui::crossterm::event::{KeyCode, KeyEvent};
 
     for key in ['z', 'M'] {
-        app.handle_key(KeyEvent::from(KeyCode::Char(key)), TODAY);
+        app.handle_key(KeyEvent::from(KeyCode::Char(key)));
     }
 }
 
@@ -38,7 +38,7 @@ pub(super) fn render_in(app: &App, width: u16, height: u16) -> Buffer {
 /// The screen and where the terminal's cursor stands, `None` when hidden.
 pub(super) fn render_with_cursor(app: &App, width: u16, height: u16) -> (Buffer, Option<Position>) {
     let mut terminal = Terminal::new(TestBackend::new(width, height)).unwrap();
-    terminal.draw(|frame| draw(frame, app, &mut ListState::default(), TODAY)).unwrap();
+    terminal.draw(|frame| draw(frame, app, &mut ListState::default())).unwrap();
     let backend = terminal.backend();
     (backend.buffer().clone(), backend.cursor_visible().then(|| backend.cursor_position()))
 }
@@ -195,7 +195,7 @@ fn the_history_shows_its_lines_and_the_panel_in_light_grey_not_struck_through_an
     use ratatui::crossterm::event::{KeyCode, KeyEvent};
     let mut app = app_of(&["Pay +rent"]);
     app.set_history(Ok("x 2026-09-28 2026-09-01 Ship it +work @desk due:2026-09-20\n".to_string()));
-    app.handle_key(KeyEvent::from(KeyCode::Char('H')), TODAY);
+    app.handle_key(KeyEvent::from(KeyCode::Char('H')));
 
     let buffer = render_in(&app, 75, 32);
 
@@ -349,7 +349,7 @@ fn at_80_by_24_the_panel_and_the_list_stay_side_by_side() {
 }
 
 fn key_in(app: &mut App, code: ratatui::crossterm::event::KeyCode) {
-    app.handle_key(ratatui::crossterm::event::KeyEvent::from(code), TODAY);
+    app.handle_key(ratatui::crossterm::event::KeyEvent::from(code));
 }
 
 #[test]
@@ -447,7 +447,7 @@ fn q_and_ctrl_c_quit_while_the_too_small_message_is_shown() {
     let quit_by = |key: KeyEvent| {
         let mut app = app_of(&["Pay +rent"]);
         assert!(screen_text(&render_in(&app, 20, 6)).contains("too small"));
-        app.handle_key(key, TODAY);
+        app.handle_key(key);
         app.quit
     };
 
@@ -479,17 +479,17 @@ fn the_frame_that_gets_the_keys_is_thick_and_the_others_rounded_in_the_none_them
 
     assert_eq!(thick_corners(&app), [(PANEL_WIDTH + 1, 0)]);
 
-    app.handle_key(KeyEvent::from(KeyCode::Tab), TODAY);
+    app.handle_key(KeyEvent::from(KeyCode::Tab));
     assert_eq!(thick_corners(&app), [(0, 0)]);
 
-    app.handle_key(KeyEvent::from(KeyCode::Tab), TODAY);
-    app.handle_key(KeyEvent::from(KeyCode::Char('o')), TODAY);
+    app.handle_key(KeyEvent::from(KeyCode::Tab));
+    app.handle_key(KeyEvent::from(KeyCode::Char('o')));
     let popup = thick_corners(&app);
     assert_eq!(popup.len(), 1);
     assert!(![(0, 0), (PANEL_WIDTH + 1, 0)].contains(&popup[0]));
 
-    app.handle_key(KeyEvent::from(KeyCode::Esc), TODAY);
-    app.handle_key(KeyEvent::from(KeyCode::Char('?')), TODAY);
+    app.handle_key(KeyEvent::from(KeyCode::Esc));
+    app.handle_key(KeyEvent::from(KeyCode::Char('?')));
     let help = thick_corners(&app);
     assert_eq!(help.len(), 1);
     assert_ne!(help, popup);

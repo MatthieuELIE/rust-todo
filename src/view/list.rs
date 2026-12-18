@@ -12,7 +12,7 @@ use crate::todo::{DUE, Todo, parse_date};
 use crate::tui::{App, Focus, Group, Shown};
 
 /// Draws the tasks on screen under their group headers, or says there is none; `scroll` keeps the offset between frames.
-pub(super) fn draw_list(frame: &mut Frame, app: &App, area: Rect, scroll: &mut ListState, today: Date) {
+pub(super) fn draw_list(frame: &mut Frame, app: &App, area: Rect, scroll: &mut ListState) {
     let theme = &app.theme;
     let focused = matches!(app.focus, Focus::List | Focus::Search);
     let columns = Columns {
@@ -40,7 +40,7 @@ pub(super) fn draw_list(frame: &mut Frame, app: &App, area: Rect, scroll: &mut L
     } else {
         let arrow = arrow(theme, focused);
         let room = (area.width as usize).saturating_sub(arrow.width());
-        let (lines, rows, cut) = list_lines(app, shown, room, today, columns);
+        let (lines, rows, cut) = list_lines(app, shown, room, columns);
         let list = List::new(lines)
             .highlight_symbol(arrow)
             .highlight_style(highlight(theme, focused))
@@ -52,7 +52,7 @@ pub(super) fn draw_list(frame: &mut Frame, app: &App, area: Rect, scroll: &mut L
 }
 
 /// The list's lines, a blank one before each header but the first; with the indexes of the lines the cursor can stand on, and of the task lines wider than `room`.
-fn list_lines(app: &App, shown: Vec<Shown>, room: usize, today: Date, columns: Columns) -> (Vec<Line<'static>>, Vec<usize>, Vec<usize>) {
+fn list_lines(app: &App, shown: Vec<Shown>, room: usize, columns: Columns) -> (Vec<Line<'static>>, Vec<usize>, Vec<usize>) {
     let theme = &app.theme;
     let (mut lines, mut rows, mut cut) = (Vec::new(), Vec::new(), Vec::new());
 
@@ -68,7 +68,7 @@ fn list_lines(app: &App, shown: Vec<Shown>, room: usize, today: Date, columns: C
         let line = match shown {
             Shown::Header(group, count, folded) => header(theme, group, count, folded, room),
             Shown::Task(number, todo) if app.in_history => Line::from(self::number(number) + &todo.shown_line()).fg(theme.secondary),
-            Shown::Task(number, todo) => row(theme, number, todo, today, columns),
+            Shown::Task(number, todo) => row(theme, number, todo, app.today, columns),
         };
         if matches!(shown, Shown::Task(..)) && line.width() > room {
             cut.push(lines.len());

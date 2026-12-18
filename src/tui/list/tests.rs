@@ -25,7 +25,7 @@ fn x_drops_the_wait_of_the_completed_task() {
 fn enter_on_an_empty_list_opens_nothing() {
     let mut app = app_of(&[]);
 
-    app.handle_key(KeyEvent::from(KeyCode::Enter), TODAY);
+    app.handle_key(KeyEvent::from(KeyCode::Enter));
 
     assert!(!matches!(app.focus, Focus::Popup(_)));
 }
@@ -91,7 +91,7 @@ fn the_history_refuses_every_key_that_writes() {
         let mut app = history_of(&["one", "two"], &["x old", "x older"]);
         press(&mut app, "xH");
 
-        let wrote = keys.iter().fold(false, |wrote, key| app.handle_key(*key, TODAY) | wrote);
+        let wrote = keys.iter().fold(false, |wrote, key| app.handle_key(*key) | wrote);
 
         assert!(!wrote, "{keys:?}");
         assert_eq!((told(&app), app.refusal_shown()), (Some(Notice::HistoryReadOnly), true), "{keys:?}");
@@ -168,16 +168,16 @@ fn a_key_after_p_other_than_a_to_e_or_space_says_so_and_is_swallowed() {
     press(&mut app, "pq");
     assert!(!app.quit);
     press(&mut app, "p");
-    app.handle_key(enter, TODAY);
+    app.handle_key(enter);
     assert!(matches!(app.focus, Focus::List));
     press(&mut app, "j");
     assert_eq!(app.cursor, 1);
 
-    app.handle_key(enter, TODAY);
+    app.handle_key(enter);
     press(&mut app, "pA");
     assert_eq!(told(&app), Some(Notice::NotPriority));
     press(&mut app, "p");
-    app.handle_key(enter, TODAY);
+    app.handle_key(enter);
     assert_eq!(popup(&app).editor.text, "two");
     press(&mut app, "pa");
     assert_eq!(popup(&app).editor.text, "(A) two");
@@ -198,9 +198,9 @@ fn j_and_k_move_the_cursor_without_leaving_the_list() {
     assert_eq!(app.cursor, 0);
     press(&mut app, "jjj");
     assert_eq!(app.cursor, 2);
-    app.handle_key(KeyEvent::from(KeyCode::Up), TODAY);
+    app.handle_key(KeyEvent::from(KeyCode::Up));
     assert_eq!(app.cursor, 1);
-    app.handle_key(KeyEvent::from(KeyCode::Down), TODAY);
+    app.handle_key(KeyEvent::from(KeyCode::Down));
     assert_eq!(app.cursor, 2);
 }
 
@@ -223,7 +223,7 @@ fn q_and_ctrl_c_quit() {
     assert!(by_q.quit);
 
     let mut by_ctrl_c = app();
-    by_ctrl_c.handle_key(KeyEvent::new(KeyCode::Char('c'), KeyModifiers::CONTROL), TODAY);
+    by_ctrl_c.handle_key(KeyEvent::new(KeyCode::Char('c'), KeyModifiers::CONTROL));
     assert!(by_ctrl_c.quit);
 
     let mut by_ctrl_alt_c = app();
@@ -237,21 +237,21 @@ fn a_control_key_in_the_list_is_not_its_letter() {
     let control = |c| KeyEvent::new(KeyCode::Char(c), KeyModifiers::CONTROL);
     press(&mut app, "x");
 
-    assert!(!app.handle_key(control('d'), TODAY));
-    assert!(!app.handle_key(control('d'), TODAY));
-    assert!(!app.handle_key(control('u'), TODAY));
-    assert!(!app.handle_key(control('x'), TODAY));
+    assert!(!app.handle_key(control('d')));
+    assert!(!app.handle_key(control('d')));
+    assert!(!app.handle_key(control('u')));
+    assert!(!app.handle_key(control('x')));
 
     assert_eq!(told(&app), Some(Notice::Done));
     assert_eq!(shown(&app), ["two", "three"]);
     assert_eq!(app.todos.len(), 2);
 
     press(&mut app, "p");
-    assert!(!app.handle_key(control('a'), TODAY));
+    assert!(!app.handle_key(control('a')));
     assert_eq!(told(&app), Some(Notice::NotPriority));
 
     press(&mut app, "odue:");
-    app.handle_key(control('h'), TODAY);
+    app.handle_key(control('h'));
     assert_eq!(popup(&app).picker, Some(TODAY));
 }
 
@@ -261,7 +261,7 @@ fn r_in_the_history_reopens_the_task_under_the_cursor_as_todo_reopen_does_and_do
 
     assert!(!press(&mut app, "r"));
     press(&mut app, "Hj");
-    assert!(!app.handle_key(KeyEvent::new(KeyCode::Char('r'), KeyModifiers::ALT), TODAY));
+    assert!(!app.handle_key(KeyEvent::new(KeyCode::Char('r'), KeyModifiers::ALT)));
     assert!(press(&mut app, "r"));
 
     assert_eq!(lines(&app), ["one", "2026-09-01 mid"]);
@@ -325,7 +325,7 @@ fn x_dd_o_and_p_each_toast_what_they_did() {
 
     app.toast = None;
     press(&mut app, "ofour");
-    app.handle_key(enter, TODAY);
+    app.handle_key(enter);
     assert_eq!(told(&app), Some(Notice::Added { hidden: false }));
 
     app.toast = None;

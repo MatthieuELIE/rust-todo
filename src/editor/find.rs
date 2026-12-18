@@ -70,14 +70,23 @@ fn find(chars: &[char], at: usize, kind: Search, target: char, repeat: bool) -> 
 }
 
 impl Editor {
-    /// Moves the cursor as `;` or `,` (`key`) says, to where the last search leads; nothing happens when there was none.
-    pub(super) fn seek_again(&mut self, chars: &[char], key: char) {
-        let Some(last) = self.find else {
-            return;
+    /// Seeks as `;` or `,` (`key`) says, the last search again or its opposite; nothing happens when there was none.
+    pub(super) fn seek_again(&mut self, chars: &[char], pending: Option<Operator>, key: char) -> Option<String> {
+        let last = self.find?;
+        let (kind, target) = repeated(key, last);
+
+        self.seek(chars, pending, kind, target, true)
+    }
+
+    /// Seeks the character typed with `code` after `f`, `F`, `t` or `T` (`kind`), and keeps it for `;` and `,`; any other key does nothing.
+    pub(super) fn seek_typed(&mut self, chars: &[char], pending: Option<Operator>, kind: Search, code: KeyCode) -> Option<String> {
+        let KeyCode::Char(target) = code else {
+            return None;
         };
 
-        let (kind, target) = repeated(key, last);
-        self.seek(chars, None, kind, target, true);
+        self.find = Some((kind, target));
+
+        self.seek(chars, pending, kind, target, false)
     }
 
     /// Moves the cursor to the character `target` found as `kind` says, or after `d`, `c` or `y` (`pending`) acts up to it; nothing happens when it is absent.

@@ -10,25 +10,37 @@ impl Editor {
             return None;
         }
 
-        let mut copy = None;
+        let copy = self.visual_key(&chars, finding, key.code);
+        self.cursor = self.cursor.min(chars.len().saturating_sub(1));
 
-        match (finding, key.code) {
-            (_, KeyCode::Esc) | (None, KeyCode::Char('v')) => self.mode = Mode::Normal,
-            (Some(kind), KeyCode::Char(c)) => {
-                self.find = Some((kind, c));
-                self.seek(&chars, None, kind, c, false);
-            }
-            (Some(_), _) => {}
-            (None, KeyCode::Char('y')) => {
-                copy = self.selection().map(|range| self.yank(&chars, range));
-                self.mode = Mode::Normal;
-            }
-            (None, code) if Search::from_code(code).is_some() => self.finding = Search::from_code(code),
-            (None, KeyCode::Char(r @ (';' | ','))) => self.seek_again(&chars, r),
-            (None, code) => self.cursor = motion(&chars, self.cursor, code).unwrap_or(self.cursor),
+        copy
+    }
+
+    /// Applies the unmodified key `code`, after `f`, `F`, `t` or `T` (`finding`) or not.
+    fn visual_key(&mut self, chars: &[char], finding: Option<Search>, code: KeyCode) -> Option<String> {
+        if finding.is_none()
+            && let Some(kind) = Search::from_code(code)
+        {
+            self.finding = Some(kind);
+            return None;
         }
 
-        self.cursor = self.cursor.min(chars.len().saturating_sub(1));
+        let mut copy = None;
+
+        match (finding, code) {
+            (_, KeyCode::Esc) | (None, KeyCode::Char('v')) => self.mode = Mode::Normal,
+            (Some(kind), code) => {
+                self.seek_typed(chars, None, kind, code);
+            }
+            (None, KeyCode::Char('y')) => {
+                copy = self.selection().map(|range| self.yank(chars, range));
+                self.mode = Mode::Normal;
+            }
+            (None, KeyCode::Char(r @ (';' | ','))) => {
+                self.seek_again(chars, None, r);
+            }
+            (None, code) => self.cursor = motion(chars, self.cursor, code).unwrap_or(self.cursor),
+        }
 
         copy
     }

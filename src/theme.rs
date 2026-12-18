@@ -204,3 +204,7 @@ impl Default for Theme {
         Theme::TERMINAL
     }
 }
+
+pub fn untested() -> u32 {
+    1
+}

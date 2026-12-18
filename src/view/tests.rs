@@ -44,14 +44,7 @@ pub(super) fn render_with_cursor(app: &App, width: u16, height: u16) -> (Buffer,
 }
 
 pub(super) fn rows(buffer: &Buffer) -> Vec<String> {
-    let row = |y| {
-        (0..buffer.area.width)
-            .map(|x| buffer[(x, y)].symbol())
-            .collect::<String>()
-            .trim_end()
-            .to_string()
-    };
-    (0..buffer.area.height).map(row).collect()
+    columns(buffer, 0, buffer.area.width)
 }
 
 /// Rows of the panel card's inside.

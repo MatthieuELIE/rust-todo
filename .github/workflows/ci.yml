@@ -34,6 +34,31 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - run: cargo test --locked
 
+  mutants:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: cargo install cargo-mutants --version 27.1.0 --locked
+      - name: Mutate the lines of the pull request
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git diff "origin/${BASE_REF}...HEAD" > pr.diff
+          status=0
+          cargo mutants --in-diff pr.diff --jobs 2 || status=$?
+          # Exit 2 is a missed mutant and fails the job; exit 3 is a timeout and passes.
+          if [ "$status" -eq 3 ] && [ ! -s mutants.out/missed.txt ]; then
+            exit 0
+          fi
+          exit "$status"
+
   lint:
     runs-on: ubuntu-latest
     steps:

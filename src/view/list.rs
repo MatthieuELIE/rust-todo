@@ -150,7 +150,11 @@ fn row(theme: &Theme, number: usize, todo: &Todo, today: Date, columns: Columns)
     }
     spans.extend(words(theme, &todo.description, Some(today)).into_iter().map(|span| {
         let late = span.content.strip_prefix(DUE).is_some_and(|value| is_late(value, today));
-        if late { span.bold() } else { span }
+        if late {
+            span.bold()
+        } else {
+            span
+        }
     }));
     Line::from(spans)
 }
@@ -163,7 +167,11 @@ fn header(theme: &Theme, group: Group, count: usize, folded: bool, width: usize)
     };
 
     let count = format!(" ({count})");
-    let end = if folded { " ▸" } else { "" };
+    let end = if folded {
+        " ▸"
+    } else {
+        ""
+    };
     let rule = "─".repeat(width.saturating_sub(count.len() + title.len() + 4 + end.chars().count()));
     Line::from_iter([
         count.fg(theme.tertiary),

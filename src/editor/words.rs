@@ -130,7 +130,11 @@ fn next_end(chars: &[char], at: usize, big: bool) -> usize {
     while i < chars.len() && class(chars[i], big) == Class::Blank {
         i += 1;
     }
-    if i < chars.len() { run_end(chars, i, big) } else { at }
+    if i < chars.len() {
+        run_end(chars, i, big)
+    } else {
+        at
+    }
 }
 
 /// Last character of the run of characters of the same class as the one at `at`.

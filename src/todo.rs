@@ -70,9 +70,17 @@ impl Todo {
     /// Parse a todo.txt line, leaving anything unrecognised in the description.
     pub fn from_line(line: &str) -> Self {
         let done = line.starts_with("x ");
-        let mut rest = if done { &line[2..] } else { line };
+        let mut rest = if done {
+            &line[2..]
+        } else {
+            line
+        };
 
-        let completed = if done { strip_date(&mut rest) } else { None };
+        let completed = if done {
+            strip_date(&mut rest)
+        } else {
+            None
+        };
         let priority = strip_priority(&mut rest);
         let created = strip_date(&mut rest);
 
@@ -98,7 +106,11 @@ impl Todo {
 
     /// Refuse a task whose description has no text word.
     pub fn check_text(&self) -> Result<(), String> {
-        if self.has_text() { Ok(()) } else { Err(NO_TEXT.to_string()) }
+        if self.has_text() {
+            Ok(())
+        } else {
+            Err(NO_TEXT.to_string())
+        }
     }
 
     /// Whether the description has a word that is not a `+project`, `@context`, `key:` word, priority or date.

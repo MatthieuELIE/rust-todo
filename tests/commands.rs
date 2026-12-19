@@ -130,10 +130,13 @@ fn add_stamps_an_undated_task_with_the_day() {
     let text = std::fs::read_to_string(&file).unwrap();
     let (date, rest) = text.split_at(10);
     assert_eq!(rest, " Buy bread\n");
-    let dated = date
-        .bytes()
-        .enumerate()
-        .all(|(i, byte)| if i == 4 || i == 7 { byte == b'-' } else { byte.is_ascii_digit() });
+    let dated = date.bytes().enumerate().all(|(i, byte)| {
+        if i == 4 || i == 7 {
+            byte == b'-'
+        } else {
+            byte.is_ascii_digit()
+        }
+    });
     assert!(dated, "{date}");
 }
 

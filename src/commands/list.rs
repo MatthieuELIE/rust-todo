@@ -67,14 +67,13 @@ pub(super) fn list(todos: &[Todo], listing: Listing, since: Option<Date>, terms:
             Listing::Sleeping => "nothing sleeping",
         };
 
-        eprintln!(
-            "{}",
-            if terms.is_empty() {
-                nothing
-            } else {
-                "no matching task"
-            }
-        );
+        let message = if terms.is_empty() {
+            nothing
+        } else {
+            "no matching task"
+        };
+
+        eprintln!("{message}");
     }
 
     for (number, todo) in tasks {

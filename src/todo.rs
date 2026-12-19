@@ -107,10 +107,10 @@ impl Todo {
     /// Refuse a task whose description has no text word.
     pub fn check_text(&self) -> Result<(), String> {
         if self.has_text() {
-            Ok(())
-        } else {
-            Err(NO_TEXT.to_string())
+            return Ok(());
         }
+
+        Err(NO_TEXT.to_string())
     }
 
     /// Whether the description has a word that is not a `+project`, `@context`, `key:` word, priority or date.

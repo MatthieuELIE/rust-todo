@@ -131,10 +131,10 @@ fn next_end(chars: &[char], at: usize, big: bool) -> usize {
         i += 1;
     }
     if i < chars.len() {
-        run_end(chars, i, big)
-    } else {
-        at
+        return run_end(chars, i, big);
     }
+
+    at
 }
 
 /// Last character of the run of characters of the same class as the one at `at`.

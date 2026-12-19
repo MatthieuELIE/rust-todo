@@ -226,15 +226,13 @@ fn apply(plan: Plan, path: &Path, done_path: &Path, theme: &Theme) -> ExitCode {
         let _ = writeln!(io::stdout(), "{verb}: {}", list::shown(theme, &todo, today()));
     }
     if let Some(count) = plan.archived {
-        let _ = writeln!(
-            io::stdout(),
-            "{count} task{} archived",
-            if count == 1 {
-                ""
-            } else {
-                "s"
-            }
-        );
+        let plural = if count == 1 {
+            ""
+        } else {
+            "s"
+        };
+
+        let _ = writeln!(io::stdout(), "{count} task{plural} archived");
     }
 
     ExitCode::SUCCESS

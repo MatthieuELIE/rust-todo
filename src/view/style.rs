@@ -11,10 +11,10 @@ use crate::todo::{DUE, Todo, parse_date};
 /// The glyph and the space after it when `icons` is on, else nothing.
 pub(super) fn icon(icons: bool, glyph: char) -> String {
     if icons {
-        format!("{glyph} ")
-    } else {
-        String::new()
+        return format!("{glyph} ");
     }
+
+    String::new()
 }
 
 /// Words of `text`, a `due:` date styled against `today` when given, any other word by `tag_style`, with the spaces between them kept.
@@ -59,13 +59,13 @@ pub(super) fn tag_style(theme: &Theme, word: &str) -> Style {
 
 /// A zone's card: a border rounded, or thick and in the accent when the zone gets the keys.
 pub(super) fn card(theme: &Theme, focused: bool) -> Block<'static> {
-    Block::bordered()
-        .border_type(border_type(focused))
-        .border_style(Style::new().fg(if focused {
-            theme.accent
-        } else {
-            theme.structure
-        }))
+    let color = if focused {
+        theme.accent
+    } else {
+        theme.structure
+    };
+
+    Block::bordered().border_type(border_type(focused)).border_style(Style::new().fg(color))
 }
 
 /// Border of a frame: thick when it gets the keys, rounded otherwise.
@@ -79,33 +79,37 @@ fn border_type(focused: bool) -> BorderType {
 
 /// A floating window's frame: on a raised background, its border thick and in the accent when it gets the keys, rounded otherwise, its titles bold.
 pub(super) fn floating(theme: &Theme, focused: bool) -> Block<'static> {
+    let color = if focused {
+        theme.accent
+    } else {
+        theme.separator
+    };
+
     Block::bordered()
         .border_type(border_type(focused))
-        .border_style(Style::new().fg(if focused {
-            theme.accent
-        } else {
-            theme.separator
-        }))
+        .border_style(Style::new().fg(color))
         .title_style(Style::new().fg(theme.primary).bold())
         .style(Style::new().bg(theme.raised))
 }
 
 /// The cursor's mark, in the accent when its zone gets the keys.
 pub(super) fn arrow(theme: &Theme, focused: bool) -> Span<'static> {
-    "→ ".fg(if focused {
+    let color = if focused {
         theme.accent
     } else {
         theme.tertiary
-    })
+    };
+
+    "→ ".fg(color)
 }
 
 /// Style of the row under the cursor: highlighted only when its zone gets the keys.
 pub(super) fn highlight(theme: &Theme, focused: bool) -> Style {
     if focused {
-        Style::new().bg(theme.selected)
-    } else {
-        Style::new()
+        return Style::new().bg(theme.selected);
     }
+
+    Style::new()
 }
 
 /// Colour of a priority, `A` to `E`.

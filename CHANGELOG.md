@@ -5,11 +5,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-### Fixed
-
-- `gx` refuses a value that starts with `-` and opens nothing, so a task file cannot hand an option to the program of `[open]`. See [`[open]`](docs/config.md#open).
-- `yy` copies a task with each character that `todo list` shows as `�` replaced by it, and `gx` refuses a value that holds one, so bidi and zero-width characters do not travel unseen.
-
 ### Added
 
 - Each release carries a binary for macOS on Apple Silicon, which `brew install matthieuelie/tap/todo` installs.
@@ -25,6 +20,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- `gx` refuses a value that starts with `-` and opens nothing, so a task file cannot hand an option to the program of `[open]`. See [`[open]`](docs/config.md#open).
+- `yy` copies a task with each character that `todo list` shows as `�` replaced by it, and `gx` refuses a value that holds one, so bidi and zero-width characters do not travel unseen.
 - A crash of the interactive list no longer leaves the shell with bracketed paste on and the cursor in the list's shape.
 - A save refused while the file cannot be read either no longer drops the task `x` completed from the list: the list goes back to the last text the file held, and the next save keeps the task. See [Messages](docs/messages.md#interactive-list).
 - A popup validation refused because the file cannot be read now leaves the popup open with its text, instead of closing it and losing what was typed.

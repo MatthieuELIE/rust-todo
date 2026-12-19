@@ -15,7 +15,7 @@ brew install matthieuelie/tap/todo
 Elsewhere, build it with Rust 1.89 or later:
 
 ```sh
-cargo install --locked --git https://github.com/MatthieuELIE/rust-todo --tag v0.9.3
+cargo install --locked --git https://github.com/MatthieuELIE/rust-todo --tag v0.10.0
 ```
 
 This puts `todo` in `~/.cargo/bin`; drop `--tag` for the latest `main`, or run `cargo install --locked --path .` in a clone.

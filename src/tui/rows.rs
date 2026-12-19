@@ -3,7 +3,11 @@ use super::*;
 impl App {
     /// The tasks the list shows: those of the task file, or of `done.txt` in the history.
     fn source(&self) -> &[Todo] {
-        if self.in_history { &self.history } else { &self.todos }
+        if self.in_history {
+            &self.history
+        } else {
+            &self.todos
+        }
     }
 
     /// Tasks having `terms`, numbered: the pending ones of the task file by priority, or the history from its last line.

@@ -234,7 +234,13 @@ fn a_cut_history_row_ends_with_an_ellipsis_and_one_that_fits_does_not() {
 fn a_scrolled_list_ends_each_visible_cut_row_with_an_ellipsis_and_nothing_else() {
     let long = "w".repeat(60);
     let lines: Vec<String> = (1..=12)
-        .map(|i| if i == 8 { "seven".to_string() } else { format!("{long}{i}") })
+        .map(|i| {
+            if i == 8 {
+                "seven".to_string()
+            } else {
+                format!("{long}{i}")
+            }
+        })
         .collect();
     let mut app = app_of(&lines.iter().map(String::as_str).collect::<Vec<_>>());
     let at_top = rows(&render_in(&app, 50, 10));

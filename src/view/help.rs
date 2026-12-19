@@ -206,7 +206,11 @@ fn help_lines(theme: &Theme, text: &'static str) -> Vec<Line<'static>> {
     text.lines()
         .map(|line| {
             let (key, action) = line.split_at(line.char_indices().nth(13).map_or(line.len(), |(i, _)| i));
-            let alternatives: Vec<&str> = if key.trim_end() == "/" { vec![key] } else { key.split('/').collect() };
+            let alternatives: Vec<&str> = if key.trim_end() == "/" {
+                vec![key]
+            } else {
+                key.split('/').collect()
+            };
             let mut spans = Vec::new();
 
             for (i, alternative) in alternatives.into_iter().enumerate() {

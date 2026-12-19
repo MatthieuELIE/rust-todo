@@ -149,7 +149,11 @@ impl Editor {
             return;
         }
 
-        let old = if todo.priority.is_some() { 4 } else { 0 };
+        let old = if todo.priority.is_some() {
+            4
+        } else {
+            0
+        };
 
         let new = if c == ' ' {
             String::new()

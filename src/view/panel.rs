@@ -4,6 +4,7 @@ use ratatui::style::{Color, Style, Stylize};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{List, ListState};
 
+use super::cut::{cut, drawn_width, graphemes};
 use super::style::{arrow, card, highlight, icon, tag_style};
 use crate::theme::Theme;
 use crate::tui::{App, DUE_NOW, Focus, SLEEPING, WAITING};
@@ -15,20 +16,23 @@ const DUE_ICON: char = '\u{f073}';
 const WAITING_ICON: char = '\u{f252}';
 const SLEEPING_ICON: char = '\u{f186}';
 
-/// Width of the filter panel's card, its borders included.
+/// Width of the filter panel's card beside the list, its borders included.
 pub(super) const PANEL_WIDTH: u16 = 22;
+
+/// Columns of the card an entry takes around its name: borders, marker, the space before the count, the count and the margin after it.
+const ENTRY_CHROME_WIDTH: u16 = 9;
 
 /// Draws the filter panel's card in `area`, the active filter's row highlighted.
 pub(super) fn draw_panel(frame: &mut Frame, app: &App, area: Rect) {
     let theme = &app.theme;
-    let (entries, row) = panel(app);
+    let (entries, row) = panel(app, area.width);
     let focused = matches!(app.focus, Focus::Panel);
     let panel = List::new(entries).highlight_style(highlight(theme, focused)).block(card(theme, focused));
     frame.render_stateful_widget(panel, area, &mut ListState::default().with_selected(row));
 }
 
 /// Rows of the filter panel, entries under their section headers, and the row of the active filter when it is among them.
-fn panel(app: &App) -> (Vec<Line<'static>>, Option<usize>) {
+fn panel(app: &App, width: u16) -> (Vec<Line<'static>>, Option<usize>) {
     let filters = app.filters();
     let active = app.filter_row(&filters);
     let (mut lines, mut row) = (Vec::new(), None);
@@ -47,7 +51,7 @@ fn panel(app: &App) -> (Vec<Line<'static>>, Option<usize>) {
             row = Some(lines.len());
         }
 
-        lines.push(entry(app, term, *count, is_active));
+        lines.push(entry(app, term, *count, is_active, width));
     }
 
     (lines, row)
@@ -81,12 +85,39 @@ fn header_indent(icons: bool) -> &'static str {
     " "
 }
 
-/// The row of the filter `term`: its marker, its icon and name, its `count`.
-fn entry(app: &App, term: &str, count: usize, active: bool) -> Line<'static> {
+/// The row of the filter `term` in a card `width` columns wide: its marker, its icon and name, its `count`.
+fn entry(app: &App, term: &str, count: usize, active: bool, width: u16) -> Line<'static> {
     let theme = &app.theme;
-    let name = Span::styled(format!("{:<13.13}", format!("{}{term}", entry_icon(app, term))), entry_style(app, term));
+    let name = format!("{}{term}", entry_icon(app, term));
+    let name = name_column(&name, width, entry_style(app, term));
+    let count = [" ".into(), format!("{count:>3}").fg(theme.tertiary)];
 
-    Line::from_iter([marker(app, active), name, " ".into(), format!("{count:>3}").fg(theme.tertiary)])
+    Line::from_iter([marker(app, active)].into_iter().chain(name).chain(count))
+}
+
+/// `name` over the columns a card `width` columns wide gives it; only a card wider than `PANEL_WIDTH` marks a cut.
+fn name_column(name: &str, width: u16, style: Style) -> Vec<Span<'static>> {
+    let room = usize::from(width.saturating_sub(ENTRY_CHROME_WIDTH));
+
+    if width <= PANEL_WIDTH {
+        return vec![Span::styled(format!("{name:<room$.room$}"), style)];
+    }
+
+    grapheme_spans(&padded(cut(name, room), room), style)
+}
+
+/// One span per grapheme of `text`.
+fn grapheme_spans(text: &str, style: Style) -> Vec<Span<'static>> {
+    // A `Line` places the next span by the width of the whole string, which counts a lam-alef pair
+    // as one column where ratatui draws two.
+    graphemes(text).into_iter().map(|grapheme| Span::styled(grapheme, style)).collect()
+}
+
+/// `name` followed by the spaces that fill `room` columns.
+fn padded(name: String, room: usize) -> String {
+    let blank = room.saturating_sub(drawn_width(&name));
+
+    format!("{name}{}", " ".repeat(blank))
 }
 
 /// The arrow of the active row, two spaces for the others.

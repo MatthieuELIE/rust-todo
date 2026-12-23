@@ -1,5 +1,6 @@
-use super::super::tests::{MOCHA, app_of, app_with_every_entry, glyph_cells, panel_rows, render_in};
+use super::super::tests::{MOCHA, app_of, app_with_every_entry, glyph_cells, panel_rows, render_in, rows};
 use super::*;
+use ratatui::crossterm::event::{KeyCode, KeyEvent};
 use ratatui::style::Modifier;
 
 #[test]
@@ -127,4 +128,78 @@ fn icons_do_not_change_the_width_of_the_panel_entries() {
     };
     assert_eq!(entries(&plain), entries(&iconed));
     assert!(entries(&plain).len() >= 5);
+}
+
+fn lone_panel_rows(lines: &[&str], width: u16) -> Vec<String> {
+    let mut app = app_of(lines);
+    app.handle_key(KeyEvent::from(KeyCode::Tab));
+
+    rows(&render_in(&app, width, 10))
+}
+
+#[test]
+fn below_70_columns_the_lone_panel_takes_the_whole_width_with_its_counts_on_the_right_edge() {
+    for width in [40, 60, 69] {
+        let rows = lone_panel_rows(&["Pay +rent"], width);
+        let inner = usize::from(width) - 2;
+
+        assert_eq!(rows[0], format!("┏{}┓", "━".repeat(inner)), "{width}");
+        assert_eq!(rows[1], format!("┃{:<1$}  1 ┃", "→ All tasks", inner - 4), "{width}");
+    }
+}
+
+#[test]
+fn the_lone_panel_shows_whole_a_name_longer_than_13_characters_that_fits_in_the_card() {
+    let rows = lone_panel_rows(&["Pay +lesateliersdejulia"], 60);
+
+    assert_eq!(rows[4], format!("┃  {:<51}   1 ┃", "+lesateliersdejulia"));
+}
+
+#[test]
+fn the_lone_panel_shows_whole_a_name_that_exactly_fills_the_card() {
+    let name = "+".to_string() + &"a".repeat(30);
+
+    let rows = lone_panel_rows(&[&format!("Pay {name}")], 40);
+
+    assert_eq!(rows[4], format!("┃  {name}   1 ┃"));
+}
+
+#[test]
+fn the_lone_panel_ends_a_name_too_long_for_the_card_with_an_ellipsis_before_its_count() {
+    let rows = lone_panel_rows(&["Pay +abcdefghijklmnopqrstuvwxyzabcdefgh"], 40);
+
+    assert_eq!(rows[4], "┃  +abcdefghijklmnopqrstuvwxyzabc…   1 ┃");
+}
+
+#[test]
+fn the_lone_panel_counts_columns_to_cut_a_name_of_wide_characters() {
+    let name = "+".to_string() + &"漢".repeat(20);
+
+    let rows = lone_panel_rows(&[&format!("Pay {name}")], 40);
+
+    let shown = format!("+{}…", "漢 ".repeat(14));
+    assert_eq!(rows[4], format!("┃  {shown}    1 ┃"));
+}
+
+#[test]
+fn at_70_columns_the_panel_keeps_its_cut_at_13_characters_icon_included() {
+    let mut app = app_of(&["Pay +abcdefghijklmnopqrst"]);
+    app.icons = true;
+    app.handle_key(KeyEvent::from(KeyCode::Tab));
+
+    let buffer = render_in(&app, 70, 10);
+
+    assert_eq!(panel_rows(&buffer)[4], "  +abcdefghijkl   1");
+}
+
+#[test]
+fn the_lone_panel_measures_a_name_of_lam_alef_pairs_as_it_is_drawn() {
+    let long = "+".to_string() + &"لا".repeat(20);
+    let short = "+".to_string() + &"لا".repeat(5);
+
+    let cut_rows = lone_panel_rows(&[&format!("Pay {long}")], 40);
+    let whole_rows = lone_panel_rows(&[&format!("Pay {short}")], 40);
+
+    assert_eq!(cut_rows[4], format!("┃  +{}ل…   1 ┃", "لا".repeat(14)));
+    assert_eq!(whole_rows[4], format!("┃  {short}{}   1 ┃", " ".repeat(20)));
 }

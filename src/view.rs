@@ -92,8 +92,7 @@ fn draw_main(frame: &mut Frame, app: &App, area: Rect, scroll: &mut ListState) {
     }
 
     if matches!(app.focus, Focus::Panel) {
-        let [panel_area] = Layout::horizontal([Constraint::Length(PANEL_WIDTH)]).areas(area);
-        draw_panel(frame, app, panel_area);
+        draw_panel(frame, app, area);
         return;
     }
 
@@ -123,6 +122,7 @@ pub fn draw_error(frame: &mut Frame, theme: &Theme, message: &str) {
     frame.render_widget(Paragraph::new(text).wrap(Wrap { trim: false }), frame.area());
 }
 
+mod cut;
 mod details;
 mod help;
 mod list;

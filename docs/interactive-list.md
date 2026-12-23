@@ -88,6 +88,7 @@ A program that starts and then fails says nothing.
 
 `?` shows every key, grouped by mode, each mode's name in a block like the status bar's.
 The mode you opened it from is in peach, the others greyed.
+Opened from the list of the history, the `LIST` section is titled `HISTORY`, its keys unchanged.
 The list, the filter panel and the search are in the left column, the popup's insert and normal modes and the calendar in the right one; a terminal too narrow for two columns gets one.
 
 When the box does not fit the height, it scrolls.

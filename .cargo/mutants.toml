@@ -17,5 +17,5 @@ exclude_re = [
     'src/tui/popup\.rs:(47:64|57:69): replace \| with \^ in App::popup_key',
     # The help has 44 lines in two columns and 77 in one, always above HELP_MAX_HEIGHT - 4, so the height is always capped and there is always something to scroll.
     'src/view/help\.rs:116:25: replace \+ with [-*] in draw_help',
-    'src/view/help\.rs:(150:12: replace > with >= in hint|129:12: replace > with >= in draw_help)',
+    'src/view/help\.rs:(153:12: replace > with >= in hint|129:12: replace > with >= in draw_help)',
 ]

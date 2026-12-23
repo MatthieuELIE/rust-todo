@@ -59,13 +59,18 @@ pub(super) fn tag_style(theme: &Theme, word: &str) -> Style {
 
 /// A zone's card: a border rounded, or thick and in the accent when the zone gets the keys.
 pub(super) fn card(theme: &Theme, focused: bool) -> Block<'static> {
-    let color = if focused {
-        theme.accent
-    } else {
-        theme.structure
-    };
+    let color = focus_color(theme, focused, theme.structure);
 
     Block::bordered().border_type(border_type(focused)).border_style(Style::new().fg(color))
+}
+
+/// The accent for a zone that gets the keys, `unfocused` otherwise.
+fn focus_color(theme: &Theme, focused: bool, unfocused: Color) -> Color {
+    if focused {
+        return theme.accent;
+    }
+
+    unfocused
 }
 
 /// Border of a frame: thick when it gets the keys, rounded otherwise.
@@ -79,11 +84,7 @@ fn border_type(focused: bool) -> BorderType {
 
 /// A floating window's frame: on a raised background, its border thick and in the accent when it gets the keys, rounded otherwise, its titles bold.
 pub(super) fn floating(theme: &Theme, focused: bool) -> Block<'static> {
-    let color = if focused {
-        theme.accent
-    } else {
-        theme.separator
-    };
+    let color = focus_color(theme, focused, theme.separator);
 
     Block::bordered()
         .border_type(border_type(focused))
@@ -94,11 +95,7 @@ pub(super) fn floating(theme: &Theme, focused: bool) -> Block<'static> {
 
 /// The cursor's mark, in the accent when its zone gets the keys.
 pub(super) fn arrow(theme: &Theme, focused: bool) -> Span<'static> {
-    let color = if focused {
-        theme.accent
-    } else {
-        theme.tertiary
-    };
+    let color = focus_color(theme, focused, theme.tertiary);
 
     "→ ".fg(color)
 }

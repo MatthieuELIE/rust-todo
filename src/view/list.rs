@@ -167,11 +167,7 @@ fn header(theme: &Theme, group: Group, count: usize, folded: bool, width: usize)
     };
 
     let count = format!(" ({count})");
-    let end = if folded {
-        " ▸"
-    } else {
-        ""
-    };
+    let end = fold_mark(folded);
     let rule = "─".repeat(width.saturating_sub(count.len() + title.len() + 4 + end.chars().count()));
     Line::from_iter([
         count.fg(theme.tertiary),
@@ -181,6 +177,14 @@ fn header(theme: &Theme, group: Group, count: usize, folded: bool, width: usize)
         rule.fg(theme.structure),
         end.into(),
     ])
+}
+
+fn fold_mark(folded: bool) -> &'static str {
+    if folded {
+        return " ▸";
+    }
+
+    ""
 }
 
 #[cfg(test)]

@@ -302,4 +302,4 @@ pub fn run(command: Commands, path: PathBuf, theme: Theme) -> ExitCode {
     }
 }
 
-pub(crate) mod list;
+mod list;

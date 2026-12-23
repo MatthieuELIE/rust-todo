@@ -114,8 +114,7 @@ fn kind_style(app: &App, term: &str) -> Style {
     let theme = &app.theme;
 
     if term == DUE_NOW {
-        let late = app.today.previous_day().is_some_and(|eve| app.todos.iter().any(|todo| todo.is_due(eve)));
-        return Style::new().bold().fg(due_now_color(theme, late));
+        return Style::new().bold().fg(due_now_color(theme, has_late_task(app)));
     }
 
     if section(term.chars().next()).0.is_empty() {
@@ -123,6 +122,13 @@ fn kind_style(app: &App, term: &str) -> Style {
     }
 
     tag_style(theme, term)
+}
+
+/// Whether a task the `Due` entry shows is overdue.
+fn has_late_task(app: &App) -> bool {
+    app.today
+        .previous_day()
+        .is_some_and(|eve| app.todos.iter().any(|todo| todo.is_due_now(app.today) && todo.is_due(eve)))
 }
 
 /// The colour of the due filter, alert when a task is late.

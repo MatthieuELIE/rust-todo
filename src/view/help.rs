@@ -4,7 +4,7 @@ use ratatui::style::{Style, Stylize};
 use ratatui::text::Line;
 use ratatui::widgets::{Clear, Padding, Paragraph, Scrollbar, ScrollbarOrientation, ScrollbarState};
 
-use super::status::mode_name;
+use super::status::{mode_name, status_mode};
 use super::style::{floating, mode_block};
 use crate::theme::Theme;
 use crate::tui::App;
@@ -134,15 +134,18 @@ pub(super) fn draw_help(frame: &mut Frame, app: &App, scroll: u16, area: Rect) {
 /// The columns of lines of the help: two of sections when `width` holds them, else one.
 fn columns(app: &App, width: u16) -> Vec<Vec<Line<'static>>> {
     let theme = &app.theme;
-    let lit = mode_name(&app.under_help);
+    let covered = mode_name(&app.under_help);
+    let shown = status_mode(app, &app.under_help);
     let sections = sections();
+
+    let mut groups = vec![sections.as_slice()];
 
     if width >= TWO_COLUMNS_WIDTH {
         let (left, right) = sections.split_at(LEFT_SECTIONS);
-        return vec![column_lines(theme, left, lit), column_lines(theme, right, lit)];
+        groups = vec![left, right];
     }
 
-    vec![column_lines(theme, &sections, lit)]
+    groups.into_iter().map(|group| column_lines(theme, group, covered, shown)).collect()
 }
 
 /// The hint under the box: `j/k scroll` when `max` leaves something to scroll.
@@ -186,8 +189,8 @@ fn sections() -> Vec<&'static str> {
     HELP.split("\n\n").collect()
 }
 
-/// The lines of `sections` one under the other, a blank line between two sections, the one named `lit` lit.
-fn column_lines(theme: &Theme, sections: &[&'static str], lit: &str) -> Vec<Line<'static>> {
+/// The lines of `sections` one under the other, a blank line between two sections, the one named `covered` lit and titled `shown`.
+fn column_lines(theme: &Theme, sections: &[&'static str], covered: &str, shown: &str) -> Vec<Line<'static>> {
     let mut lines = Vec::new();
 
     for (i, section) in sections.iter().enumerate() {
@@ -195,10 +198,22 @@ fn column_lines(theme: &Theme, sections: &[&'static str], lit: &str) -> Vec<Line
             lines.push(Line::default());
         }
         let (name, keys) = section.split_once('\n').unwrap_or((section, ""));
-        lines.push(Line::from(mode_block(theme, name, name == lit)));
+        lines.push(heading(theme, name, covered, shown));
         lines.extend(help_lines(theme, keys));
     }
     lines
+}
+
+/// The title of the section `name`: lit and reading `shown` when it is the `covered` one.
+fn heading(theme: &Theme, name: &str, covered: &str, shown: &str) -> Line<'static> {
+    let lit = name == covered;
+    let mut title = name;
+
+    if lit {
+        title = shown;
+    }
+
+    Line::from(mode_block(theme, title, lit))
 }
 
 /// Key lines of the help: keys bold, the `/` between alternatives and actions greyed.

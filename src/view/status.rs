@@ -25,20 +25,20 @@ pub(super) fn mode_name(focus: &Focus) -> &'static str {
     }
 }
 
-/// The mode the status bar shows: `HISTORY` in place of `LIST` while the History has the keys.
-fn status_mode(app: &App) -> &'static str {
-    if app.in_history && matches!(app.focus, Focus::List) {
+/// The mode shown for `focus`: `HISTORY` in place of `LIST` in the History.
+pub(super) fn status_mode(app: &App, focus: &Focus) -> &'static str {
+    if app.in_history && matches!(focus, Focus::List) {
         return "HISTORY";
     }
 
-    mode_name(&app.focus)
+    mode_name(focus)
 }
 
 /// Draws the status bar: mode block and active filters on the left, or the toast in their place, the keys of a command under way and `? help` on the right.
 pub(super) fn draw_status(frame: &mut Frame, app: &App, area: Rect) {
     let theme = &app.theme;
 
-    let mode = status_mode(app);
+    let mode = status_mode(app, &app.focus);
 
     let filters = if matches!(app.focus, Focus::Search) {
         format!("/{}▌", app.search)

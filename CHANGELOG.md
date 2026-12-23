@@ -12,6 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - The `Due` entry of the filter panel is red only when a task it shows is overdue: an overdue Sleeping task no longer turns it red. See [Interactive list](docs/interactive-list.md#filter-panel).
+- The help opened from the list of the history titles its first section `HISTORY` and lights it, as the status bar names that mode, instead of `LIST`. See [Interactive list](docs/interactive-list.md#help).
 
 ## [0.10.0] - 2026-12-19
 

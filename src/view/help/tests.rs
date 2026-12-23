@@ -2,6 +2,7 @@ use super::super::tests::{MOCHA, TODAY, add_popup, app_of, render_in, rows};
 use crate::editor::Mode;
 use crate::tui::{App, Focus};
 use ratatui::buffer::{Buffer, Cell};
+use ratatui::crossterm::event::{KeyCode, KeyEvent};
 use ratatui::style::Modifier;
 
 fn help_app(focus: Focus) -> App {
@@ -360,4 +361,38 @@ fn the_help_scrollbar_thumb_sits_at_the_top_of_the_track_before_any_scroll_and_o
 
     assert_eq!(thumb(0), [2, 3, 4, 5]);
     assert_eq!(thumb(u16::MAX), [12, 13, 14, 15]);
+}
+
+/// The help's screen after `keys` are pressed from the list, then `?`, and whether each named section of the left column is lit, `None` when it is not on screen.
+fn headings_after(keys: &[KeyCode], names: [&str; 3]) -> [Option<bool>; 3] {
+    let mut app = app_of(&["Pay +rent"]);
+
+    for &key in keys.iter().chain(&[KeyCode::Char('?')]) {
+        app.handle_key(KeyEvent::from(key));
+    }
+
+    let buffer = render_in(&app, 109, 40);
+    let rows = rows(&buffer);
+    names.map(|name| header(&rows, 0, name).map(|y| buffer[(13, y as u16)].bg == MOCHA.accent))
+}
+
+#[test]
+fn the_help_opened_from_the_history_list_titles_its_first_section_history_and_lights_it() {
+    let headings = headings_after(&[KeyCode::Char('H')], ["HISTORY", "LIST", "PANEL"]);
+
+    assert_eq!(headings, [Some(true), None, Some(false)]);
+}
+
+#[test]
+fn the_help_opened_from_the_history_panel_lights_panel_and_keeps_the_name_of_list() {
+    let headings = headings_after(&[KeyCode::Char('H'), KeyCode::Tab], ["HISTORY", "LIST", "PANEL"]);
+
+    assert_eq!(headings, [None, Some(false), Some(true)]);
+}
+
+#[test]
+fn the_help_opened_from_the_task_list_lights_list() {
+    let headings = headings_after(&[], ["HISTORY", "LIST", "PANEL"]);
+
+    assert_eq!(headings, [None, Some(true), Some(false)]);
 }

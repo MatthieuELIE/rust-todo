@@ -262,7 +262,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Tasks holding a `wait:` word are gathered under a `Waiting` entry of the filter panel, and the popup completes `wait:` values as it does projects and contexts.
 - A details card under the list shows the task under the cursor.
 - The popup's line is coloured as it is typed, and the terminal's cursor is a bar in insert mode and a block in normal mode.
-- A documentation in `docs/`, published at <https://matthieuelie.github.io/rust-todo/>.
+- A documentation in `docs/`, published at <https://matthieuelie.github.io/todo/>.
 
 ### Changed
 
@@ -288,25 +288,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 First tagged version: the command line (`add`, `list`, `do`, `remove`) and the interactive list with its filter panel, search, priority groups, undo and popup.
 
-[0.10.0]: https://github.com/MatthieuELIE/rust-todo/compare/v0.9.3...v0.10.0
-[0.9.3]: https://github.com/MatthieuELIE/rust-todo/compare/v0.9.2...v0.9.3
-[0.9.2]: https://github.com/MatthieuELIE/rust-todo/compare/v0.9.1...v0.9.2
-[0.9.1]: https://github.com/MatthieuELIE/rust-todo/compare/v0.9.0...v0.9.1
-[0.9.0]: https://github.com/MatthieuELIE/rust-todo/compare/v0.8.4...v0.9.0
-[0.8.4]: https://github.com/MatthieuELIE/rust-todo/compare/v0.8.3...v0.8.4
-[0.8.3]: https://github.com/MatthieuELIE/rust-todo/compare/v0.8.2...v0.8.3
-[0.8.2]: https://github.com/MatthieuELIE/rust-todo/compare/v0.8.1...v0.8.2
-[0.8.1]: https://github.com/MatthieuELIE/rust-todo/compare/v0.8.0...v0.8.1
-[0.8.0]: https://github.com/MatthieuELIE/rust-todo/compare/v0.7.3...v0.8.0
-[0.7.3]: https://github.com/MatthieuELIE/rust-todo/compare/v0.7.2...v0.7.3
-[0.7.2]: https://github.com/MatthieuELIE/rust-todo/compare/v0.7.1...v0.7.2
-[0.7.1]: https://github.com/MatthieuELIE/rust-todo/compare/v0.7.0...v0.7.1
-[0.7.0]: https://github.com/MatthieuELIE/rust-todo/compare/v0.6.2...v0.7.0
-[0.6.2]: https://github.com/MatthieuELIE/rust-todo/compare/v0.6.1...v0.6.2
-[0.6.1]: https://github.com/MatthieuELIE/rust-todo/compare/v0.6.0...v0.6.1
-[0.6.0]: https://github.com/MatthieuELIE/rust-todo/compare/v0.5.0...v0.6.0
-[0.5.0]: https://github.com/MatthieuELIE/rust-todo/compare/v0.4.0...v0.5.0
-[0.4.0]: https://github.com/MatthieuELIE/rust-todo/compare/v0.3.0...v0.4.0
-[0.3.0]: https://github.com/MatthieuELIE/rust-todo/compare/v0.2.0...v0.3.0
-[0.2.0]: https://github.com/MatthieuELIE/rust-todo/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/MatthieuELIE/rust-todo/releases/tag/v0.1.0
+[0.10.0]: https://github.com/MatthieuELIE/todo/compare/v0.9.3...v0.10.0
+[0.9.3]: https://github.com/MatthieuELIE/todo/compare/v0.9.2...v0.9.3
+[0.9.2]: https://github.com/MatthieuELIE/todo/compare/v0.9.1...v0.9.2
+[0.9.1]: https://github.com/MatthieuELIE/todo/compare/v0.9.0...v0.9.1
+[0.9.0]: https://github.com/MatthieuELIE/todo/compare/v0.8.4...v0.9.0
+[0.8.4]: https://github.com/MatthieuELIE/todo/compare/v0.8.3...v0.8.4
+[0.8.3]: https://github.com/MatthieuELIE/todo/compare/v0.8.2...v0.8.3
+[0.8.2]: https://github.com/MatthieuELIE/todo/compare/v0.8.1...v0.8.2
+[0.8.1]: https://github.com/MatthieuELIE/todo/compare/v0.8.0...v0.8.1
+[0.8.0]: https://github.com/MatthieuELIE/todo/compare/v0.7.3...v0.8.0
+[0.7.3]: https://github.com/MatthieuELIE/todo/compare/v0.7.2...v0.7.3
+[0.7.2]: https://github.com/MatthieuELIE/todo/compare/v0.7.1...v0.7.2
+[0.7.1]: https://github.com/MatthieuELIE/todo/compare/v0.7.0...v0.7.1
+[0.7.0]: https://github.com/MatthieuELIE/todo/compare/v0.6.2...v0.7.0
+[0.6.2]: https://github.com/MatthieuELIE/todo/compare/v0.6.1...v0.6.2
+[0.6.1]: https://github.com/MatthieuELIE/todo/compare/v0.6.0...v0.6.1
+[0.6.0]: https://github.com/MatthieuELIE/todo/compare/v0.5.0...v0.6.0
+[0.5.0]: https://github.com/MatthieuELIE/todo/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/MatthieuELIE/todo/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/MatthieuELIE/todo/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/MatthieuELIE/todo/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/MatthieuELIE/todo/releases/tag/v0.1.0

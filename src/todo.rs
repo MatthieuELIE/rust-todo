@@ -22,6 +22,11 @@ pub fn is_control(c: char) -> bool {
     c.is_control() || matches!(c, '\u{200b}'..='\u{200f}' | '\u{2028}'..='\u{202e}' | '\u{2066}'..='\u{2069}')
 }
 
+/// `text` with each control character replaced, so that a line of the file cannot drive the terminal.
+pub fn clean(text: &str) -> String {
+    text.replace(is_control, "\u{fffd}")
+}
+
 /// A todo item, with optional priority and dates.
 #[derive(Clone)]
 pub struct Todo {

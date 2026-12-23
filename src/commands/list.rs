@@ -9,13 +9,8 @@ use crate::cli::Listing;
 use crate::filter;
 use crate::theme::Theme;
 use crate::today;
-use crate::todo::Todo;
+use crate::todo::{Todo, clean};
 use crate::view;
-
-/// `text` with each control character replaced, so that a line of the file cannot drive the terminal.
-pub(crate) fn clean(text: &str) -> String {
-    text.replace(crate::todo::is_control, "\u{fffd}")
-}
 
 /// A task as `list` prints it, without its number: styled on a terminal, its plain line otherwise.
 pub(super) fn shown(theme: &Theme, todo: &Todo, today: Date) -> String {

@@ -63,6 +63,22 @@ fn the_due_entry_is_red_with_an_overdue_task_and_yellow_with_tasks_of_the_day_on
 }
 
 #[test]
+fn a_sleeping_overdue_task_leaves_the_due_entry_yellow_in_mocha() {
+    let buffer = render_in(&app_of(&["Pay rent due:2026-09-26", "Call due:2026-09-01 t:2026-10-01"]), 70, 11);
+
+    assert_eq!(panel_rows(&buffer)[2], "  Due             1");
+    assert_eq!(buffer[(3, 2)].fg, MOCHA.due_today);
+}
+
+#[test]
+fn an_overdue_task_waking_today_turns_the_due_entry_red_in_mocha() {
+    let buffer = render_in(&app_of(&["Call due:2026-09-01 t:2026-09-26"]), 70, 11);
+
+    assert_eq!(panel_rows(&buffer)[2], "  Due             1");
+    assert_eq!(buffer[(3, 2)].fg, MOCHA.alert);
+}
+
+#[test]
 fn the_panel_cuts_a_long_name_at_its_column() {
     let buffer = render_in(&app_of(&["Pay +abcdefghijklmnopqrst"]), 70, 10);
 

@@ -3,6 +3,12 @@
 Notable changes to `todo`, most recent first.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Fixed
+
+- The `Due` entry of the filter panel is red only when a task it shows is overdue: an overdue Sleeping task no longer turns it red. See [Interactive list](docs/interactive-list.md#filter-panel).
+
 ## [0.10.0] - 2026-12-19
 
 ### Added

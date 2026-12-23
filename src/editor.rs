@@ -138,11 +138,7 @@ impl Editor {
 
     /// Undoes (`back`) or redoes the last change, keeping the current text for the way back, and tells what it did.
     fn step(&mut self, back: bool) -> Outcome {
-        let (from, to, done, none) = if back {
-            (&mut self.undo, &mut self.redo, Notice::Undone, Notice::NothingToUndo)
-        } else {
-            (&mut self.redo, &mut self.undo, Notice::Redone, Notice::NothingToRedo)
-        };
+        let (from, to, done, none) = history_sides(back, &mut self.undo, &mut self.redo);
 
         let Some(rest) = from.pop() else {
             return Outcome::Notice(none);
@@ -261,6 +257,15 @@ impl Editor {
     fn byte(&self, position: usize) -> usize {
         self.text.char_indices().nth(position).map_or(self.text.len(), |(i, _)| i)
     }
+}
+
+/// The stack to pop, the one to push to, what to say once done and what to say with nothing left.
+fn history_sides<'a, T>(back: bool, undo: &'a mut T, redo: &'a mut T) -> (&'a mut T, &'a mut T, Notice, Notice) {
+    if back {
+        return (undo, redo, Notice::Undone, Notice::NothingToUndo);
+    }
+
+    (redo, undo, Notice::Redone, Notice::NothingToRedo)
 }
 
 #[cfg(test)]

@@ -40,12 +40,7 @@ pub(super) fn draw_status(frame: &mut Frame, app: &App, area: Rect) {
 
     let mode = status_mode(app, &app.focus);
 
-    let filters = if matches!(app.focus, Focus::Search) {
-        format!("/{}▌", app.search)
-    } else {
-        let search = (!app.search.is_empty()).then(|| format!("/{}", app.search));
-        [app.filter.clone(), search].into_iter().flatten().collect::<Vec<_>>().join("  ")
-    };
+    let filters = filters_shown(app);
 
     let mut status = Line::from_iter([mode_block(theme, mode, true), " ".into()]);
     let mut right = Line::from_iter([app.pending().fg(theme.accent), " ".into()]);
@@ -63,6 +58,17 @@ pub(super) fn draw_status(frame: &mut Frame, app: &App, area: Rect) {
 
     frame.render_widget(Paragraph::new(status), area);
     frame.render_widget(Paragraph::new(right).right_aligned(), area);
+}
+
+/// The search being typed with its cursor, else the active filter and search.
+fn filters_shown(app: &App) -> String {
+    if matches!(app.focus, Focus::Search) {
+        return format!("/{}▌", app.search);
+    }
+
+    let search = (!app.search.is_empty()).then(|| format!("/{}", app.search));
+
+    [app.filter.clone(), search].into_iter().flatten().collect::<Vec<_>>().join("  ")
 }
 
 #[cfg(test)]

@@ -74,18 +74,10 @@ impl Todo {
 
     /// Parse a todo.txt line, leaving anything unrecognised in the description.
     pub fn from_line(line: &str) -> Self {
-        let done = line.starts_with("x ");
-        let mut rest = if done {
-            &line[2..]
-        } else {
-            line
-        };
-
-        let completed = if done {
-            strip_date(&mut rest)
-        } else {
-            None
-        };
+        let unmarked = line.strip_prefix("x ");
+        let done = unmarked.is_some();
+        let mut rest = unmarked.unwrap_or(line);
+        let completed = strip_completion(&mut rest, done);
         let priority = strip_priority(&mut rest);
         let created = strip_date(&mut rest);
 
@@ -312,6 +304,15 @@ impl Todo {
     fn is_key(name: &str) -> bool {
         name.starts_with(char::is_alphabetic) && name.chars().all(|c| c.is_alphanumeric() || c == '-' || c == '_')
     }
+}
+
+/// Take the completion date off `rest`, which only a done task carries.
+fn strip_completion(rest: &mut &str, done: bool) -> Option<Date> {
+    if done {
+        return strip_date(rest);
+    }
+
+    None
 }
 
 /// Take a leading `(A) ` off `rest` and return its letter.

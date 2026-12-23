@@ -2,8 +2,8 @@ exclude_re = [
     # CONTROL and ALT are disjoint flags: `^` gives the same set as `|`.
     'src/editor\.rs:32:52: replace \| with \^ in modified',
     # Delete at the end of the text runs remove(len, len + 1), whose bounds both map to the text's byte length: nothing is erased.
-    'src/editor\.rs:248:32: replace match guard self\.cursor < len with true in Editor::insert',
-    'src/editor\.rs:248:44: replace < with <= in Editor::insert',
+    'src/editor\.rs:244:32: replace match guard self\.cursor < len with true in Editor::insert',
+    'src/editor\.rs:244:44: replace < with <= in Editor::insert',
     # Without group or other bits, the extra set_permissions(mode & 0o700) can drop only setuid, setgid and sticky: the write clears the first two, the last does nothing on a regular file.
     'src/repository\.rs:100:13: replace & with [|^] in append',
     # RAPID_BLINK and HIDDEN are disjoint flags: `^` gives the same set as `|`.

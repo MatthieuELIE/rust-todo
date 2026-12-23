@@ -55,20 +55,7 @@ pub(super) fn list(todos: &[Todo], listing: Listing, since: Option<Date>, terms:
     }
 
     if tasks.is_empty() {
-        let nothing = match listing {
-            Listing::Pending => "nothing to do",
-            Listing::Due => "nothing due",
-            Listing::Done => "nothing done",
-            Listing::Sleeping => "nothing sleeping",
-        };
-
-        let message = if terms.is_empty() {
-            nothing
-        } else {
-            "no matching task"
-        };
-
-        eprintln!("{message}");
+        eprintln!("{}", empty_message(listing, terms));
     }
 
     for (number, todo) in tasks {
@@ -76,6 +63,20 @@ pub(super) fn list(todos: &[Todo], listing: Listing, since: Option<Date>, terms:
     }
 
     ExitCode::SUCCESS
+}
+
+/// What to say of an empty listing.
+fn empty_message(listing: Listing, terms: &[String]) -> &'static str {
+    if !terms.is_empty() {
+        return "no matching task";
+    }
+
+    match listing {
+        Listing::Pending => "nothing to do",
+        Listing::Due => "nothing due",
+        Listing::Done => "nothing done",
+        Listing::Sleeping => "nothing sleeping",
+    }
 }
 
 #[cfg(test)]

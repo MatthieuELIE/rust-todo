@@ -161,13 +161,18 @@ fn draw_completions(frame: &mut Frame, theme: &Theme, names: &[(String, usize)],
 
 /// Area of `width` × `height` dropping down under the word at `word`, or above it without room, within `bounds`.
 fn drop_down(word: Position, width: u16, height: u16, bounds: Rect) -> Rect {
-    let y = if word.y + 1 + height <= bounds.bottom() {
-        word.y + 1
-    } else {
-        word.y.saturating_sub(height)
-    };
+    let y = drop_row(word, height, bounds);
 
     Rect::new(word.x.saturating_sub(1), y, width, height).intersection(bounds)
+}
+
+/// Top row of a drop-down of `height` rows: under the word, or above it when it would pass the bottom of `bounds`.
+fn drop_row(word: Position, height: u16, bounds: Rect) -> u16 {
+    if word.y + 1 + height <= bounds.bottom() {
+        return word.y + 1;
+    }
+
+    word.y.saturating_sub(height)
 }
 
 /// The popup's text styled as a task is, one span per character, the one under the cursor, or a space past the end, marked, those before it hidden, the selection reversed.

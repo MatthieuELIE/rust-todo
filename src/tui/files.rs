@@ -129,11 +129,7 @@ impl App {
         self.drop_gone_filter();
         self.notify(Notice::Reloaded);
 
-        let focus = if matches!(self.focus, Focus::Help(_)) {
-            &mut self.under_help
-        } else {
-            &mut self.focus
-        };
+        let focus = focus_beneath_help(&mut self.focus, &mut self.under_help);
 
         if let Focus::Popup(Popup { target: Target::Edit(_), .. }) = focus {
             *focus = Focus::List;
@@ -144,6 +140,15 @@ impl App {
 
 #[cfg(test)]
 mod tests;
+
+/// The focus the keys go back to: the one the help covers when it is open.
+fn focus_beneath_help<'a>(focus: &'a mut Focus, under_help: &'a mut Focus) -> &'a mut Focus {
+    if matches!(focus, Focus::Help(_)) {
+        return under_help;
+    }
+
+    focus
+}
 
 type Returned = Vec<(Todo, Option<usize>)>;
 

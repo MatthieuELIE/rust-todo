@@ -226,16 +226,20 @@ fn apply(plan: Plan, path: &Path, done_path: &Path, theme: &Theme) -> ExitCode {
         let _ = writeln!(io::stdout(), "{verb}: {}", list::shown(theme, &todo, today()));
     }
     if let Some(count) = plan.archived {
-        let plural = if count == 1 {
-            ""
-        } else {
-            "s"
-        };
+        let plural = plural_ending(count);
 
         let _ = writeln!(io::stdout(), "{count} task{plural} archived");
     }
 
     ExitCode::SUCCESS
+}
+
+fn plural_ending(count: usize) -> &'static str {
+    if count == 1 {
+        return "";
+    }
+
+    "s"
 }
 
 /// Whether `terms` start with the former `--all` flag: only the first term is read.

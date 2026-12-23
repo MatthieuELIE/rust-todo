@@ -93,11 +93,7 @@ impl App {
 
     /// Undoes (`back`) or redoes the last change, keeping the current tasks for the way back; says so when there is none.
     pub(super) fn step(&mut self, back: bool) -> bool {
-        let (from, to, done, none) = if back {
-            (&mut self.undo, &mut self.redo, Notice::ChangeUndone, Notice::NothingToUndo)
-        } else {
-            (&mut self.redo, &mut self.undo, Notice::ChangeRedone, Notice::NothingToRedo)
-        };
+        let (from, to, done, none) = history_sides(back, &mut self.undo, &mut self.redo);
 
         let Some((todos, moved)) = from.pop() else {
             self.notify(none);
@@ -113,6 +109,15 @@ impl App {
         self.notify(done);
         true
     }
+}
+
+/// The stack to pop, the one to push to, what to say once done and what to say with nothing left.
+fn history_sides<'a, T>(back: bool, undo: &'a mut T, redo: &'a mut T) -> (&'a mut T, &'a mut T, Notice, Notice) {
+    if back {
+        return (undo, redo, Notice::ChangeUndone, Notice::NothingToUndo);
+    }
+
+    (redo, undo, Notice::ChangeRedone, Notice::NothingToRedo)
 }
 
 #[cfg(test)]

@@ -149,26 +149,39 @@ impl Editor {
             return;
         }
 
-        let old = if todo.priority.is_some() {
-            4
-        } else {
-            0
-        };
-
-        let new = if c == ' ' {
-            String::new()
-        } else {
-            format!("({}) ", c.to_ascii_uppercase())
-        };
+        let old = priority_width(todo.priority);
+        let new = priority_prefix(c);
 
         self.text.replace_range(..old, &new);
-
-        self.cursor = if self.cursor < old {
-            self.cursor.min(new.len())
-        } else {
-            self.cursor - old + new.len()
-        };
+        self.cursor = cursor_after_prefix(self.cursor, old, new.len());
     }
+}
+
+/// Characters `(A) ` takes at the start of a line, none without a priority.
+fn priority_width(priority: Option<char>) -> usize {
+    if priority.is_some() {
+        return 4;
+    }
+
+    0
+}
+
+/// The `(A) ` that writes priority `c`, empty for a space.
+fn priority_prefix(c: char) -> String {
+    if c == ' ' {
+        return String::new();
+    }
+
+    format!("({}) ", c.to_ascii_uppercase())
+}
+
+/// Where the cursor lands, on the same character, once a prefix of `old` characters became one of `new`.
+fn cursor_after_prefix(cursor: usize, old: usize, new: usize) -> usize {
+    if cursor < old {
+        return cursor.min(new);
+    }
+
+    cursor - old + new
 }
 
 /// What the key `code` covers after `op`, from the cursor at `at`, or the object of `scope` once `i` or `a` was typed; `None` when it covers nothing.

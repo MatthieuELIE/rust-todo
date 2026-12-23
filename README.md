@@ -15,7 +15,7 @@ brew install matthieuelie/tap/todo
 Elsewhere, build it with Rust 1.89 or later:
 
 ```sh
-cargo install --locked --git https://github.com/MatthieuELIE/rust-todo --tag v0.10.0
+cargo install --locked --git https://github.com/MatthieuELIE/todo --tag v0.10.0
 ```
 
 This puts `todo` in `~/.cargo/bin`; drop `--tag` for the latest `main`, or run `cargo install --locked --path .` in a clone.
@@ -35,7 +35,7 @@ todo                          # open the full-screen list; ? shows the keys
 
 ## Documentation
 
-The commands, the keys of the list, how `list` filters and colours, and the configuration are described in [the documentation](https://matthieuelie.github.io/rust-todo/).
+The commands, the keys of the list, how `list` filters and colours, and the configuration are described in [the documentation](https://matthieuelie.github.io/todo/).
 
 ## License
 

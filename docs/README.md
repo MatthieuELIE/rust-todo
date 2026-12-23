@@ -2,7 +2,7 @@
 
 ![The interactive list: filter panel on the left, tasks in priority groups, the details card of the first task and the status bar](images/list.png)
 
-Reference for [todo](https://github.com/MatthieuELIE/rust-todo), a small editor for a todo.txt file.
+Reference for [todo](https://github.com/MatthieuELIE/todo), a small editor for a todo.txt file.
 
 - [Interactive list](interactive-list.md): keys, screen, undo, history, priority groups, details card, filter panel, search.
 - [The popup](popup.md): its keys, adding and editing a task, the vim subset, completion, the date picker.

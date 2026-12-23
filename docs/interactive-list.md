@@ -210,7 +210,8 @@ Moving through it with `j` and `k`, or the arrows, filters the list, `Esc` goes 
 When the last task of the selected entry goes, the panel goes back to `All tasks`.
 `?` shows the keys and `q` quits, as in the list.
 
-Below 70 columns the panel is not beside the list: `Tab` shows it in place of the list, at its usual 22 columns, and `Tab` or `Enter` brings the list back.
+Below 70 columns the panel is not beside the list: `Tab` shows it in place of the list, over the full width, and `Tab` or `Enter` brings the list back.
+There a name too long for the panel ends with `…`, its count still shown.
 The keys of the panel are the same; only what is on screen follows the focus.
 
 A panel entry shows the tasks with that exact word, case included: `+rust` leaves out `+rust-todo`, and `+Books` and `+books` are two entries.

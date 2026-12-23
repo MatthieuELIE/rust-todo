@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- Below 70 columns the filter panel that `Tab` shows in place of the list takes the full width instead of 22 columns: its counts stand at the right edge, and a name too long for it ends with `…`. See [Interactive list](docs/interactive-list.md#filter-panel).
+
 ### Fixed
 
 - The `Due` entry of the filter panel is red only when a task it shows is overdue: an overdue Sleeping task no longer turns it red. See [Interactive list](docs/interactive-list.md#filter-panel).
